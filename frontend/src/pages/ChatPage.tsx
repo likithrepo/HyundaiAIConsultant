@@ -49,25 +49,25 @@ const SHOWROOM_MODELS = [
     name: 'Creta',
     segment: '5-Seater Mid-Size SUV',
     highlights: ['3 Engine Options', '433L Boot', 'Panoramic Sunroof'],
-    accent: 'from-[#0B3954] to-[#087E8B]',
+    accent: 'from-[#061325] to-[#004687]',
     prompt:
       'Compare the Hyundai Alcazar and Hyundai Creta across engines, dimensions, seating, safety, comfort, and technology.',
   },
   {
-    name: 'i20',
-    segment: 'Premium Hatchback',
-    highlights: ['1.2L Kappa Petrol', 'MT / iVT Auto', 'Bose Audio'],
-    accent: 'from-[#163A5F] to-[#007FA8]',
+    name: 'Creta Electric',
+    segment: 'All-Electric SUV',
+    highlights: ['EV Powertrain', 'Fast Charging', 'SmartSense ADAS'],
+    accent: 'from-[#062B38] to-[#008B9A]',
     prompt:
-      'Give a detailed overview of the Hyundai i20 specifications, variants, technology, and safety features.',
+      'Provide a detailed overview of the Hyundai Creta Electric specifications, range, charging, features, and safety.',
   },
   {
-    name: 'Aura',
-    segment: 'Compact Sedan',
-    highlights: ['Petrol + Hy-CNG', '402L Boot', '6 Airbags Std'],
-    accent: 'from-[#1D3557] to-[#457B9D]',
+    name: 'Ioniq 5',
+    segment: 'Flagship Electric SUV',
+    highlights: ['E-GMP Platform', 'Ultra-Fast Charge', 'V2L Tech'],
+    accent: 'from-[#071F3D] to-[#007FA8]',
     prompt:
-      'I mostly drive in the city with 4 passengers and want good boot space, automatic or CNG options, and strong safety. Should I choose the Hyundai i20 or Aura?',
+      'Compare Hyundai Creta Electric and Hyundai Ioniq 5 across battery, range, charging, dimensions, and features.',
   },
 ];
 
@@ -79,30 +79,37 @@ const STARTER_PROMPTS = [
     prompt: 'List the key engine, safety, comfort, and technology features of the Hyundai Alcazar.',
   },
   {
-    icon: <GitCompareArrows className="h-4 w-4 text-indigo-600" />,
+    icon: <GitCompareArrows className="h-4 w-4 text-[#002C5F]" />,
     category: 'Comparison',
     title: 'Alcazar vs Creta',
     prompt:
       'Compare the Hyundai Alcazar and Hyundai Creta across engines, dimensions, seating, safety, comfort, and technology.',
   },
   {
-    icon: <Car className="h-4 w-4 text-teal-600" />,
-    category: 'Variants',
-    title: 'Compare Alcazar variants',
+    icon: <Car className="h-4 w-4 text-[#008B9A]" />,
+    category: 'EV Comparison',
+    title: 'Creta Electric vs Ioniq 5',
     prompt:
-      'Compare the Hyundai Alcazar variants (Executive, Prestige, Platinum, and Signature) and explain what each adds.',
+      'Compare the Hyundai Creta Electric and Hyundai Ioniq 5 across range, charging, features, and safety.',
   },
   {
-    icon: <Sparkles className="h-4 w-4 text-amber-600" />,
+    icon: <Sparkles className="h-4 w-4 text-[#007FA8]" />,
     category: 'Recommendation',
     title: 'Choose between i20 and Aura',
     prompt:
       'I mostly drive in the city with 4 passengers and want good boot space, automatic or CNG options, and strong safety. Should I choose the Hyundai i20 or Aura?',
   },
   {
-    icon: <ShieldCheck className="h-4 w-4 text-rose-600" />,
+    icon: <ShieldCheck className="h-4 w-4 text-[#002C5F]" />,
+    category: 'Variants',
+    title: 'Compare Alcazar variants',
+    prompt:
+      'Compare the Hyundai Alcazar variants (Executive, Prestige, Platinum, and Signature) and explain what each adds.',
+  },
+  {
+    icon: <ShieldCheck className="h-4 w-4 text-[#008B9A]" />,
     category: 'Grounding Check',
-    title: 'Test unsupported query',
+    title: 'Test missing model',
     prompt: 'What is the Global NCAP star rating and towing capacity of the Hyundai Ioniq 9?',
   },
 ];
@@ -223,8 +230,8 @@ export const ChatPage: React.FC<Props> = ({
     }
     if (msg.metadata?.intent === 'off_topic') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-inset ring-slate-200">
-          <ShieldAlert className="h-3 w-3" /> Automotive Topics Only
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F9] px-2.5 py-0.5 text-[11px] font-bold text-[#002C5F] ring-1 ring-inset ring-[#007FA8]/25">
+          <ShieldAlert className="h-3 w-3 text-[#007FA8]" /> Hyundai 4-Wheelers Only
         </span>
       );
     }
@@ -238,7 +245,7 @@ export const ChatPage: React.FC<Props> = ({
   const availableLower = new Set((systemStatus?.models_available ?? []).map((m) => m.toLowerCase()));
 
   return (
-    <div className="flex h-full flex-col bg-[#F4F6F9]">
+    <div className="flex h-full flex-col bg-[#F3F6FA]">
       {/* Brochure Scope Filter Strip */}
       {systemStatus && systemStatus.models_available.length > 0 && (
         <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-200/80 bg-white/75 px-4 py-2.5 backdrop-blur-sm sm:px-7">
@@ -296,16 +303,16 @@ export const ChatPage: React.FC<Props> = ({
                 <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#00AAD2]/10 blur-3xl" />
                 <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="max-w-2xl">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-hyundai-sky px-3 py-1 text-[11px] font-bold text-hyundai-active">
-                      <Sparkles className="h-3 w-3" /> Showroom RAG Intelligence
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-hyundai-sky px-3 py-1 text-[11px] font-bold text-[#002C5F] ring-1 ring-[#007FA8]/20">
+                      <Sparkles className="h-3 w-3 text-[#007FA8]" /> Hyundai 4-Wheelers RAG Consultant
                     </span>
                     <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-hyundai-navy sm:text-[28px]">
-                      How can I help you compare Hyundai vehicles?
+                      Explore &amp; compare Hyundai 4-wheelers
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      Ask about specifications, trim hierarchies, model comparisons, or tailored
-                      recommendations. Every answer is retrieved directly from indexed PDFs with
-                      clickable page citations.
+                      Preloaded with 14 official Hyundai brochures. Ask about specs, trims,
+                      comparisons, or recommendations — brochure match scores appear strictly for
+                      verified Hyundai brochures.
                     </p>
                   </div>
                 </div>
@@ -565,8 +572,8 @@ export const ChatPage: React.FC<Props> = ({
                   handleSend();
                 }
               }}
-              placeholder="Ask anything about cars, EVs, comparisons, engines, maintenance, or your uploaded brochures..."
-              className="max-h-36 flex-1 resize-none bg-transparent px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              placeholder="Ask about Hyundai 4-wheelers: Alcazar, Creta, Creta Electric, Ioniq 5, Verna, Venue, i20, Aura..."
+              className="max-h-36 flex-1 resize-none bg-transparent px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none"
             />
             <button
               type="submit"
@@ -577,8 +584,8 @@ export const ChatPage: React.FC<Props> = ({
               {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </button>
           </form>
-          <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] text-slate-400">
-            <span>Automotive-only AI · Uses default &amp; uploaded brochures first, plus web &amp; Gemini for other car questions.</span>
+          <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] font-medium text-slate-500">
+            <span>Hyundai 4-wheelers only · 14 official brochures indexed · Brochure match % shown only for matched Hyundai cars.</span>
             <span className="hidden sm:inline">Enter to send · Shift+Enter for new line</span>
           </div>
         </div>

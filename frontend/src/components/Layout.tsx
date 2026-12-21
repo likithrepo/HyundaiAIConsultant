@@ -39,16 +39,16 @@ const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
     subtitle: 'Live database metrics, recent consultations & brochure activity',
   },
   '/app/chat': {
-    title: 'AI Automotive Consultant',
-    subtitle: 'Grounded brochure answers, recommendations & comparisons',
+    title: 'AI Consultant',
+    subtitle: 'Hyundai 4-wheelers only · brochure-grounded answers & comparisons',
   },
   '/app/vehicles': {
     title: 'Vehicle Explorer',
-    subtitle: 'Models and variants discovered directly from indexed brochures',
+    subtitle: 'Hyundai 4-wheeler models & trims discovered from indexed brochures',
   },
   '/app/compare': {
     title: 'Compare Vehicles',
-    subtitle: 'Balanced side-by-side model & variant specification matrices',
+    subtitle: 'Balanced side-by-side Hyundai 4-wheeler & variant specification matrices',
   },
   '/app/documents': {
     title: 'Documents & Brochures',
@@ -331,7 +331,7 @@ export const Layout: React.FC<Props> = ({
   const meta = ROUTE_META[location.pathname] || ROUTE_META['/app'];
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#F4F6F9]">
+    <div className="flex h-screen w-full overflow-hidden bg-[#F3F6FA]">
       {/* Desktop Sidebar */}
       <aside className={`hidden shrink-0 transition-all duration-200 lg:block ${collapsed ? 'w-[76px]' : 'w-[268px]'}`}>
         {SidebarContent(false)}
@@ -373,7 +373,11 @@ export const Layout: React.FC<Props> = ({
           </div>
 
           <div className="hidden items-center gap-2 md:flex">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#007FA8]/25 bg-[#EAF4F9] px-3 py-1 text-[11px] font-bold text-[#002C5F]">
+              <Car className="h-3.5 w-3.5 text-[#007FA8]" />
+              Hyundai 4-Wheelers Only
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               {systemStatus?.embedding_provider === 'gemini'
                 ? 'Gemini Vector RAG'

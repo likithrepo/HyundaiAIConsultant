@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from .config import settings
-from .guardrails import GREETING_RESPONSE, check_automotive_guardrail
+from .guardrails import GREETING_RESPONSE, _has_hyundai_signal, check_automotive_guardrail
 from .pdf_processor import KNOWN_HYUNDAI_MODELS
 from .prompts import BASE_SYSTEM_PROMPT, UNSUPPORTED_REFUSAL_TEXT, build_consultant_prompt
 from .rag_engine import (
@@ -532,10 +532,13 @@ def run_consultant_agent(
         chunks = retrieve_chunks(
             query, top_k=effective_k, model_filter=present_models, user_id=user_id, use_dense=False
         )
-    elif model_filter:
+    elif model_filter or (missing_models and not present_models):
+        # Skip brochure lookup when explicit Hyundai model is not in the indexed brochures
         chunks = []
     else:
-        chunks = retrieve_chunks(query, top_k=effective_k, user_id=user_id, use_dense=False)
+        # Retrieve only against indexed Hyundai brochures
+        raw_chunks = retrieve_chunks(query, top_k=effective_k, user_id=user_id, use_dense=False)
+        chunks = [c for c in raw_chunks if _has_hyundai_signal(c.vehicle_model)]
 
     # Check support strictly
     top_score = chunks[0].score if chunks else 0.0
@@ -713,11 +716,19 @@ def run_consultant_agent(
     else:
         support_status = "supported"
 
-    # Strip internal `ref` key before Pydantic Citation validation if desired (keep in metadata map)
-    clean_citations = [
-        {k: v for k, v in c.items() if k != "ref"}
-        for c in citations
-    ]
+    # Strip internal `ref` key and ONLY return brochure citations / match % for supported Hyundai 4-wheelers
+    if support_status == "unsupported" or (used_web_fallback and low_support):
+        clean_citations = []
+        effective_top_score = 0.0
+    else:
+        clean_citations = [
+            {k: v for k, v in c.items() if k != "ref"}
+            for c in citations
+            if _has_hyundai_signal(str(c.get("vehicle_model", "")))
+        ]
+        effective_top_score = round(clean_citations[0]["score"], 4) if clean_citations else 0.0
+
+    show_match_score = bool(clean_citations) and support_status in ("supported", "partial")
 
     return {
         "answer": answer,
@@ -729,12 +740,13 @@ def run_consultant_agent(
             "support_status": support_status,
             "source_origin": "web" if used_web_fallback else "brochure",
             "guardrail": guard.to_metadata(),
+            "show_match_score": show_match_score,
             "web_sources": web_results,
             "models_queried": requested_models,
             "models_present": present_models,
             "models_missing": missing_models,
-            "top_score": round(top_score, 4),
-            "keyword_overlap": round(overlap, 3),
+            "top_score": effective_top_score,
+            "keyword_overlap": round(overlap, 3) if clean_citations else 0.0,
             "oos_detected": oos_hit,
             "chunks_retrieved": len(clean_citations),
             "sub_queries": sub_queries,

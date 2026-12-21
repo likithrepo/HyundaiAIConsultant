@@ -170,8 +170,8 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             {[
               {
                 icon: <Car className="h-4 w-4 text-[#4CC9E6]" />,
-                title: 'Model & Variant Advisor',
-                desc: 'Alcazar vs Creta, i20 N Line, Exter, Aura, NIOS & Bayon insights.',
+                title: 'Hyundai 4-Wheelers Only',
+                desc: 'Strictly covers Hyundai SUVs, sedans, hatchbacks & EVs across 14 brochures.',
               },
               {
                 icon: <FileSearch className="h-4 w-4 text-[#4CC9E6]" />,
@@ -202,13 +202,28 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             ))}
           </div>
 
-          {/* Model Pills */}
+          {/* 14-Model Lineup Pills */}
           <div className="mt-7 flex flex-wrap items-center gap-1.5">
-            {['Alcazar', 'Creta', 'i20', 'i20 N Line', 'Aura', 'Exter', 'Grand i10 Nios', 'Bayon'].map(
+            {[
+              'Alcazar',
+              'Aura',
+              'Bayon',
+              'Creta',
+              'Creta Electric',
+              'Creta N Line',
+              'Exter',
+              'Grand i10 Nios',
+              'Ioniq 5',
+              'Venue',
+              'Venue N Line',
+              'Verna',
+              'i20',
+              'i20 N Line',
+            ].map(
               (m) => (
                 <span
                   key={m}
-                  className="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 text-[10px] font-semibold tracking-wide text-slate-200"
+                  className="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 text-[10px] font-semibold tracking-wide text-slate-100"
                 >
                   {m}
                 </span>

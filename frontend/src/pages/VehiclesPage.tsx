@@ -120,27 +120,44 @@ export const VehiclesPage: React.FC = () => {
           </div>
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
-            {filtered.map((v) => (
+            {filtered.map((v) => {
+              const isEv = /electric|ev/i.test(`${v.name} ${v.category}`);
+              const isNLine = /n line/i.test(v.name);
+              const headerGrad = isEv
+                ? 'from-[#052936] via-[#005B73] to-[#008B9A]'
+                : isNLine
+                  ? 'from-[#0B1221] via-[#1B2438] to-[#002C5F]'
+                  : 'from-[#061325] via-[#002C5F] to-[#004687]';
+              return (
               <div
                 key={v.id}
-                className="flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-hover"
+                className="flex flex-col justify-between overflow-hidden rounded-3xl border border-[#DCE5EE] bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-hover"
               >
                 <div>
-                  <div className="flex items-start justify-between bg-gradient-to-r from-[#061325] to-[#004687] px-6 py-5 text-white">
-                    <div>
-                      <span className="inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#7DD8EC]">
+                  <div className={`relative flex items-start justify-between overflow-hidden bg-gradient-to-r ${headerGrad} px-6 py-5 text-white`}>
+                    <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-45" />
+                    <div className="relative z-10">
+                      <span
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          isNLine
+                            ? 'bg-[#E6332A]/25 text-[#FFACA7] ring-1 ring-[#E6332A]/45'
+                            : isEv
+                              ? 'bg-[#00AAD2]/25 text-[#9CF0FF] ring-1 ring-[#00AAD2]/40'
+                              : 'bg-white/15 text-[#7DD8EC]'
+                        }`}
+                      >
                         {v.category}
                       </span>
                       <h3 className="mt-2 text-2xl font-extrabold tracking-tight">
                         Hyundai {v.name}
                       </h3>
-                      <p className="mt-0.5 text-xs text-slate-300">
+                      <p className="mt-0.5 text-xs text-slate-200">
                         {v.model_years.length > 0
                           ? `Brochure year(s): ${v.model_years.join(', ')}`
                           : 'Model year not specified in brochure metadata'}
                       </p>
                     </div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10">
+                    <div className="relative z-10 flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
                       <Car className="h-6 w-6 text-[#4CC9E6]" />
                     </div>
                   </div>
@@ -237,7 +254,8 @@ export const VehiclesPage: React.FC = () => {
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
 

@@ -5,16 +5,20 @@ export default {
     extend: {
       colors: {
         hyundai: {
-          obsidian: '#061325',
+          obsidian: '#040D1A',
+          midnight: '#061325',
           deep: '#071F3D',
           navy: '#002C5F',
           blue: '#00AAD2',
           active: '#007FA8',
-          sky: '#EAF5F9',
+          ev: '#008B9A',
+          nline: '#E6332A',
+          sky: '#EAF4F9',
           ice: '#F0F6FA',
           sand: '#F6F3F2',
-          surface: '#F4F6F9',
-          line: '#E2E8F0',
+          surface: '#F3F6FA',
+          line: '#DCE5EE',
+          muted: '#475569',
         },
       },
       fontFamily: {

@@ -11,6 +11,8 @@
 
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f3f6fa;
+    color: #0f172a;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -132,7 +134,7 @@
 .consultant-prose tbody td:first-child {
   font-weight: 700;
   color: #002c5f;
-  background: rgba(234, 245, 249, 0.35);
+  background: rgba(234, 244, 249, 0.5);
   width: 21%;
   min-width: 140px;
 }

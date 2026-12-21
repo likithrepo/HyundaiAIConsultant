@@ -10,6 +10,13 @@ interface Props {
   onClose: () => void;
 }
 
+const HYUNDAI_MODEL_RE =
+  /\b(hyundai|alcazar|aura|bayon|creta|exter|nios|i10|i20|ioniq|kona|palisade|santa\s+fe|elantra|sonata|staria|casper|inster|tucson|venue|verna|santro|xcent)\b/i;
+
+function isHyundaiModel(name?: string): boolean {
+  return Boolean(name && HYUNDAI_MODEL_RE.test(name));
+}
+
 export const CitationDrawer: React.FC<Props> = ({
   citations,
   activeIndex,
@@ -19,7 +26,8 @@ export const CitationDrawer: React.FC<Props> = ({
   if (activeIndex === null || !citations.length) return null;
 
   const active = citations[activeIndex] || citations[0];
-  const pct = Math.min(100, Math.round(active.score * 100));
+  const showMatchScore = isHyundaiModel(active.vehicle_model) && active.score > 0;
+  const pct = showMatchScore ? Math.min(100, Math.round(active.score * 100)) : 0;
 
   const handleOpenPdf = async (docId: string) => {
     try {
@@ -64,19 +72,23 @@ export const CitationDrawer: React.FC<Props> = ({
         <div className="border-b border-slate-200 bg-gradient-to-b from-[#EAF5F9]/80 to-white p-5">
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-hyundai-navy px-2.5 py-0.5 text-[11px] font-bold text-white">
-              <Hash className="h-3 w-3" /> S{activeIndex + 1} · Hyundai {active.vehicle_model}
+              <Hash className="h-3 w-3" /> S{activeIndex + 1} · {isHyundaiModel(active.vehicle_model) ? `Hyundai ${active.vehicle_model}` : active.vehicle_model}
             </span>
-            <span className="tabular-nums text-xs font-bold text-hyundai-active">
-              {pct}% match
-            </span>
+            {showMatchScore && (
+              <span className="tabular-nums text-xs font-bold text-hyundai-active">
+                {pct}% match
+              </span>
+            )}
           </div>
 
-          <div className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#002C5F] to-[#00AAD2] transition-all duration-300"
-              style={{ width: `${Math.max(8, pct)}%` }}
-            />
-          </div>
+          {showMatchScore && (
+            <div className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#002C5F] to-[#00AAD2] transition-all duration-300"
+                style={{ width: `${Math.max(8, pct)}%` }}
+              />
+            </div>
+          )}
 
           <div className="mb-1.5 flex items-center gap-2 text-[13px] font-bold text-slate-900">
             <FileText className="h-4 w-4 shrink-0 text-hyundai-navy" />
@@ -145,9 +157,11 @@ export const CitationDrawer: React.FC<Props> = ({
                     <span className="text-xs font-bold text-hyundai-navy">
                       [S{idx + 1}] {cit.vehicle_model} · p.{cit.page_number}
                     </span>
-                    <span className="tabular-nums text-[11px] font-bold text-slate-500">
-                      {Math.round(cit.score * 100)}%
-                    </span>
+                    {isHyundaiModel(cit.vehicle_model) && cit.score > 0 && (
+                      <span className="tabular-nums text-[11px] font-bold text-slate-500">
+                        {Math.round(cit.score * 100)}%
+                      </span>
+                    )}
                   </div>
                   <p className="truncate text-[11px] font-semibold text-hyundai-active">
                     {cit.section_title}

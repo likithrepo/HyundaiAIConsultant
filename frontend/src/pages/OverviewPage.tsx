@@ -53,25 +53,33 @@ export const OverviewPage: React.FC = () => {
       label: 'Uploaded Brochures',
       value: data.kpis.total_documents,
       sub: 'Total accessible PDFs',
-      icon: <FileText className="h-5 w-5 text-hyundai-active" />,
+      accent: 'border-t-[#002C5F]',
+      iconBg: 'bg-[#EAF4F9]',
+      icon: <FileText className="h-5 w-5 text-[#002C5F]" />,
     },
     {
       label: 'Processed & Indexed',
       value: data.kpis.processed_documents,
       sub: 'Ready for RAG search',
+      accent: 'border-t-emerald-500',
+      iconBg: 'bg-emerald-50',
       icon: <CheckCircle2 className="h-5 w-5 text-emerald-600" />,
     },
     {
       label: 'Conversations',
       value: data.kpis.total_conversations,
       sub: 'Saved consultations',
-      icon: <MessageSquare className="h-5 w-5 text-indigo-600" />,
+      accent: 'border-t-[#007FA8]',
+      iconBg: 'bg-[#EAF4F9]',
+      icon: <MessageSquare className="h-5 w-5 text-[#007FA8]" />,
     },
     {
       label: 'Available Models',
       value: data.kpis.available_models,
       sub: data.models.slice(0, 3).join(', ') || 'No models indexed yet',
-      icon: <Car className="h-5 w-5 text-amber-600" />,
+      accent: 'border-t-[#00AAD2]',
+      iconBg: 'bg-[#EAF4F9]',
+      icon: <Car className="h-5 w-5 text-[#008B9A]" />,
     },
   ];
 
@@ -116,13 +124,13 @@ export const OverviewPage: React.FC = () => {
           {kpis.map((k) => (
             <div
               key={k.label}
-              className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-card"
+              className={`rounded-2xl border border-[#DCE5EE] border-t-[3px] ${k.accent} bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-hover`}
             >
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600">
                   {k.label}
                 </p>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50">
+                <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${k.iconBg}`}>
                   {k.icon}
                 </div>
               </div>

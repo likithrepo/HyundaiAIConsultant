@@ -133,6 +133,8 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
             <div className="flex flex-wrap gap-1.5">
               {[
                 { label: 'Alcazar vs Creta', a: 'Alcazar', b: 'Creta', focus: '' },
+                { label: 'Creta EV vs Ioniq 5', a: 'Creta Electric', b: 'Ioniq 5', focus: '' },
+                { label: 'Creta vs N Line', a: 'Creta', b: 'Creta N Line', focus: '' },
                 {
                   label: 'Alcazar Trims',
                   a: 'Alcazar',
@@ -285,8 +287,12 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
                     ? `Hyundai ${result.vehicle_a} — Variant Comparison`
                     : `Hyundai ${result.vehicle_a} vs Hyundai ${result.vehicle_b}`}
                 </h3>
-                <p className="tabular-nums mt-0.5 text-xs font-medium text-slate-500">
-                  {result.metadata.provider} · {result.citations.length} cited brochure excerpts
+                <p className="tabular-nums mt-0.5 text-xs font-medium text-slate-600">
+                  {result.metadata.intent === 'off_topic'
+                    ? 'Hyundai 4-Wheelers Only Guardrail'
+                    : result.citations.length > 0
+                      ? `${result.metadata.provider} · ${result.citations.length} verified Hyundai brochure excerpt(s)`
+                      : `${result.metadata.provider} · No matching brochure excerpt`}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

@@ -31,13 +31,13 @@ const FEATURES = [
   },
   {
     icon: <ShieldCheck className="h-5 w-5 text-[#4CC9E6]" />,
-    title: 'Personalized Recommendations',
-    desc: 'Share passenger count, fuel, transmission, and driving priorities for transparent, trade-off-aware advice.',
+    title: 'Hyundai 4-Wheelers Guardrail',
+    desc: 'Strictly focused on Hyundai passenger cars, SUVs, and EVs — blocks non-Hyundai brands, bikes, and off-topic queries.',
   },
   {
     icon: <BookOpenCheck className="h-5 w-5 text-[#4CC9E6]" />,
-    title: 'Verified Document References',
-    desc: 'Every claim includes clickable [S#] citations linking straight to the source brochure PDF and exact page number.',
+    title: 'Verified Brochure Citations',
+    desc: 'Brochure match percentages and clickable [S#] PDF page citations appear exclusively for verified Hyundai brochures.',
   },
   {
     icon: <MailCheck className="h-5 w-5 text-[#4CC9E6]" />,
@@ -116,8 +116,9 @@ export const LandingPage: React.FC = () => {
 
       {/* Hero Section — Hyundai Deep Navy Showroom */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#040D1A] via-[#002C5F] to-[#013B6B]">
-        <div className="pointer-events-none absolute -right-28 top-6 h-[480px] w-[480px] rounded-full bg-[#00AAD2]/20 blur-[110px]" />
-        <div className="pointer-events-none absolute -bottom-24 left-6 h-[380px] w-[380px] rounded-full bg-[#007FA8]/25 blur-[100px]" />
+        <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-65" />
+        <div className="pointer-events-none absolute -right-28 top-6 h-[480px] w-[480px] rounded-full bg-[#00AAD2]/22 blur-[110px]" />
+        <div className="pointer-events-none absolute -bottom-24 left-6 h-[380px] w-[380px] rounded-full bg-[#007FA8]/28 blur-[100px]" />
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1.12fr_0.88fr] lg:py-24">
           <div className="animate-fade-up">
@@ -131,10 +132,10 @@ export const LandingPage: React.FC = () => {
                 Hyundai.
               </span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200/90 sm:text-lg">
-              An AI-powered automotive consultant that helps you explore vehicle specifications,
-              compare variants, and discover the Hyundai that matches your lifestyle — backed by
-              actual PDF brochures.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200/95 sm:text-lg">
+              A dedicated <strong className="text-white">Hyundai 4-wheelers</strong> AI consultant
+              preloaded with 14 official PDF brochures — explore specifications, compare trims,
+              and get grounded answers with clickable page citations.
             </p>
             <div className="mt-8 flex flex-wrap gap-3.5">
               <Link
@@ -149,6 +150,34 @@ export const LandingPage: React.FC = () => {
               >
                 Sign In to Workspace
               </Link>
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7DD8EC]">
+                14 Preloaded Brochures:
+              </span>
+              {[
+                'Alcazar',
+                'Aura',
+                'Bayon',
+                'Creta',
+                'Creta Electric',
+                'Creta N Line',
+                'Exter',
+                'Grand i10 Nios',
+                'Ioniq 5',
+                'Venue',
+                'Venue N Line',
+                'Verna',
+                'i20',
+                'i20 N Line',
+              ].map((m) => (
+                <span
+                  key={m}
+                  className="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-slate-100"
+                >
+                  {m}
+                </span>
+              ))}
             </div>
           </div>
 
