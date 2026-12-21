@@ -50,6 +50,13 @@ class ApiError extends Error {
   }
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+function apiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE}${path}`;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(options.headers || {});
@@ -60,7 +67,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...options,
     headers,
     credentials: 'include',
@@ -188,7 +195,7 @@ export const api = {
     request<{ status: string; id: string }>(`/api/documents/${id}`, { method: 'DELETE' }),
   getDocumentFileUrl: async (id: string, download = false): Promise<string> => {
     const token = getStoredToken();
-    const res = await fetch(`/api/documents/${id}/file?download=${download}`, {
+    const res = await fetch(apiUrl(`/api/documents/${id}/file?download=${download}`), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       credentials: 'include',
     });
