@@ -124,6 +124,8 @@ class Settings:
             return "gemini"
         return "tfidf"
 
+DATA_DIR = Path(os.getenv("DATA_DIR", "/tmp/hyundai-data"))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 settings = Settings()
 settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
