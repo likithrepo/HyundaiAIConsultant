@@ -20,6 +20,7 @@ from .rag_engine import (
     retrieve_chunks,
     retrieve_multi_model,
 )
+from .web_search import format_web_context, format_web_sources_markdown, search_web_snippets
 
 logger = logging.getLogger(__name__)
 
@@ -122,8 +123,29 @@ def _format_context_block(chunks: list[RetrievedChunk]) -> str:
 
 _model_cooldown_until: dict[str, float] = {}
 
+WEB_FALLBACK_SYSTEM_INSTRUCTION = """You are Hyundai Intelligence, a professional automotive consultant.
+The user's question could not be fully answered from their uploaded Hyundai brochures.
+Use ONLY the provided <web_search_results> (and any partial <brochure_context> if present) to give a clear, structured answer.
 
-def _generate_with_gemini(prompt: str) -> tuple[str | None, str | None]:
+MANDATORY RULES:
+1. Explicitly clarify that the external details are NOT from the uploaded brochures (e.g., cite web results as [W1], [W2] and brochure facts as [S1], [S2]).
+2. NEVER invent exact prices, ratings, or specs not present in <web_search_results> or <brochure_context>.
+3. Do NOT output HTML tags such as <br> inside Markdown tables — use clean rows per attribute.
+4. Keep the response concise, structured, and helpful; advise verifying live prices/offers with an official Hyundai dealer.
+"""
+
+WEB_FALLBACK_NOTICE = (
+    "> **Not from uploaded document:** The uploaded Hyundai brochures did not contain "
+    "this information, so the answer below was fetched from the internet (live web search). "
+    "Please verify current specifications, pricing, and offers with an official Hyundai dealer.\n\n"
+)
+
+
+def _generate_with_gemini(
+    prompt: str,
+    system_instruction: str = SYSTEM_INSTRUCTION,
+    use_native_google_search: bool = False,
+) -> tuple[str | None, str | None]:
     if not settings.GEMINI_API_KEY:
         return None, None
     # Prioritize fast Flash-Lite models first (5x-10x lower latency than heavy models),
@@ -140,14 +162,18 @@ def _generate_with_gemini(prompt: str) -> tuple[str | None, str | None]:
         if _model_cooldown_until.get(model_name, 0.0) > now:
             continue
         try:
-            interaction = client.interactions.create(
-                model=model_name,
-                system_instruction=SYSTEM_INSTRUCTION,
-                input=prompt,
-            )
+            kwargs: dict[str, Any] = {
+                "model": model_name,
+                "system_instruction": system_instruction,
+                "input": prompt,
+            }
+            if use_native_google_search:
+                kwargs["tools"] = [{"type": "google_search"}]
+            interaction = client.interactions.create(**kwargs)
             text = interaction.output_text
             if text and text.strip():
-                return text.strip(), f"gemini:{model_name}"
+                suffix = "+google_search" if use_native_google_search else ""
+                return text.strip(), f"gemini:{model_name}{suffix}"
         except Exception as exc:
             _model_cooldown_until[model_name] = time.monotonic() + 120.0
             logger.warning("Gemini model %s unavailable (%s); cooling down 120s.", model_name, exc)
@@ -505,11 +531,70 @@ def run_consultant_agent(
 
     provider_used: str | None = None
     answer: str | None = None
+    used_web_fallback = False
+    web_results: list[dict[str, str]] = []
 
-    # Prefer configured Gemini API when key is active (including nuanced refusal messages)
+    needs_web_fallback = (
+        settings.ENABLE_WEB_FALLBACK
+        and (only_missing_models or not chunks or low_support or oos_hit)
+    )
+
+    # Prefer configured Gemini API when key is active
     active_provider = settings.active_chat_provider()
     if active_provider == "gemini":
-        answer, provider_used = _generate_with_gemini(prompt)
+        if needs_web_fallback:
+            if settings.GEMINI_NATIVE_WEB_SEARCH:
+                web_prompt = (
+                    f"{conv_history_text}"
+                    f"<customer_question>\n{query}\n</customer_question>\n\n"
+                    f"<brochure_context>\n{context_block}\n</brochure_context>\n\n"
+                    "The uploaded brochures lack sufficient data. Search the web via Google Search "
+                    "to answer accurately, clearly marking what is NOT from the uploaded brochures."
+                )
+                raw_ans, provider_used = _generate_with_gemini(
+                    web_prompt,
+                    system_instruction=WEB_FALLBACK_SYSTEM_INSTRUCTION,
+                    use_native_google_search=True,
+                )
+                if raw_ans:
+                    answer = WEB_FALLBACK_NOTICE + raw_ans
+                    used_web_fallback = True
+
+            if not answer:
+                # Fast open-web search snippets fed to Gemini (works on Free Tier with zero 429 search-tool quota)
+                search_query = query if "hyundai" in query.lower() else f"Hyundai {query}"
+                web_results = search_web_snippets(search_query, max_results=6)
+                web_context = format_web_context(web_results)
+                web_prompt = (
+                    f"{conv_history_text}"
+                    f"<customer_question>\n{query}\n</customer_question>\n\n"
+                    f"<brochure_context>\n{context_block}\n</brochure_context>\n\n"
+                    f"<web_search_results>\n{web_context}\n</web_search_results>\n\n"
+                    "Answer clearly using the live web results (tag [W1], [W2]...) and any partial "
+                    "brochure context (tag [S1], [S2]...). If live web results are empty, state "
+                    "clearly that this is general Gemini knowledge (not from the uploaded brochure) "
+                    "and recommend verifying with Hyundai directly."
+                )
+                raw_ans, provider_used = _generate_with_gemini(
+                    web_prompt,
+                    system_instruction=WEB_FALLBACK_SYSTEM_INSTRUCTION,
+                )
+                if raw_ans:
+                    sources_md = format_web_sources_markdown(web_results)
+                    notice = (
+                        WEB_FALLBACK_NOTICE
+                        if web_results
+                        else (
+                            "> **Not from uploaded document:** The uploaded Hyundai brochures did not contain "
+                            "this information. Live web search returned no snippets, so the answer below uses "
+                            "general Gemini AI knowledge — please verify with an official Hyundai dealer.\n\n"
+                        )
+                    )
+                    answer = notice + raw_ans + sources_md
+                    provider_used = f"{provider_used}+web_search" if web_results else f"{provider_used}+general_knowledge"
+                    used_web_fallback = True
+        else:
+            answer, provider_used = _generate_with_gemini(prompt)
 
     if not answer:
         answer = _generate_extractive_answer(
@@ -523,7 +608,9 @@ def run_consultant_agent(
         provider_used = "extractive:local-rag"
 
     # Determine support status badge
-    if only_missing_models or not chunks or (low_support and overlap < 0.25):
+    if used_web_fallback:
+        support_status = "web_fallback"
+    elif only_missing_models or not chunks or (low_support and overlap < 0.25):
         support_status = "unsupported"
     elif missing_models or oos_hit or low_support:
         support_status = "partial"
@@ -544,6 +631,8 @@ def run_consultant_agent(
             "provider": provider_used,
             "grounded": support_status != "unsupported",
             "support_status": support_status,
+            "source_origin": "web" if used_web_fallback else "brochure",
+            "web_sources": web_results,
             "models_queried": requested_models,
             "models_present": present_models,
             "models_missing": missing_models,

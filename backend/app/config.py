@@ -76,6 +76,8 @@ class Settings:
     GEMINI_API_KEY: str | None = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or None
     GEMINI_CHAT_MODEL: str = os.getenv("GEMINI_CHAT_MODEL", os.getenv("LLM_MODEL", "gemini-3.5-flash-lite"))
     GEMINI_EMBEDDING_MODEL: str = os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001")
+    ENABLE_WEB_FALLBACK: bool = os.getenv("ENABLE_WEB_FALLBACK", "true").lower() in ("1", "true", "yes")
+    GEMINI_NATIVE_WEB_SEARCH: bool = os.getenv("GEMINI_NATIVE_WEB_SEARCH", "false").lower() in ("1", "true", "yes")
 
     # Demo account credentials (seeded as verified only when enabled)
     SEED_DEMO_USER: bool = os.getenv("SEED_DEMO_USER", "true").lower() in ("1", "true", "yes")

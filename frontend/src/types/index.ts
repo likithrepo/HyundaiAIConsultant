@@ -112,7 +112,7 @@ export interface MessageMetadata {
   intent?: string;
   provider?: string;
   grounded?: boolean;
-  support_status?: 'supported' | 'partial' | 'unsupported' | 'no_documents';
+  support_status?: 'supported' | 'partial' | 'unsupported' | 'web_fallback' | 'no_documents';
   models_queried?: string[];
   models_present?: string[];
   models_missing?: string[];
