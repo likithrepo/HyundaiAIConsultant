@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..agent import run_consultant_agent
+from ..guardrails import check_automotive_guardrail
 from ..auth import (
     get_current_user,
     hash_password,
@@ -270,18 +271,37 @@ def v1_compare_vehicles(
     payload: CompareRequest,
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> dict[str, Any]:
+    va = payload.vehicle_a.strip()
+    vb = payload.vehicle_b.strip()
+    raw_guard = check_automotive_guardrail(f"Compare {va} vs {vb}")
+    if not raw_guard.allowed:
+        return {
+            "vehicle_a": va,
+            "vehicle_b": vb,
+            "answer": raw_guard.refusal_message or "I can only reply about Hyundai 4-wheeler cars.",
+            "citations": [],
+            "metadata": {
+                "intent": "off_topic",
+                "provider": f"guardrail:{raw_guard.layer}",
+                "grounded": False,
+                "support_status": "unsupported",
+                "source_origin": "domain_guard",
+                "guardrail": raw_guard.to_metadata(),
+                "chunks_retrieved": 0,
+            },
+        }
     cats = ", ".join(payload.categories) if payload.categories else "Engine, Safety, Comfort, Technology, Dimensions"
     variant_note = f" Focus specifically on variants: {payload.variant_focus}." if payload.variant_focus else ""
-    if payload.vehicle_a.strip().lower() == payload.vehicle_b.strip().lower():
-        query = f"Compare variants across the Hyundai {payload.vehicle_a} brochure covering {cats}.{variant_note}"
-        models = [payload.vehicle_a.strip()]
+    if va.lower() == vb.lower():
+        query = f"Compare variants across the Hyundai {va} brochure covering {cats}.{variant_note}"
+        models = [va]
     else:
-        query = f"Compare Hyundai {payload.vehicle_a} vs Hyundai {payload.vehicle_b} across {cats}.{variant_note}"
-        models = [payload.vehicle_a.strip(), payload.vehicle_b.strip()]
+        query = f"Compare Hyundai {va} vs Hyundai {vb} across {cats}.{variant_note}"
+        models = [va, vb]
     result = run_consultant_agent(query=query, model_filter=models, top_k=14, user_id=current_user["id"])
     return {
-        "vehicle_a": payload.vehicle_a.strip(),
-        "vehicle_b": payload.vehicle_b.strip(),
+        "vehicle_a": va,
+        "vehicle_b": vb,
         "answer": result["answer"],
         "citations": result["citations"],
         "metadata": result["metadata"],
