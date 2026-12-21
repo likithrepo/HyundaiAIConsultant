@@ -16,7 +16,7 @@ from .config import settings
 from .database import init_db
 from .routers import auth_router, chat_router, docs_router, market_router, platform_router
 from .seed_brochures import ensure_seed_brochures
-
+from .config import settings, initialize_storage
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -26,19 +26,30 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    logger.info("Initializing database at %s", settings.DATABASE_PATH)
+    initialize_storage()
+
+    logger.info(
+        "Initializing database at %s",
+        settings.DATABASE_PATH
+    )
+
     init_db()
     seed_demo_user()
     seeded_count = ensure_seed_brochures()
+
     if seeded_count:
-        logger.info("Seeded %d verified Hyundai reference brochures.", seeded_count)
+        logger.info(
+            "Seeded %d verified Hyundai reference brochures.",
+            seeded_count
+        )
+
     logger.info(
         "AI provider=%s | Embedding provider=%s",
         settings.active_chat_provider(),
         settings.active_embedding_provider(),
     )
-    yield
 
+    yield
 
 app = FastAPI(
     title=settings.APP_NAME,
