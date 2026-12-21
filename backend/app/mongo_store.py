@@ -83,6 +83,49 @@ def sync_user_record(user_row: Any) -> bool:
         return False
 
 
+def _doc_to_user_dict(doc: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not doc:
+        return None
+    return {
+        "id": str(doc.get("user_id") or ""),
+        "email": str(doc.get("email") or "").strip().lower(),
+        "full_name": str(doc.get("full_name") or doc.get("username") or "Hyundai User"),
+        "password_hash": str(doc.get("password_hash") or ""),
+        "role": str(doc.get("role") or "consultant"),
+        "is_verified": 1 if doc.get("is_verified", False) else 0,
+        "is_active": 1 if doc.get("is_active", True) else 0,
+        "created_at": str(doc.get("created_at") or utc_now_iso()),
+        "updated_at": str(doc.get("updated_at") or utc_now_iso()),
+        "last_login_at": doc.get("last_login_at"),
+    }
+
+
+def find_user_by_email(email: str) -> dict[str, Any] | None:
+    """Fetch a persisted user account from MongoDB by email (for serverless cold-start hydration)."""
+    coll = _get_collection()
+    if coll is None or not email:
+        return None
+    try:
+        doc = coll.find_one({"email": email.strip().lower()})
+        return _doc_to_user_dict(doc)
+    except Exception as exc:
+        logger.warning("MongoDB lookup by email failed for %s: %s", email, exc)
+        return None
+
+
+def find_user_by_id(user_id: str) -> dict[str, Any] | None:
+    """Fetch a persisted user account from MongoDB by user_id."""
+    coll = _get_collection()
+    if coll is None or not user_id:
+        return None
+    try:
+        doc = coll.find_one({"user_id": user_id})
+        return _doc_to_user_dict(doc)
+    except Exception as exc:
+        logger.warning("MongoDB lookup by id failed for %s: %s", user_id, exc)
+        return None
+
+
 def mongo_status() -> dict[str, Any]:
     """Safe health-check status without exposing credentials or URI."""
     if not mongo_configured():

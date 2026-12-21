@@ -18,7 +18,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from .config import settings
 from .database import db_session, utc_now_iso
-from .mongo_store import sync_user_record
+from .mongo_store import find_user_by_email, find_user_by_id, sync_user_record
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -214,6 +214,7 @@ def get_current_user(
         ) from exc
 
     user_id = payload.get("sub")
+    token_email = (payload.get("email") or "").strip().lower()
     if not user_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token payload.")
 
@@ -225,6 +226,53 @@ def get_current_user(
             """,
             (user_id,),
         ).fetchone()
+
+        # Serverless cold-start fallback 1: match by email in local SQLite (handles re-seeded demo UUIDs)
+        if not row and token_email:
+            row = conn.execute(
+                """
+                SELECT id, email, full_name, role, is_verified, is_active, created_at, updated_at, last_login_at
+                FROM users WHERE LOWER(email) = LOWER(?)
+                """,
+                (token_email,),
+            ).fetchone()
+
+        # Serverless cold-start fallback 2: hydrate persisted user account from MongoDB Atlas
+        if not row:
+            mongo_user = (
+                find_user_by_email(token_email)
+                if token_email
+                else find_user_by_id(user_id)
+            )
+            if not mongo_user and token_email:
+                mongo_user = find_user_by_id(user_id)
+            if mongo_user and mongo_user.get("password_hash"):
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO users (
+                        id, email, full_name, role, password_hash, is_verified, is_active, created_at, updated_at, last_login_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        mongo_user["id"],
+                        mongo_user["email"],
+                        mongo_user["full_name"],
+                        mongo_user["role"],
+                        mongo_user["password_hash"],
+                        mongo_user["is_verified"],
+                        mongo_user["is_active"],
+                        mongo_user["created_at"],
+                        mongo_user["updated_at"],
+                        mongo_user["last_login_at"],
+                    ),
+                )
+                row = conn.execute(
+                    """
+                    SELECT id, email, full_name, role, is_verified, is_active, created_at, updated_at, last_login_at
+                    FROM users WHERE LOWER(email) = LOWER(?)
+                    """,
+                    (mongo_user["email"],),
+                ).fetchone()
 
     if not row or not row["is_active"]:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account not found or inactive.")
@@ -248,7 +296,9 @@ def seed_demo_user() -> None:
             row = conn.execute("SELECT * FROM users WHERE id = ?", (existing["id"],)).fetchone()
         else:
             now = utc_now_iso()
-            demo_id = str(uuid.uuid4())
+            demo_email = settings.DEMO_USER_EMAIL.strip().lower()
+            # Deterministic UUID so demo JWTs stay valid across Vercel serverless cold starts
+            demo_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"hyundai-intelligence:{demo_email}"))
             conn.execute(
                 """
                 INSERT INTO users (id, email, full_name, role, password_hash, is_verified, is_active, created_at, updated_at)
@@ -256,7 +306,7 @@ def seed_demo_user() -> None:
                 """,
                 (
                     demo_id,
-                    settings.DEMO_USER_EMAIL.strip().lower(),
+                    demo_email,
                     settings.DEMO_USER_NAME,
                     hash_password(settings.DEMO_USER_PASSWORD),
                     now,

@@ -28,7 +28,7 @@ from ..auth import (
 from ..config import settings
 from ..database import db_session, log_audit, utc_now_iso
 from ..email_service import EmailDeliveryError, send_otp_verification_email, send_password_reset_email
-from ..mongo_store import sync_user_record
+from ..mongo_store import find_user_by_email, sync_user_record
 from ..models import (
     AuthResponse,
     ForgotPasswordRequest,
@@ -294,6 +294,30 @@ def _login_impl(payload: LoginRequest, response: Response) -> AuthResponse:
     email = payload.email.strip().lower()
     with db_session() as conn:
         row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        # Re-hydrate registered user from MongoDB Atlas after a serverless cold start
+        if not row:
+            mongo_user = find_user_by_email(email)
+            if mongo_user and mongo_user.get("password_hash"):
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO users (
+                        id, email, full_name, role, password_hash, is_verified, is_active, created_at, updated_at, last_login_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        mongo_user["id"],
+                        mongo_user["email"],
+                        mongo_user["full_name"],
+                        mongo_user["role"],
+                        mongo_user["password_hash"],
+                        mongo_user["is_verified"],
+                        mongo_user["is_active"],
+                        mongo_user["created_at"],
+                        mongo_user["updated_at"],
+                        mongo_user["last_login_at"],
+                    ),
+                )
+                row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
 
     if not row or not row["is_active"] or not verify_password(payload.password, row["password_hash"]):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
