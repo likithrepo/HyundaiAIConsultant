@@ -113,6 +113,10 @@ export const SettingsPage: React.FC = () => {
     );
   }
 
+  const activeEmail = (settings?.user.email || user?.email || '').trim().toLowerCase();
+  const isDemoAccount =
+    activeEmail === 'consultant@hyundai-demo.local' || activeEmail.endsWith('.local');
+
   return (
     <div className="h-full overflow-y-auto px-4 py-6 sm:px-7">
       <div className="mx-auto max-w-3xl space-y-6">
@@ -181,46 +185,16 @@ export const SettingsPage: React.FC = () => {
               <h3 className="text-sm font-extrabold text-hyundai-navy">Security</h3>
             </div>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-              <CheckCircle2 className="h-3 w-3" /> Email Verified
+              <CheckCircle2 className="h-3 w-3" /> {isDemoAccount ? 'Demo Account' : 'Email Verified'}
             </span>
           </div>
 
-          <form onSubmit={handleChangePassword} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  Current Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-hyundai-active"
-                />
+          {isDemoAccount ? (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-[#007FA8]/25 bg-[#EAF4F9]/70 px-4 py-3 text-xs font-medium text-[#002C5F]">
+                Password reset and password changes are only available for accounts registered with
+                an email address. This shared demo account has password changes disabled.
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">New Password</label>
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Strong password (8+ chars)"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-hyundai-active"
-                />
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                disabled={saving === 'password'}
-                className="inline-flex items-center gap-2 rounded-xl bg-hyundai-navy px-4 py-2 text-xs font-bold text-white transition hover:bg-hyundai-active disabled:opacity-50"
-              >
-                <KeyRound className="h-3.5 w-3.5" />
-                {saving === 'password' ? 'Updating...' : 'Change Password'}
-              </button>
               <button
                 type="button"
                 onClick={handleLogoutAll}
@@ -229,7 +203,53 @@ export const SettingsPage: React.FC = () => {
                 <LogOut className="h-3.5 w-3.5" /> Sign Out All Sessions
               </button>
             </div>
-          </form>
+          ) : (
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
+                    Current Password
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-hyundai-active"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">New Password</label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Strong password (8+ chars)"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-hyundai-active"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={saving === 'password'}
+                  className="inline-flex items-center gap-2 rounded-xl bg-hyundai-navy px-4 py-2 text-xs font-bold text-white transition hover:bg-hyundai-active disabled:opacity-50"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                  {saving === 'password' ? 'Updating...' : 'Change Password'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogoutAll}
+                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                >
+                  <LogOut className="h-3.5 w-3.5" /> Sign Out All Sessions
+                </button>
+              </div>
+            </form>
+          )}
         </section>
 
         {/* Preferences */}

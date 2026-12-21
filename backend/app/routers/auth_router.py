@@ -343,6 +343,11 @@ def _login_impl(payload: LoginRequest, response: Response) -> AuthResponse:
 
 def _forgot_password_impl(payload: ForgotPasswordRequest) -> dict[str, Any]:
     email = payload.email.strip().lower()
+    if email == settings.DEMO_USER_EMAIL.strip().lower() or email.endswith(".local"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Password reset is disabled for the demo account. Only email-registered accounts can reset their password.",
+        )
     generic_msg = "If an account with that email exists, a password reset link has been sent."
 
     with db_session() as conn:
@@ -387,6 +392,15 @@ def _reset_password_impl(payload: ResetPasswordRequest) -> dict[str, str]:
         ).fetchone()
         if not row:
             raise HTTPException(status_code=400, detail="Invalid or already used password reset token.")
+        target_user = conn.execute("SELECT email FROM users WHERE id = ?", (row["user_id"],)).fetchone()
+        if target_user and (
+            target_user["email"].strip().lower() == settings.DEMO_USER_EMAIL.strip().lower()
+            or target_user["email"].strip().lower().endswith(".local")
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Password reset is disabled for the demo account.",
+            )
         if datetime.fromisoformat(row["expires_at"]) < now_dt:
             conn.execute("UPDATE password_reset_tokens SET is_used = 1 WHERE id = ?", (row["id"],))
             raise HTTPException(status_code=400, detail="Password reset token has expired.")

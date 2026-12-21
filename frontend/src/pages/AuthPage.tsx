@@ -367,7 +367,11 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             <div>
               <div className="mb-1.5 flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-700">Password</label>
-                {mode === 'login' && (
+                {mode === 'login' &&
+                  !(
+                    email.trim().toLowerCase() === (config?.demo_email || 'consultant@hyundai-demo.local').toLowerCase() ||
+                    email.trim().toLowerCase().endsWith('.local')
+                  ) && (
                   <Link
                     to="/forgot-password"
                     className="text-[11px] font-semibold text-hyundai-active hover:underline"

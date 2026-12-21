@@ -10,10 +10,18 @@ export const ForgotPasswordPage: React.FC = () => {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const isDemoEmail =
+    email.trim().toLowerCase() === 'consultant@hyundai-demo.local' ||
+    email.trim().toLowerCase().endsWith('.local');
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setMessage(null);
+    if (isDemoEmail) {
+      setError('Password reset is disabled for the demo account. Only email-registered accounts can reset their password.');
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await api.forgotPassword(email.trim());

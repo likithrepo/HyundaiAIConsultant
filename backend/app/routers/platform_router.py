@@ -383,6 +383,12 @@ def change_password(
     payload: ChangePasswordRequest,
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> dict[str, str]:
+    email_low = (current_user.get("email") or "").strip().lower()
+    if email_low == settings.DEMO_USER_EMAIL.strip().lower() or email_low.endswith(".local"):
+        raise HTTPException(
+            status_code=403,
+            detail="Password changes are disabled for the shared demo account. Sign in with your email account to manage passwords.",
+        )
     pw_err = validate_password_strength(payload.new_password)
     if pw_err:
         raise HTTPException(status_code=400, detail=pw_err)
