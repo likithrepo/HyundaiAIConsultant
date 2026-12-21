@@ -95,6 +95,37 @@
 
 ---
 
+## Deploying to Vercel
+
+The repository ships with a `vercel.json` and `api/index.py` that wire up Vercel's static-site builder (Vite frontend) and Python serverless runtime (FastAPI backend) on the same domain.
+
+### Required environment variables (set in Vercel dashboard → Settings → Environment Variables)
+
+| Variable | Purpose |
+|---|---|
+| `APP_ENV` | Set to `production` |
+| `JWT_SECRET_KEY` | Long random secret — `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `GEMINI_API_KEY` | Google AI Studio API key |
+| `SMTP_EMAIL` | Gmail address for OTP emails |
+| `SMTP_APP_PASSWORD` | 16-char [Google App Password](https://myaccount.google.com/apppasswords) |
+| `AUTO_SEED_BROCHURES` | **Set to `false`** — prevents cold-start timeout from PDF generation |
+
+### Recommended environment variables
+
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI` | MongoDB Atlas connection string — without this, users are stored in `/tmp` and lost on each cold start |
+| `MONGODB_DB_NAME` | Atlas database name |
+| `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` | Override demo account credentials in production |
+
+### Important limitations on Vercel
+
+- **Ephemeral storage**: Vercel serverless functions write to `/tmp`, which is reset between invocations. This means uploaded PDFs and conversation history do not persist beyond a single cold-start lifetime. For durable uploads, configure an external object store (AWS S3, Cloudflare R2).
+- **User accounts**: Configure `MONGODB_URI` so user records survive cold starts. Without it, the demo user is re-seeded on each restart but custom-registered accounts are lost.
+- **Brochure seeding**: Set `AUTO_SEED_BROCHURES=false`. Reference brochures can be uploaded manually through the Document Management UI after first login.
+
+---
+
 ## Setup & Local Execution
 
 ### 1. Configure Environment Variables

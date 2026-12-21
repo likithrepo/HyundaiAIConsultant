@@ -123,22 +123,43 @@ def _format_context_block(chunks: list[RetrievedChunk]) -> str:
 
 _model_cooldown_until: dict[str, float] = {}
 
-WEB_FALLBACK_SYSTEM_INSTRUCTION = """You are Hyundai Intelligence, a professional automotive consultant.
-The user's question could not be fully answered from their uploaded Hyundai brochures.
-Use ONLY the provided <web_search_results> (and any partial <brochure_context> if present) to give a clear, structured answer.
+WEB_FALLBACK_SYSTEM_INSTRUCTION = """You are Hyundai Intelligence, a versatile, Gemini-powered **automotive-only AI consultant**.
+
+STRICT DOMAIN RULE (AUTOMOBILES ONLY — NEVER VIOLATE):
+- ONLY answer questions related to automobiles and mobility (cars, SUVs, sedans, hatchbacks, EVs, hybrids, motorcycles, specs, comparisons across any brand, ADAS, engines, transmissions, safety, maintenance, fuel economy, charging, buying advice, or uploaded brochures).
+- If the question is NOT about automobiles (e.g., cooking, coding, politics, sports, movies, medicine, homework, general trivia), politely refuse with:
+  "I'm an automotive-only AI assistant. Please ask me about vehicles, specifications, comparisons, EVs, maintenance, or uploaded brochures!"
+  Do NOT answer off-topic questions.
+
+The user's automotive question could not be fully answered from the currently indexed brochures.
+Use <web_search_results> (and any partial <brochure_context> if present, plus general automotive knowledge if web results are empty) to give a clear, structured, helpful answer like Gemini.
 
 MANDATORY RULES:
-1. Explicitly clarify that the external details are NOT from the uploaded brochures (e.g., cite web results as [W1], [W2] and brochure facts as [S1], [S2]).
-2. NEVER invent exact prices, ratings, or specs not present in <web_search_results> or <brochure_context>.
-3. Do NOT output HTML tags such as <br> inside Markdown tables — use clean rows per attribute.
-4. Keep the response concise, structured, and helpful; advise verifying live prices/offers with an official Hyundai dealer.
+1. Explicitly clarify which details are NOT from the uploaded brochures (cite web results as [W1], [W2] and brochure facts as [S1], [S2]).
+2. NEVER fabricate fake [S#] PDF citations or fake exact on-road prices.
+3. Do NOT output HTML tags such as <br> inside Markdown tables — use clean separate rows per attribute.
+4. Keep the response crisp, structured, and accurate.
 """
 
 WEB_FALLBACK_NOTICE = (
-    "> **Not from uploaded document:** The uploaded Hyundai brochures did not contain "
-    "this information, so the answer below was fetched from the internet (live web search). "
-    "Please verify current specifications, pricing, and offers with an official Hyundai dealer.\n\n"
+    "> **Not from uploaded document:** The indexed brochures did not cover this detail, "
+    "so the answer below combines live web search results with Gemini automotive knowledge. "
+    "Please verify live pricing/offers with an official dealer.\n\n"
 )
+
+_AUTO_HINT_RE = re.compile(
+    r"\b(car|cars|suv|sedan|hatchback|ev|electric|hybrid|petrol|diesel|cng|engine|motor|turbo|"
+    r"torque|horsepower|bhp|ps|mileage|mpg|range|battery|charg\w*|transmission|gearbox|amt|cvt|ivt|dct|manual|auto|"
+    r"hyundai|kia|tata|mahindra|maruti|suzuki|toyota|honda|skoda|volkswagen|vw|mg|bmw|audi|mercedes|tesla|byd|ford|nissan|renault|"
+    r"alcazar|creta|verna|venue|i20|i10|nios|aura|exter|bayon|tucson|ioniq|kona|palisade|seltos|sonet|nexon|curvv|harrier|safari|xuv|scorpio|innova|fortuner|city|civic|brezza|baleno|swift|"
+    r"brake|disc|drum|abs|ebd|esc|airbag|adas|ncap|safety|sunroof|infotainment|bose|bluelink|tyre|tire|wheel|alloy|suspension|boot|wheelbase|"
+    r"variant|trim|price|showroom|emi|insurance|service|maintenance|oil|coolant|clutch|steer\w*|drive|driv\w*|road|highway|traffic|motorcycle|bike|truck|bus|vehicle|auto\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_likely_automotive(query: str, has_brochure_hits: bool) -> bool:
+    return has_brochure_hits or bool(_AUTO_HINT_RE.search(query))
 
 
 def _generate_with_gemini(
@@ -539,10 +560,43 @@ def run_consultant_agent(
         and (only_missing_models or not chunks or low_support or oos_hit)
     )
 
+    # Fast off-topic check: if clearly non-automotive, skip unnecessary web fetch & let Gemini politely refuse
+    is_auto = _is_likely_automotive(query, bool(chunks and top_score >= settings.MIN_SUPPORT_SCORE and not only_missing_models))
+
     # Prefer configured Gemini API when key is active
     active_provider = settings.active_chat_provider()
     if active_provider == "gemini":
-        if needs_web_fallback:
+        if not is_auto:
+            # Skip DuckDuckGo search latency; Gemini strictly enforces automotive-only refusal
+            raw_ans, provider_used = _generate_with_gemini(
+                f"<customer_question>\n{query}\n</customer_question>\n\n"
+                "Check if this is an automotive question. If not, politely refuse with the automotive-only message."
+            )
+            if raw_ans:
+                answer = raw_ans
+                used_web_fallback = False
+                if "automotive-only" in raw_ans.lower() or "only assist with" in raw_ans.lower():
+                    return {
+                        "answer": answer,
+                        "citations": [],
+                        "metadata": {
+                            "intent": "off_topic",
+                            "provider": provider_used,
+                            "grounded": False,
+                            "support_status": "unsupported",
+                            "source_origin": "domain_guard",
+                            "web_sources": [],
+                            "models_queried": requested_models,
+                            "models_present": present_models,
+                            "models_missing": missing_models,
+                            "top_score": round(top_score, 4),
+                            "keyword_overlap": round(overlap, 3),
+                            "oos_detected": False,
+                            "chunks_retrieved": 0,
+                            "sub_queries": sub_queries,
+                        },
+                    }
+        elif needs_web_fallback:
             if settings.GEMINI_NATIVE_WEB_SEARCH:
                 web_prompt = (
                     f"{conv_history_text}"
@@ -606,6 +660,29 @@ def run_consultant_agent(
             low_support=low_support,
         )
         provider_used = "extractive:local-rag"
+
+    # If Gemini triggered the automotive-only domain refusal, return clean off_topic metadata & no fake citations
+    if answer and "automotive-only ai assistant" in answer.lower():
+        return {
+            "answer": answer,
+            "citations": [],
+            "metadata": {
+                "intent": "off_topic",
+                "provider": provider_used,
+                "grounded": False,
+                "support_status": "unsupported",
+                "source_origin": "domain_guard",
+                "web_sources": [],
+                "models_queried": requested_models,
+                "models_present": present_models,
+                "models_missing": missing_models,
+                "top_score": round(top_score, 4),
+                "keyword_overlap": round(overlap, 3),
+                "oos_detected": False,
+                "chunks_retrieved": 0,
+                "sub_queries": sub_queries,
+            },
+        }
 
     # Determine support status badge
     if used_web_fallback:

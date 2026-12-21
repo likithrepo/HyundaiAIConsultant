@@ -221,9 +221,16 @@ export const ChatPage: React.FC<Props> = ({
         </span>
       );
     }
+    if (msg.metadata?.intent === 'off_topic') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-inset ring-slate-200">
+          <ShieldAlert className="h-3 w-3" /> Automotive Topics Only
+        </span>
+      );
+    }
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">
-        <ShieldAlert className="h-3 w-3" /> Unsupported by Brochures
+        <ShieldAlert className="h-3 w-3" /> Not in Brochures
       </span>
     );
   };
@@ -558,7 +565,7 @@ export const ChatPage: React.FC<Props> = ({
                   handleSend();
                 }
               }}
-              placeholder="Ask about Alcazar features, Creta vs Alcazar, variants, or i20 vs Aura..."
+              placeholder="Ask anything about cars, EVs, comparisons, engines, maintenance, or your uploaded brochures..."
               className="max-h-36 flex-1 resize-none bg-transparent px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
             />
             <button
@@ -571,7 +578,7 @@ export const ChatPage: React.FC<Props> = ({
             </button>
           </form>
           <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] text-slate-400">
-            <span>Grounded strictly in indexed Hyundai PDF brochures.</span>
+            <span>Automotive-only AI · Uses default &amp; uploaded brochures first, plus web &amp; Gemini for other car questions.</span>
             <span className="hidden sm:inline">Enter to send · Shift+Enter for new line</span>
           </div>
         </div>

@@ -304,8 +304,8 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
               Brochure Library
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
-              Upload official Hyundai PDFs. Each file is automatically parsed, chunked, and embedded
-              for hybrid RAG search.
+              13 default Hyundai brochures are ready to load anytime, or upload your own automotive
+              PDF brochures from your system.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

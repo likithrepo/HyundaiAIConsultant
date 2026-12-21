@@ -4,6 +4,14 @@
 from __future__ import annotations
 
 import logging
+import mimetypes
+
+# Windows registry sometimes maps .js to text/plain — override explicitly.
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("application/javascript", ".mjs")
+mimetypes.add_type("text/css", ".css")
+mimetypes.add_type("image/svg+xml", ".svg")
+mimetypes.add_type("application/json", ".json")
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -68,8 +76,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         # Seed demo account.
         seed_demo_user()
 
-        # Seed reference brochures if available.
-        seeded_count = ensure_seed_brochures()
+        # Seed reference brochures only when explicitly enabled.
+        # On Vercel, set AUTO_SEED_BROCHURES=false to avoid cold-start timeouts.
+        seeded_count = ensure_seed_brochures() if settings.AUTO_SEED_BROCHURES else 0
 
         if seeded_count:
             logger.info(

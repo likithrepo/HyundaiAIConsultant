@@ -206,7 +206,7 @@ class Settings:
 
     GEMINI_CHAT_MODEL: str = os.getenv(
         "GEMINI_CHAT_MODEL",
-        os.getenv("LLM_MODEL", "gemini-3.5-flash-lite"),
+        os.getenv("LLM_MODEL", "gemini-2.0-flash-lite"),
     )
 
     GEMINI_EMBEDDING_MODEL: str = os.getenv(
