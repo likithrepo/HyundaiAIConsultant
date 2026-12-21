@@ -71,10 +71,15 @@ def sync_user_record(user_row: Any) -> bool:
             "last_login_at": data.get("last_login_at"),
             "source_app": "hyundai-intelligence",
         }
-        coll.update_one({"user_id": doc["user_id"]}, {"$set": doc}, upsert=True)
+        coll.update_one(
+            {"email": doc["email"]},
+            {"$set": {k: v for k, v in doc.items() if k != "user_id"}, "$setOnInsert": {"user_id": doc["user_id"]}},
+            upsert=True,
+        )
         return True
     except Exception as exc:
-        logger.warning("Failed to sync user %s to MongoDB: %s", user_row.get("email") if isinstance(user_row, dict) else "?", exc)
+        err_email = data.get("email", "?") if "data" in locals() else "?"
+        logger.warning("Failed to sync user %s to MongoDB: %s", err_email, exc)
         return False
 
 
