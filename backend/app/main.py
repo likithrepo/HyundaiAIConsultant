@@ -81,4 +81,10 @@ if settings.FRONTEND_DIST_DIR.exists():
         candidate = settings.FRONTEND_DIST_DIR / full_path
         if full_path and candidate.exists() and candidate.is_file():
             return FileResponse(str(candidate))
-        return FileResponse(str(settings.FRONTEND_DIST_DIR / "index.html"))
+        return FileResponse(
+            str(settings.FRONTEND_DIST_DIR / "index.html"),
+            headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+                "Pragma": "no-cache",
+            },
+        )
