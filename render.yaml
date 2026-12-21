@@ -1,0 +1,70 @@
+services:
+  - type: web
+    name: hyundai-intelligence
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: Hyundai Intelligence
+      - key: APP_ENV
+        value: production
+      - key: DATA_DIR
+        value: /app/data
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "7"
+      - key: MAX_UPLOAD_SIZE_MB
+        value: "25"
+      - key: AI_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-4-hydrogen
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_EMAIL
+        sync: false
+      - key: SMTP_APP_PASSWORD
+        sync: false
+      - key: OTP_EXPIRE_MINUTES
+        value: "5"
+      - key: OTP_RESEND_COOLDOWN_SECONDS
+        value: "60"
+      - key: OTP_MAX_ATTEMPTS
+        value: "5"
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: student_monitoring
+      - key: MONGODB_USERS_COLLECTION
+        value: hyundai_users
+      - key: FRONTEND_URL
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+      - key: SEED_DEMO_USER
+        value: "true"
+      - key: DEMO_USER_EMAIL
+        value: consultant@hyundai-demo.local
+      - key: DEMO_USER_PASSWORD
+        sync: false
+      - key: AUTO_SEED_BROCHURES
+        value: "true"
+      - key: SEED_FAST_INDEX
+        value: "true"
+    disk:
+      name: hyundai-brochure-storage
+      mountPath: /app/data
+      sizeGB: 2

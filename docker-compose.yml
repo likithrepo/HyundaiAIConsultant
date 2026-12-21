@@ -1,0 +1,23 @@
+services:
+  hyundai-rag-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-to-a-long-random-secret-in-production}
+      - AI_PROVIDER=${AI_PROVIDER:-auto}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - SEED_DEMO_USER=true
+      - DEMO_USER_EMAIL=${DEMO_USER_EMAIL:-consultant@hyundai-demo.local}
+      - DEMO_USER_PASSWORD=${DEMO_USER_PASSWORD:-Hyundai@2026}
+      - AUTO_SEED_BROCHURES=true
+      - DATA_DIR=/app/data
+    volumes:
+      - hyundai_rag_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  hyundai_rag_data:

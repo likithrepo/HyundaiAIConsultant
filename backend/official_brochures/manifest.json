@@ -1,0 +1,80 @@
+[
+  {
+    "file_name": "Hyundai_Alcazar_Official_Brochure.pdf",
+    "vehicle_model": "Alcazar",
+    "vehicle_category": "SUV (6/7-Seater)",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_Aura_Official_Brochure.pdf",
+    "vehicle_model": "Aura",
+    "vehicle_category": "Sedan",
+    "model_year": "2025"
+  },
+  {
+    "file_name": "Hyundai_Bayon_Official_Brochure.pdf",
+    "vehicle_model": "Bayon",
+    "vehicle_category": "Crossover SUV",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_Creta_Official_Brochure.pdf",
+    "vehicle_model": "Creta",
+    "vehicle_category": "SUV (5-Seater)",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_Creta_Electric_Official_Brochure.pdf",
+    "vehicle_model": "Creta Electric",
+    "vehicle_category": "Electric SUV",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_Creta_N_Line_Official_Brochure.pdf",
+    "vehicle_model": "Creta N Line",
+    "vehicle_category": "Performance SUV",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_Exter_Official_Brochure.pdf",
+    "vehicle_model": "Exter",
+    "vehicle_category": "Compact SUV",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_Grand_i10_NIOS_Official_Brochure.pdf",
+    "vehicle_model": "Grand i10 Nios",
+    "vehicle_category": "Hatchback",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_Venue_Official_Brochure.pdf",
+    "vehicle_model": "Venue",
+    "vehicle_category": "Compact SUV",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_Venue_N_Line_Official_Brochure.pdf",
+    "vehicle_model": "Venue N Line",
+    "vehicle_category": "Performance Compact SUV",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_Verna_Official_Brochure.pdf",
+    "vehicle_model": "Verna",
+    "vehicle_category": "Sedan",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_i20_Official_Brochure.pdf",
+    "vehicle_model": "i20",
+    "vehicle_category": "Hatchback",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_i20_N_Line_Official_Brochure.pdf",
+    "vehicle_model": "i20 N Line",
+    "vehicle_category": "Hot Hatch",
+    "model_year": "2025"
+  }
+]
