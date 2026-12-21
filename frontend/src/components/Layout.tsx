@@ -40,15 +40,15 @@ const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
   },
   '/app/chat': {
     title: 'AI Consultant',
-    subtitle: 'Hyundai 4-wheelers only · brochure-grounded answers & comparisons',
+    subtitle: 'Hyundai Assistant · brochure-grounded answers & comparisons',
   },
   '/app/vehicles': {
     title: 'Vehicle Explorer',
-    subtitle: 'Hyundai 4-wheeler models & trims discovered from indexed brochures',
+    subtitle: 'Hyundai models & trims discovered from indexed brochures',
   },
   '/app/compare': {
     title: 'Compare Vehicles',
-    subtitle: 'Balanced side-by-side Hyundai 4-wheeler & variant specification matrices',
+    subtitle: 'Balanced side-by-side Hyundai model & variant specification matrices',
   },
   '/app/documents': {
     title: 'Documents & Brochures',
@@ -375,7 +375,7 @@ export const Layout: React.FC<Props> = ({
           <div className="hidden items-center gap-2 md:flex">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#007FA8]/25 bg-[#EAF4F9] px-3 py-1 text-[11px] font-bold text-[#002C5F]">
               <Car className="h-3.5 w-3.5 text-[#007FA8]" />
-              Hyundai 4-Wheelers Only
+              Hyundai Assistant
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />

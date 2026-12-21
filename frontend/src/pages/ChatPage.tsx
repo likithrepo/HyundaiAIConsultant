@@ -231,7 +231,7 @@ export const ChatPage: React.FC<Props> = ({
     if (msg.metadata?.intent === 'off_topic') {
       return (
         <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F9] px-2.5 py-0.5 text-[11px] font-bold text-[#002C5F] ring-1 ring-inset ring-[#007FA8]/25">
-          <ShieldAlert className="h-3 w-3 text-[#007FA8]" /> Hyundai 4-Wheelers Only
+          <ShieldAlert className="h-3 w-3 text-[#007FA8]" /> Hyundai Assistant
         </span>
       );
     }
@@ -304,10 +304,10 @@ export const ChatPage: React.FC<Props> = ({
                 <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="max-w-2xl">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-hyundai-sky px-3 py-1 text-[11px] font-bold text-[#002C5F] ring-1 ring-[#007FA8]/20">
-                      <Sparkles className="h-3 w-3 text-[#007FA8]" /> Hyundai 4-Wheelers RAG Consultant
+                      <Sparkles className="h-3 w-3 text-[#007FA8]" /> Hyundai Assistant
                     </span>
                     <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-hyundai-navy sm:text-[28px]">
-                      Explore &amp; compare Hyundai 4-wheelers
+                      Explore &amp; compare Hyundai vehicles
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">
                       Preloaded with 14 official Hyundai brochures. Ask about specs, trims,
@@ -572,7 +572,7 @@ export const ChatPage: React.FC<Props> = ({
                   handleSend();
                 }
               }}
-              placeholder="Ask about Hyundai 4-wheelers: Alcazar, Creta, Creta Electric, Ioniq 5, Verna, Venue, i20, Aura..."
+              placeholder="Ask Hyundai Assistant: Alcazar, Creta, Creta Electric, Ioniq 5, Verna, Venue, i20, Aura..."
               className="max-h-36 flex-1 resize-none bg-transparent px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none"
             />
             <button
@@ -585,7 +585,7 @@ export const ChatPage: React.FC<Props> = ({
             </button>
           </form>
           <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] font-medium text-slate-500">
-            <span>Hyundai 4-wheelers only · 14 official brochures indexed · Brochure match % shown only for matched Hyundai cars.</span>
+            <span>Hyundai Assistant · 14 official brochures indexed · Brochure match % shown only for matched Hyundai cars.</span>
             <span className="hidden sm:inline">Enter to send · Shift+Enter for new line</span>
           </div>
         </div>

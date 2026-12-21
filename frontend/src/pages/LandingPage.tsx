@@ -31,7 +31,7 @@ const FEATURES = [
   },
   {
     icon: <ShieldCheck className="h-5 w-5 text-[#4CC9E6]" />,
-    title: 'Hyundai 4-Wheelers Guardrail',
+    title: 'Hyundai Assistant',
     desc: 'Strictly focused on Hyundai passenger cars, SUVs, and EVs — blocks non-Hyundai brands, bikes, and off-topic queries.',
   },
   {
@@ -133,7 +133,7 @@ export const LandingPage: React.FC = () => {
               </span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200/95 sm:text-lg">
-              A dedicated <strong className="text-white">Hyundai 4-wheelers</strong> AI consultant
+              A dedicated <strong className="text-white">Hyundai Assistant</strong>
               preloaded with 14 official PDF brochures — explore specifications, compare trims,
               and get grounded answers with clickable page citations.
             </p>

@@ -311,7 +311,7 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
                 </h3>
                 <p className="tabular-nums mt-0.5 text-xs font-medium text-slate-600">
                   {result.metadata.intent === 'off_topic'
-                    ? 'Hyundai 4-Wheelers Only Guardrail'
+                    ? 'Hyundai Assistant'
                     : result.citations.length > 0
                       ? `${result.metadata.provider} · ${result.citations.length} verified Hyundai brochure excerpt(s)`
                       : `${result.metadata.provider} · No matching brochure excerpt`}

@@ -170,7 +170,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             {[
               {
                 icon: <Car className="h-4 w-4 text-[#4CC9E6]" />,
-                title: 'Hyundai 4-Wheelers Only',
+                title: 'Hyundai Assistant',
                 desc: 'Strictly covers Hyundai SUVs, sedans, hatchbacks & EVs across 14 brochures.',
               },
               {
