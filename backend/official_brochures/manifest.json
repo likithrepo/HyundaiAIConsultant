@@ -48,6 +48,24 @@
     "model_year": "2026"
   },
   {
+    "file_name": "Hyundai_i20_Official_Brochure.pdf",
+    "vehicle_model": "i20",
+    "vehicle_category": "Hatchback",
+    "model_year": "2026"
+  },
+  {
+    "file_name": "Hyundai_i20_N_Line_Official_Brochure.pdf",
+    "vehicle_model": "i20 N Line",
+    "vehicle_category": "Hot Hatch",
+    "model_year": "2025"
+  },
+  {
+    "file_name": "Hyundai_Ioniq_5_Official_Brochure.pdf",
+    "vehicle_model": "Ioniq 5",
+    "vehicle_category": "Electric SUV",
+    "model_year": "2026"
+  },
+  {
     "file_name": "Hyundai_Venue_Official_Brochure.pdf",
     "vehicle_model": "Venue",
     "vehicle_category": "Compact SUV",
@@ -64,17 +82,5 @@
     "vehicle_model": "Verna",
     "vehicle_category": "Sedan",
     "model_year": "2026"
-  },
-  {
-    "file_name": "Hyundai_i20_Official_Brochure.pdf",
-    "vehicle_model": "i20",
-    "vehicle_category": "Hatchback",
-    "model_year": "2026"
-  },
-  {
-    "file_name": "Hyundai_i20_N_Line_Official_Brochure.pdf",
-    "vehicle_model": "i20 N Line",
-    "vehicle_category": "Hot Hatch",
-    "model_year": "2025"
   }
 ]

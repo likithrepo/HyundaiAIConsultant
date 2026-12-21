@@ -133,22 +133,25 @@ class Settings:
         else str(BASE_DIR / "data")
     )
 
+    _RAW_DATA_DIR: str = os.getenv("DATA_DIR", "").strip()
     DATA_DIR: Path = Path(
-        os.getenv("DATA_DIR", _DEFAULT_DATA_DIR)
+        "/tmp/hyundai-data"
+        if IS_VERCEL and (not _RAW_DATA_DIR or not _RAW_DATA_DIR.startswith("/tmp"))
+        else (_RAW_DATA_DIR or _DEFAULT_DATA_DIR)
     )
 
+    _RAW_UPLOAD_DIR: str = os.getenv("DOCUMENT_STORAGE_PATH", "").strip()
     UPLOAD_DIR: Path = Path(
-        os.getenv(
-            "DOCUMENT_STORAGE_PATH",
-            str(DATA_DIR / "uploads"),
-        )
+        str(DATA_DIR / "uploads")
+        if IS_VERCEL and (not _RAW_UPLOAD_DIR or not _RAW_UPLOAD_DIR.startswith("/tmp"))
+        else (_RAW_UPLOAD_DIR or str(DATA_DIR / "uploads"))
     )
 
+    _RAW_DB_PATH: str = os.getenv("SQLITE_DB_PATH", "").strip()
     DATABASE_PATH: Path = Path(
-        os.getenv(
-            "SQLITE_DB_PATH",
-            str(DATA_DIR / "hyundai_rag.db"),
-        )
+        str(DATA_DIR / "hyundai_rag.db")
+        if IS_VERCEL and (not _RAW_DB_PATH or not _RAW_DB_PATH.startswith("/tmp"))
+        else (_RAW_DB_PATH or str(DATA_DIR / "hyundai_rag.db"))
     )
 
     SEED_BROCHURES_DIR: Path = (
