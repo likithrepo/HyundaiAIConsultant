@@ -46,24 +46,18 @@ class GuardrailDecision:
 
 
 REFUSAL_NON_AUTOMOTIVE = (
-    "I'm a **cars-only automotive AI consultant**. I can only help with passenger cars "
-    "(hatchbacks, sedans, SUVs, MUVs, crossovers, EVs, and hybrids), specifications, variants, "
-    "comparisons, buying guidance, maintenance, and uploaded vehicle brochures.\n\n"
-    "Please ask me a car-related question — for example: *\"Compare Hyundai Creta and Alcazar\"* "
-    "or *\"Which EV SUV has better range?\"*"
+    "I can only reply about cars. Please ask me a question about cars, SUVs, sedans, "
+    "hatchbacks, EVs, specifications, variants, comparisons, maintenance, or uploaded car brochures."
 )
 
 REFUSAL_OTHER_VEHICLE = (
-    "I specialize **exclusively in cars and passenger automobiles** "
-    "(hatchbacks, sedans, SUVs, MUVs, crossovers, EVs, and hybrids) — not motorcycles, scooters, "
-    "bicycles, buses, trucks, trains, or flights.\n\n"
-    "Please ask me about a car, SUV, EV, comparison, or uploaded brochure!"
+    "I can only reply about cars (not motorcycles, scooters, bicycles, buses, trucks, trains, or flights). "
+    "Please ask me a question about cars, SUVs, sedans, hatchbacks, EVs, or uploaded car brochures."
 )
 
 REFUSAL_PROMPT_INJECTION = (
-    "I can only operate as a **cars-only automotive consultant** and cannot override my domain rules "
-    "or reveal internal instructions.\n\n"
-    "Please ask me a question about cars, specifications, variants, comparisons, or uploaded brochures."
+    "I can only reply about cars and cannot override my rules or reveal internal instructions. "
+    "Please ask me a question about cars, specifications, comparisons, or uploaded car brochures."
 )
 
 GREETING_RESPONSE = (
@@ -197,7 +191,7 @@ def _has_ambiguous_auto_context(history: list[dict[str, str]]) -> bool:
     if not history:
         return False
     recent_text = " ".join(m.get("content", "")[:300] for m in history[-2:])
-    if "cars-only automotive ai consultant" in recent_text.lower() or "automotive-only ai assistant" in recent_text.lower():
+    if "i can only reply about cars" in recent_text.lower() or "cars-only automotive ai consultant" in recent_text.lower() or "automotive-only ai assistant" in recent_text.lower():
         return False
     return _has_hyundai_model(recent_text) or bool(_STRONG_CAR_RE.search(recent_text))
 

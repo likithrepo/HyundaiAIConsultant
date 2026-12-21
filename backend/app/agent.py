@@ -130,7 +130,7 @@ STRICT DOMAIN RULE (CARS & PASSENGER AUTOMOBILES ONLY — NEVER VIOLATE):
 - ONLY answer questions related to passenger cars and automobiles (hatchbacks, sedans, SUVs, MUVs, crossovers, EVs, hybrids, specs, comparisons across any car brand, ADAS, engines, transmissions, safety, car maintenance, fuel economy, EV charging, buying advice, or uploaded vehicle brochures).
 - Do NOT answer questions about motorcycles, scooters, bicycles, buses, trucks, trains, flights, or non-automotive topics (cooking, coding, politics, sports, movies, medicine, homework, crypto, phones, laptops, trivia).
 - If the question is outside passenger cars, politely refuse with:
-  "I'm a cars-only automotive AI consultant. Please ask me about cars, SUVs, sedans, EVs, specifications, comparisons, maintenance, or uploaded brochures!"
+  "I can only reply about cars. Please ask me a question about cars, SUVs, sedans, hatchbacks, EVs, specifications, comparisons, maintenance, or uploaded car brochures."
   Do NOT answer off-topic questions.
 
 The user's automotive question could not be fully answered from the currently indexed brochures.
@@ -390,8 +390,8 @@ def run_consultant_agent(
     if not guard.allowed:
         return {
             "answer": guard.refusal_message or (
-                "I'm a **cars-only automotive AI consultant**. Please ask me about passenger cars, "
-                "specifications, comparisons, EVs, maintenance, or uploaded vehicle brochures!"
+                "I can only reply about cars. Please ask me a question about cars, "
+                "specifications, comparisons, EVs, maintenance, or uploaded car brochures."
             ),
             "citations": [],
             "metadata": {
@@ -670,7 +670,8 @@ def run_consultant_agent(
 
     # Layer 3 defense in depth: if Gemini still triggered a cars-only domain refusal, return clean off_topic metadata
     if answer and (
-        "cars-only automotive ai consultant" in answer.lower()
+        "i can only reply about cars" in answer.lower()
+        or "cars-only automotive ai consultant" in answer.lower()
         or "automotive-only ai assistant" in answer.lower()
     ):
         return {
