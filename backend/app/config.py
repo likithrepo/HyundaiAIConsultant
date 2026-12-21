@@ -128,5 +128,9 @@ DATA_DIR = Path(os.getenv("DATA_DIR", "/tmp/hyundai-data"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 settings = Settings()
-settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
-settings.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+def initialize_storage():
+    for directory in (
+        settings.DATA_DIR,
+        settings.UPLOAD_DIR,
+    ):
+        directory.mkdir(parents=True, exist_ok=True)
