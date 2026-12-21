@@ -33,17 +33,44 @@ const CATEGORY_OPTIONS = [
   { id: 'Variants', icon: <Layers className="h-3.5 w-3.5" /> },
 ];
 
+const DEFAULT_HYUNDAI_MODELS = [
+  'Alcazar',
+  'Aura',
+  'Bayon',
+  'Creta',
+  'Creta Electric',
+  'Creta N Line',
+  'Exter',
+  'Grand i10 Nios',
+  'Ioniq 5',
+  'Venue',
+  'Venue N Line',
+  'Verna',
+  'i20',
+  'i20 N Line',
+];
+
 export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
   const location = useLocation();
   const models = systemStatus?.models_available ?? [];
   const [vehicleA, setVehicleA] = useState(models[0] || 'Alcazar');
   const [vehicleB, setVehicleB] = useState(models[1] || 'Creta');
+  const [initializedModels, setInitializedModels] = useState(models.length > 0);
 
   useEffect(() => {
     const st = location.state as { vehicleA?: string; vehicleB?: string } | null;
     if (st?.vehicleA) setVehicleA(st.vehicleA);
     if (st?.vehicleB) setVehicleB(st.vehicleB);
   }, [location.state]);
+
+  useEffect(() => {
+    if (!initializedModels && models.length > 0) {
+      setInitializedModels(true);
+      const st = location.state as { vehicleA?: string; vehicleB?: string } | null;
+      if (!st?.vehicleA && !models.includes(vehicleA)) setVehicleA(models[0]);
+      if (!st?.vehicleB && models.length > 1 && !models.includes(vehicleB)) setVehicleB(models[1]);
+    }
+  }, [models, initializedModels, location.state, vehicleA, vehicleB]);
   const [categories, setCategories] = useState<string[]>([
     'Engine & Performance',
     'Safety',
@@ -57,11 +84,6 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
   const [result, setResult] = useState<CompareResponse | null>(null);
   const [activeCitIdx, setActiveCitIdx] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (models.length > 0 && !models.includes(vehicleA)) setVehicleA(models[0]);
-    if (models.length > 1 && !models.includes(vehicleB)) setVehicleB(models[1]);
-  }, [models, vehicleA, vehicleB]);
 
   const toggleCat = (cat: string) => {
     setCategories((prev) =>
@@ -112,7 +134,7 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
     }
   };
 
-  const modelOptions = models.length ? models : ['Alcazar', 'Creta', 'i20', 'Aura'];
+  const modelOptions = models.length ? models : DEFAULT_HYUNDAI_MODELS;
 
   return (
     <div className="h-full overflow-y-auto px-4 py-6 sm:px-7">
@@ -246,7 +268,7 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
             <button
               type="button"
               onClick={() => runCompare()}
-              disabled={loading || models.length === 0}
+              disabled={loading}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#002C5F] to-[#007FA8] px-6 py-2.5 text-sm font-bold text-white shadow-glow transition hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
             >
               {loading ? (

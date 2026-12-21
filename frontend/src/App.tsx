@@ -40,6 +40,12 @@ const AuthenticatedWorkspace: React.FC = () => {
     refreshMeta();
   }, [refreshMeta]);
 
+  useEffect(() => {
+    if (!systemStatus && (location.pathname === '/app/chat' || location.pathname === '/app/compare')) {
+      refreshMeta();
+    }
+  }, [location.pathname, systemStatus, refreshMeta]);
+
   const handleSelectConversation = useCallback(async (id: string) => {
     setActiveConvId(id);
     setLoadingMessages(true);
