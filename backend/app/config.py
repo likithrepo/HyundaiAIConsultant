@@ -22,9 +22,18 @@ class Settings:
     APP_ENV: str = os.getenv("APP_ENV", "development")
     DEBUG: bool = os.getenv("DEBUG", "false").lower() in ("1", "true", "yes")
 
-    # URLs
-    FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://127.0.0.1:8000").rstrip("/")
-    BACKEND_URL: str = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
+    # Runtime environment detection (Vercel sets VERCEL=1 on serverless functions)
+    IS_VERCEL: bool = bool(os.getenv("VERCEL"))
+    _VERCEL_HOST: str = (
+        os.getenv("VERCEL_PROJECT_PRODUCTION_URL") or os.getenv("VERCEL_URL") or ""
+    ).strip()
+    _DEFAULT_PUBLIC_URL: str = (
+        f"https://{_VERCEL_HOST}" if _VERCEL_HOST else "http://127.0.0.1:8000"
+    )
+
+    # URLs (public user-facing base URLs; on Vercel Services both share one domain)
+    FRONTEND_URL: str = os.getenv("FRONTEND_URL", _DEFAULT_PUBLIC_URL).rstrip("/")
+    BACKEND_URL: str = os.getenv("BACKEND_URL", _DEFAULT_PUBLIC_URL).rstrip("/")
 
     # Security / JWT / Refresh
     SECRET_KEY: str = os.getenv("JWT_SECRET_KEY") or secrets.token_urlsafe(48)
@@ -51,7 +60,8 @@ class Settings:
     MONGODB_URI: str = os.getenv("MONGODB_URI", "").strip()
     MONGODB_DB_NAME: str = os.getenv("MONGODB_DB_NAME", "").strip()
     MONGODB_USERS_COLLECTION: str = os.getenv("MONGODB_USERS_COLLECTION", "hyundai_users").strip() or "hyundai_users"
-    DATA_DIR: Path = Path(os.getenv("DATA_DIR", str(BASE_DIR / "data")))
+    _DEFAULT_DATA_DIR: str = "/tmp/hyundai-data" if os.getenv("VERCEL") else str(BASE_DIR / "data")
+    DATA_DIR: Path = Path(os.getenv("DATA_DIR", _DEFAULT_DATA_DIR))
     UPLOAD_DIR: Path = Path(os.getenv("DOCUMENT_STORAGE_PATH", str(DATA_DIR / "uploads")))
     DATABASE_PATH: Path = Path(os.getenv("SQLITE_DB_PATH", str(DATA_DIR / "hyundai_rag.db")))
     SEED_BROCHURES_DIR: Path = BASE_DIR / "sample_brochures"
