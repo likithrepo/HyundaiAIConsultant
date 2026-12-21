@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from .config import settings
+from .guardrails import GREETING_RESPONSE, check_automotive_guardrail
 from .pdf_processor import KNOWN_HYUNDAI_MODELS
 from .prompts import BASE_SYSTEM_PROMPT, UNSUPPORTED_REFUSAL_TEXT, build_consultant_prompt
 from .rag_engine import (
@@ -123,12 +124,13 @@ def _format_context_block(chunks: list[RetrievedChunk]) -> str:
 
 _model_cooldown_until: dict[str, float] = {}
 
-WEB_FALLBACK_SYSTEM_INSTRUCTION = """You are Hyundai Intelligence, a versatile, Gemini-powered **automotive-only AI consultant**.
+WEB_FALLBACK_SYSTEM_INSTRUCTION = """You are Hyundai Intelligence, a versatile, Gemini-powered **cars-only automotive AI consultant**.
 
-STRICT DOMAIN RULE (AUTOMOBILES ONLY — NEVER VIOLATE):
-- ONLY answer questions related to automobiles and mobility (cars, SUVs, sedans, hatchbacks, EVs, hybrids, motorcycles, specs, comparisons across any brand, ADAS, engines, transmissions, safety, maintenance, fuel economy, charging, buying advice, or uploaded brochures).
-- If the question is NOT about automobiles (e.g., cooking, coding, politics, sports, movies, medicine, homework, general trivia), politely refuse with:
-  "I'm an automotive-only AI assistant. Please ask me about vehicles, specifications, comparisons, EVs, maintenance, or uploaded brochures!"
+STRICT DOMAIN RULE (CARS & PASSENGER AUTOMOBILES ONLY — NEVER VIOLATE):
+- ONLY answer questions related to passenger cars and automobiles (hatchbacks, sedans, SUVs, MUVs, crossovers, EVs, hybrids, specs, comparisons across any car brand, ADAS, engines, transmissions, safety, car maintenance, fuel economy, EV charging, buying advice, or uploaded vehicle brochures).
+- Do NOT answer questions about motorcycles, scooters, bicycles, buses, trucks, trains, flights, or non-automotive topics (cooking, coding, politics, sports, movies, medicine, homework, crypto, phones, laptops, trivia).
+- If the question is outside passenger cars, politely refuse with:
+  "I'm a cars-only automotive AI consultant. Please ask me about cars, SUVs, sedans, EVs, specifications, comparisons, maintenance, or uploaded brochures!"
   Do NOT answer off-topic questions.
 
 The user's automotive question could not be fully answered from the currently indexed brochures.
@@ -146,20 +148,6 @@ WEB_FALLBACK_NOTICE = (
     "so the answer below combines live web search results with Gemini automotive knowledge. "
     "Please verify live pricing/offers with an official dealer.\n\n"
 )
-
-_AUTO_HINT_RE = re.compile(
-    r"\b(car|cars|suv|sedan|hatchback|ev|electric|hybrid|petrol|diesel|cng|engine|motor|turbo|"
-    r"torque|horsepower|bhp|ps|mileage|mpg|range|battery|charg\w*|transmission|gearbox|amt|cvt|ivt|dct|manual|auto|"
-    r"hyundai|kia|tata|mahindra|maruti|suzuki|toyota|honda|skoda|volkswagen|vw|mg|bmw|audi|mercedes|tesla|byd|ford|nissan|renault|"
-    r"alcazar|creta|verna|venue|i20|i10|nios|aura|exter|bayon|tucson|ioniq|kona|palisade|seltos|sonet|nexon|curvv|harrier|safari|xuv|scorpio|innova|fortuner|city|civic|brezza|baleno|swift|"
-    r"brake|disc|drum|abs|ebd|esc|airbag|adas|ncap|safety|sunroof|infotainment|bose|bluelink|tyre|tire|wheel|alloy|suspension|boot|wheelbase|"
-    r"variant|trim|price|showroom|emi|insurance|service|maintenance|oil|coolant|clutch|steer\w*|drive|driv\w*|road|highway|traffic|motorcycle|bike|truck|bus|vehicle|auto\w*)\b",
-    re.IGNORECASE,
-)
-
-
-def _is_likely_automotive(query: str, has_brochure_hits: bool) -> bool:
-    return has_brochure_hits or bool(_AUTO_HINT_RE.search(query))
 
 
 def _generate_with_gemini(
@@ -395,6 +383,58 @@ def run_consultant_agent(
     4. Generate structured, cited answer (Gemini / strict extractive fallback)
     """
     history = history or []
+
+    # Layer 1 + Layer 2: Strict 3-layer cars-only guardrail (runs BEFORE retrieval, web search, or generation)
+    guard_client = _get_genai_client if settings.active_chat_provider() == "gemini" else None
+    guard = check_automotive_guardrail(query=query, history=history, get_client=guard_client)
+    if not guard.allowed:
+        return {
+            "answer": guard.refusal_message or (
+                "I'm a **cars-only automotive AI consultant**. Please ask me about passenger cars, "
+                "specifications, comparisons, EVs, maintenance, or uploaded vehicle brochures!"
+            ),
+            "citations": [],
+            "metadata": {
+                "intent": "off_topic",
+                "provider": f"guardrail:{guard.layer}",
+                "grounded": False,
+                "support_status": "unsupported",
+                "source_origin": "domain_guard",
+                "guardrail": guard.to_metadata(),
+                "web_sources": [],
+                "models_queried": [],
+                "models_present": [],
+                "models_missing": [],
+                "top_score": 0.0,
+                "keyword_overlap": 0.0,
+                "oos_detected": False,
+                "chunks_retrieved": 0,
+                "sub_queries": [],
+            },
+        }
+    if guard.category == "greeting":
+        return {
+            "answer": GREETING_RESPONSE,
+            "citations": [],
+            "metadata": {
+                "intent": "greeting",
+                "provider": "guardrail:deterministic",
+                "grounded": True,
+                "support_status": "supported",
+                "source_origin": "domain_guard",
+                "guardrail": guard.to_metadata(),
+                "web_sources": [],
+                "models_queried": [],
+                "models_present": [],
+                "models_missing": [],
+                "top_score": 1.0,
+                "keyword_overlap": 1.0,
+                "oos_detected": False,
+                "chunks_retrieved": 0,
+                "sub_queries": [],
+            },
+        }
+
     stats = get_index_stats(user_id=user_id)
     available_models = stats["models_available"]
     available_lower = {m.lower(): m for m in available_models}
@@ -560,43 +600,10 @@ def run_consultant_agent(
         and (only_missing_models or not chunks or low_support or oos_hit)
     )
 
-    # Fast off-topic check: if clearly non-automotive, skip unnecessary web fetch & let Gemini politely refuse
-    is_auto = _is_likely_automotive(query, bool(chunks and top_score >= settings.MIN_SUPPORT_SCORE and not only_missing_models))
-
-    # Prefer configured Gemini API when key is active
+    # Prefer configured Gemini API when key is active (guardrail already verified cars-only domain)
     active_provider = settings.active_chat_provider()
     if active_provider == "gemini":
-        if not is_auto:
-            # Skip DuckDuckGo search latency; Gemini strictly enforces automotive-only refusal
-            raw_ans, provider_used = _generate_with_gemini(
-                f"<customer_question>\n{query}\n</customer_question>\n\n"
-                "Check if this is an automotive question. If not, politely refuse with the automotive-only message."
-            )
-            if raw_ans:
-                answer = raw_ans
-                used_web_fallback = False
-                if "automotive-only" in raw_ans.lower() or "only assist with" in raw_ans.lower():
-                    return {
-                        "answer": answer,
-                        "citations": [],
-                        "metadata": {
-                            "intent": "off_topic",
-                            "provider": provider_used,
-                            "grounded": False,
-                            "support_status": "unsupported",
-                            "source_origin": "domain_guard",
-                            "web_sources": [],
-                            "models_queried": requested_models,
-                            "models_present": present_models,
-                            "models_missing": missing_models,
-                            "top_score": round(top_score, 4),
-                            "keyword_overlap": round(overlap, 3),
-                            "oos_detected": False,
-                            "chunks_retrieved": 0,
-                            "sub_queries": sub_queries,
-                        },
-                    }
-        elif needs_web_fallback:
+        if needs_web_fallback:
             if settings.GEMINI_NATIVE_WEB_SEARCH:
                 web_prompt = (
                     f"{conv_history_text}"
@@ -661,8 +668,11 @@ def run_consultant_agent(
         )
         provider_used = "extractive:local-rag"
 
-    # If Gemini triggered the automotive-only domain refusal, return clean off_topic metadata & no fake citations
-    if answer and "automotive-only ai assistant" in answer.lower():
+    # Layer 3 defense in depth: if Gemini still triggered a cars-only domain refusal, return clean off_topic metadata
+    if answer and (
+        "cars-only automotive ai consultant" in answer.lower()
+        or "automotive-only ai assistant" in answer.lower()
+    ):
         return {
             "answer": answer,
             "citations": [],
@@ -672,6 +682,12 @@ def run_consultant_agent(
                 "grounded": False,
                 "support_status": "unsupported",
                 "source_origin": "domain_guard",
+                "guardrail": {
+                    "status": "blocked",
+                    "category": "non_automotive",
+                    "layer": "prompt_guard",
+                    "reason": "system prompt refusal",
+                },
                 "web_sources": [],
                 "models_queried": requested_models,
                 "models_present": present_models,
@@ -709,6 +725,7 @@ def run_consultant_agent(
             "grounded": support_status != "unsupported",
             "support_status": support_status,
             "source_origin": "web" if used_web_fallback else "brochure",
+            "guardrail": guard.to_metadata(),
             "web_sources": web_results,
             "models_queried": requested_models,
             "models_present": present_models,
