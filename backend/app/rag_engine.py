@@ -5,7 +5,10 @@ from __future__ import annotations
 import logging
 import math
 import re
+import threading
+import time
 import uuid
+from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Any
 
@@ -45,6 +48,37 @@ class RetrievedChunk:
     source_url: str | None
 
 
+# Fast in-process caches (invalidated automatically whenever documents are indexed/deleted)
+_genai_client: Any = None
+_genai_lock = threading.Lock()
+_query_emb_cache: OrderedDict[tuple[str, str], np.ndarray] = OrderedDict()
+_chunk_vec_cache: dict[str, tuple[str, np.ndarray]] = {}  # chunk_id -> (embedding_model, normalized float32 vec)
+_tfidf_cache: dict[tuple[Any, ...], tuple[TfidfVectorizer, Any, list[str]]] = {}
+_CACHE_VERSION = 0
+
+
+def _get_genai_client() -> Any:
+    """Return a shared thread-safe google-genai Client to reuse TLS connections."""
+    global _genai_client
+    if not settings.GEMINI_API_KEY:
+        return None
+    if _genai_client is None:
+        with _genai_lock:
+            if _genai_client is None:
+                from google import genai
+
+                _genai_client = genai.Client(api_key=settings.GEMINI_API_KEY)
+    return _genai_client
+
+
+def invalidate_rag_caches() -> None:
+    """Clear in-memory vector and TF-IDF caches after any brochure upload/reindex/delete."""
+    global _CACHE_VERSION
+    _CACHE_VERSION += 1
+    _chunk_vec_cache.clear()
+    _tfidf_cache.clear()
+
+
 def _cosine_vec(a: list[float], b: list[float]) -> float:
     va = np.asarray(a, dtype=np.float32)
     vb = np.asarray(b, dtype=np.float32)
@@ -62,9 +96,9 @@ def _embed_texts(texts: list[str]) -> tuple[list[list[float]] | None, str]:
 
     if provider == "gemini" and settings.GEMINI_API_KEY:
         try:
-            from google import genai
-
-            client = genai.Client(api_key=settings.GEMINI_API_KEY)
+            client = _get_genai_client()
+            if client is None:
+                return None, "tfidf"
             vectors: list[list[float]] = []
             # Batch in chunks of 64 to respect API limits
             for i in range(0, len(texts), 64):
@@ -83,18 +117,30 @@ def _embed_texts(texts: list[str]) -> tuple[list[list[float]] | None, str]:
     return None, "tfidf"
 
 
-def _embed_query(query: str, target_model: str | None) -> list[float] | None:
-    """Embed a single query matching the stored Gemini embedding model if available."""
+def _embed_query(query: str, target_model: str | None) -> np.ndarray | None:
+    """Embed a single query with LRU caching & normalized float32 output."""
     if not target_model or target_model == "tfidf":
         return None
+    cache_key = (target_model, query.strip().lower())
+    cached = _query_emb_cache.get(cache_key)
+    if cached is not None:
+        _query_emb_cache.move_to_end(cache_key)
+        return cached
     if target_model.startswith("gemini:") and settings.GEMINI_API_KEY:
         model_name = target_model.split(":", 1)[1]
         try:
-            from google import genai
-
-            client = genai.Client(api_key=settings.GEMINI_API_KEY)
+            client = _get_genai_client()
+            if client is None:
+                return None
             resp = client.models.embed_content(model=model_name, contents=query)
-            return list(resp.embeddings[0].values)
+            vec = np.asarray(resp.embeddings[0].values, dtype=np.float32)
+            norm = float(np.linalg.norm(vec))
+            if norm > 0.0:
+                vec = vec / norm
+            _query_emb_cache[cache_key] = vec
+            if len(_query_emb_cache) > 128:
+                _query_emb_cache.popitem(last=False)
+            return vec
         except Exception as exc:
             logger.warning("Gemini query embedding failed: %s", exc)
             return None
@@ -153,6 +199,7 @@ def index_document_chunks(
                 (chunk_id, document_id, vehicle_model, chunk.section_title or "", chunk.content),
             )
 
+    invalidate_rag_caches()
     return len(chunks), emb_label
 
 
@@ -160,6 +207,7 @@ def remove_document_index(document_id: str) -> None:
     with db_session() as conn:
         conn.execute("DELETE FROM chunks_fts WHERE document_id = ?", (document_id,))
         conn.execute("DELETE FROM document_chunks WHERE document_id = ?", (document_id,))
+    invalidate_rag_caches()
 
 
 def _extract_fts_terms(query: str) -> list[str]:
@@ -243,32 +291,41 @@ def _bm25_scores(query: str, valid_chunk_ids: set[str]) -> dict[str, float]:
     return {k: v / max_val for k, v in raw.items()}
 
 
-def _tfidf_scores(query: str, rows: list[dict[str, Any]]) -> dict[str, float]:
-    """Compute TF-IDF cosine similarity across candidate chunks using unigrams + bigrams."""
+def _tfidf_scores(query: str, rows: list[dict[str, Any]], cache_key: tuple[Any, ...] | None = None) -> dict[str, float]:
+    """Compute TF-IDF cosine similarity with cached fitted matrix per model subset."""
     if not rows:
         return {}
-    corpus = [
-        f"{r['vehicle_model']} {r['section_title'] or ''} {r['content']}"
-        for r in rows
-    ]
     try:
-        vectorizer = TfidfVectorizer(
-            lowercase=True,
-            stop_words="english",
-            ngram_range=(1, 2),
-            sublinear_tf=True,
-            max_features=12000,
-        )
-        matrix = vectorizer.fit_transform(corpus)
+        cached = _tfidf_cache.get(cache_key) if cache_key is not None else None
+        if cached is not None:
+            vectorizer, matrix, chunk_ids = cached
+        else:
+            corpus = [
+                f"{r['vehicle_model']} {r['section_title'] or ''} {r['content']}"
+                for r in rows
+            ]
+            chunk_ids = [r["chunk_id"] for r in rows]
+            vectorizer = TfidfVectorizer(
+                lowercase=True,
+                stop_words="english",
+                ngram_range=(1, 2),
+                sublinear_tf=True,
+                max_features=12000,
+            )
+            matrix = vectorizer.fit_transform(corpus)
+            if cache_key is not None:
+                if len(_tfidf_cache) > 64:
+                    _tfidf_cache.clear()
+                _tfidf_cache[cache_key] = (vectorizer, matrix, chunk_ids)
         q_vec = vectorizer.transform([query])
         sims = cosine_similarity(q_vec, matrix).flatten()
-        return {rows[i]["chunk_id"]: float(sims[i]) for i in range(len(rows)) if sims[i] > 0.0}
+        return {chunk_ids[i]: float(sims[i]) for i in range(len(chunk_ids)) if sims[i] > 0.0}
     except ValueError:
         return {}
 
 
 def _dense_scores(query: str, rows: list[dict[str, Any]]) -> tuple[dict[str, float], str | None]:
-    """Compute dense cosine similarity for chunks that share an active embedding model."""
+    """Compute vectorized dense cosine similarity using cached normalized float32 vectors."""
     emb_models = [r["embedding_model"] for r in rows if r.get("embedding_json") and r.get("embedding_model") and r["embedding_model"] != "tfidf"]
     if not emb_models:
         return {}, None
@@ -277,16 +334,33 @@ def _dense_scores(query: str, rows: list[dict[str, Any]]) -> tuple[dict[str, flo
     if q_vec is None:
         return {}, None
 
-    scores: dict[str, float] = {}
+    cand_ids: list[str] = []
+    cand_vecs: list[np.ndarray] = []
     for r in rows:
         if r.get("embedding_model") != primary_model or not r.get("embedding_json"):
             continue
-        vec = deserialize_json(r["embedding_json"])
-        if isinstance(vec, list) and len(vec) == len(q_vec):
-            sim = _cosine_vec(q_vec, vec)
-            if sim > 0:
-                scores[r["chunk_id"]] = sim
-    return scores, primary_model
+        cid = r["chunk_id"]
+        cached = _chunk_vec_cache.get(cid)
+        if cached is not None and cached[0] == primary_model:
+            vec = cached[1]
+        else:
+            raw = deserialize_json(r["embedding_json"])
+            if not isinstance(raw, list):
+                continue
+            vec = np.asarray(raw, dtype=np.float32)
+            norm = float(np.linalg.norm(vec))
+            if norm > 0.0:
+                vec = vec / norm
+            _chunk_vec_cache[cid] = (primary_model, vec)
+        if vec.shape[0] == q_vec.shape[0]:
+            cand_ids.append(cid)
+            cand_vecs.append(vec)
+
+    if not cand_vecs:
+        return {}, None
+    mat = np.vstack(cand_vecs)
+    sims = mat @ q_vec
+    return {cand_ids[i]: float(sims[i]) for i in range(len(cand_ids)) if sims[i] > 0.0}, primary_model
 
 
 def retrieve_chunks(
@@ -294,6 +368,7 @@ def retrieve_chunks(
     top_k: int | None = None,
     model_filter: list[str] | None = None,
     user_id: str | None = None,
+    use_dense: bool = True,
 ) -> list[RetrievedChunk]:
     """Retrieve ranked chunks using hybrid Dense + TF-IDF + FTS5 BM25 with Reciprocal Rank Fusion."""
     k = top_k or settings.RETRIEVAL_TOP_K
@@ -303,9 +378,10 @@ def retrieve_chunks(
 
     by_id = {r["chunk_id"]: r for r in rows}
     valid_ids = set(by_id.keys())
+    t_cache_key = (_CACHE_VERSION, user_id or "", tuple(sorted(m.lower() for m in (model_filter or []))), len(rows))
 
-    dense_map, dense_model = _dense_scores(query, rows)
-    tfidf_map = _tfidf_scores(query, rows)
+    dense_map, dense_model = (_dense_scores(query, rows) if use_dense else ({}, None))
+    tfidf_map = _tfidf_scores(query, rows, cache_key=t_cache_key)
     bm25_map = _bm25_scores(query, valid_ids)
 
     # Reciprocal Rank Fusion across active rankers
@@ -375,21 +451,22 @@ def retrieve_multi_model(
     per_model_k: int = 5,
     total_k: int = 12,
     user_id: str | None = None,
+    use_dense: bool = False,
 ) -> list[RetrievedChunk]:
     """Balanced retrieval ensuring every requested model contributes relevant brochure evidence."""
     if not models:
-        return retrieve_chunks(query, top_k=total_k, user_id=user_id)
+        return retrieve_chunks(query, top_k=total_k, user_id=user_id, use_dense=use_dense)
 
     collected: dict[str, RetrievedChunk] = {}
     for model in models:
-        hits = retrieve_chunks(query, top_k=per_model_k, model_filter=[model], user_id=user_id)
+        hits = retrieve_chunks(query, top_k=per_model_k, model_filter=[model], user_id=user_id, use_dense=use_dense)
         for h in hits:
             existing = collected.get(h.chunk_id)
             if not existing or h.score > existing.score:
                 collected[h.chunk_id] = h
 
     if len(collected) < total_k:
-        for h in retrieve_chunks(query, top_k=total_k, user_id=user_id):
+        for h in retrieve_chunks(query, top_k=total_k, user_id=user_id, use_dense=False):
             collected.setdefault(h.chunk_id, h)
 
     ranked = sorted(collected.values(), key=lambda c: c.score, reverse=True)

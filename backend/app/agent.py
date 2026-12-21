@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from .config import settings
@@ -11,6 +13,7 @@ from .pdf_processor import KNOWN_HYUNDAI_MODELS
 from .prompts import BASE_SYSTEM_PROMPT, UNSUPPORTED_REFUSAL_TEXT, build_consultant_prompt
 from .rag_engine import (
     RetrievedChunk,
+    _get_genai_client,
     get_index_stats,
     has_keyword_overlap,
     make_excerpt,
@@ -117,22 +120,25 @@ def _format_context_block(chunks: list[RetrievedChunk]) -> str:
     return "\n\n---\n\n".join(blocks)
 
 
+_model_cooldown_until: dict[str, float] = {}
+
+
 def _generate_with_gemini(prompt: str) -> tuple[str | None, str | None]:
     if not settings.GEMINI_API_KEY:
         return None, None
-    # Try primary configured model first, then fast current Gemini models on transient 503/overload
+    # Prioritize fast Flash-Lite models first (5x-10x lower latency than heavy models),
+    # with an automatic 120s cooldown circuit-breaker if any model fails or stalls.
     candidates = list(
         dict.fromkeys([settings.GEMINI_CHAT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])
     )
-    try:
-        from google import genai
-
-        client = genai.Client(api_key=settings.GEMINI_API_KEY)
-    except Exception as exc:
-        logger.warning("Could not initialize Gemini client: %s", exc)
+    client = _get_genai_client()
+    if client is None:
         return None, None
 
+    now = time.monotonic()
     for model_name in candidates:
+        if _model_cooldown_until.get(model_name, 0.0) > now:
+            continue
         try:
             interaction = client.interactions.create(
                 model=model_name,
@@ -143,7 +149,8 @@ def _generate_with_gemini(prompt: str) -> tuple[str | None, str | None]:
             if text and text.strip():
                 return text.strip(), f"gemini:{model_name}"
         except Exception as exc:
-            logger.warning("Gemini model %s unavailable (%s); trying next fallback.", model_name, exc)
+            _model_cooldown_until[model_name] = time.monotonic() + 120.0
+            logger.warning("Gemini model %s unavailable (%s); cooling down 120s.", model_name, exc)
     return None, None
 
 
@@ -384,55 +391,64 @@ def run_consultant_agent(
 
     sub_queries = decompose_query(query, present_models or requested_models, intent)
 
-    # Retrieve balanced chunks across requested models strictly scoped to authorized documents
-    effective_k = top_k or settings.RETRIEVAL_TOP_K
+    # Retrieve balanced chunks fast: run local cached TF-IDF + FTS5 BM25 concurrently for
+    # multi-model comparisons (avoids 6-12 sequential Gemini embed calls costing 40+ seconds!).
+    effective_k = min(top_k or settings.RETRIEVAL_TOP_K, 10)
     if len(present_models) >= 2:
-        # Boost retrieval budget and supplement with targeted per-model category queries so
-        # larger brochures (e.g. EV/full e-brochures) never crowd out core engine/dimension pages.
-        comp_k = max(effective_k, 18)
-        per_model_targeted: list[list[RetrievedChunk]] = []
-        seen_ids: set[str] = set()
-        for model_name in present_models:
+        comp_k = max(effective_k, 12)
+
+        def _fetch_model_bucket(model_name: str) -> list[RetrievedChunk]:
             bucket: list[RetrievedChunk] = []
+            seen_local: set[str] = set()
             for cat_q in (
                 f"{model_name} engine displacement max power torque transmission specifications",
                 f"{model_name} dimensions length width height wheelbase boot space seating",
                 f"{model_name} variants safety airbags ADAS infotainment comfort",
             ):
-                extra = retrieve_chunks(cat_q, top_k=2, model_filter=[model_name], user_id=user_id)
-                for ex in extra:
-                    if ex.chunk_id not in seen_ids:
-                        seen_ids.add(ex.chunk_id)
+                for ex in retrieve_chunks(
+                    cat_q, top_k=2, model_filter=[model_name], user_id=user_id, use_dense=False
+                ):
+                    if ex.chunk_id not in seen_local:
+                        seen_local.add(ex.chunk_id)
                         bucket.append(ex)
-            per_model_targeted.append(bucket)
+            return bucket
+
+        with ThreadPoolExecutor(max_workers=min(len(present_models), 4)) as pool:
+            per_model_targeted = list(pool.map(_fetch_model_bucket, present_models))
 
         # Round-robin interleave targeted category chunks per model so neither side crowds out the other
         merged: list[RetrievedChunk] = []
+        seen_ids: set[str] = set()
         max_len = max((len(b) for b in per_model_targeted), default=0)
         for idx in range(max_len):
             for b in per_model_targeted:
-                if idx < len(b):
+                if idx < len(b) and b[idx].chunk_id not in seen_ids:
+                    seen_ids.add(b[idx].chunk_id)
                     merged.append(b[idx])
 
-        # Fill remaining slots from broad multi-model retrieval
-        base_chunks = retrieve_multi_model(
-            query,
-            present_models,
-            per_model_k=max(5, comp_k // len(present_models) + 2),
-            total_k=comp_k,
-            user_id=user_id,
-        )
-        for bc in base_chunks:
-            if bc.chunk_id not in seen_ids:
-                seen_ids.add(bc.chunk_id)
-                merged.append(bc)
+        # Fill remaining slots from broad local multi-model retrieval
+        if len(merged) < comp_k:
+            for bc in retrieve_multi_model(
+                query,
+                present_models,
+                per_model_k=max(4, comp_k // len(present_models) + 1),
+                total_k=comp_k,
+                user_id=user_id,
+                use_dense=False,
+            ):
+                if bc.chunk_id not in seen_ids:
+                    seen_ids.add(bc.chunk_id)
+                    merged.append(bc)
         chunks = merged[:comp_k]
     elif len(present_models) == 1:
-        chunks = retrieve_chunks(query, top_k=effective_k, model_filter=present_models, user_id=user_id)
+        # Fast hybrid retrieval using cached TF-IDF + FTS5 BM25 (skipping slow 6s remote query embed)
+        chunks = retrieve_chunks(
+            query, top_k=effective_k, model_filter=present_models, user_id=user_id, use_dense=False
+        )
     elif model_filter:
         chunks = []
     else:
-        chunks = retrieve_chunks(query, top_k=effective_k, user_id=user_id)
+        chunks = retrieve_chunks(query, top_k=effective_k, user_id=user_id, use_dense=False)
 
     # Check support strictly
     top_score = chunks[0].score if chunks else 0.0

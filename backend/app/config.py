@@ -74,7 +74,7 @@ class Settings:
     # AI Provider (Google Gemini API with local extractive RAG fallback)
     AI_PROVIDER: str = os.getenv("AI_PROVIDER", os.getenv("LLM_PROVIDER", "auto")).lower()
     GEMINI_API_KEY: str | None = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or None
-    GEMINI_CHAT_MODEL: str = os.getenv("GEMINI_CHAT_MODEL", os.getenv("LLM_MODEL", "gemini-4-hydrogen"))
+    GEMINI_CHAT_MODEL: str = os.getenv("GEMINI_CHAT_MODEL", os.getenv("LLM_MODEL", "gemini-3.5-flash-lite"))
     GEMINI_EMBEDDING_MODEL: str = os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001")
 
     # Demo account credentials (seeded as verified only when enabled)
