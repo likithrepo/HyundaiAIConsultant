@@ -6,8 +6,10 @@ import type {
   ConversationDetail,
   ConversationSummary,
   DashboardOverview,
+  DefaultBrochureItem,
   DocumentDetail,
   DocumentSummary,
+  LoadDefaultsResponse,
   MarketListingsResponse,
   MarketSummary,
   ProfileSettings,
@@ -155,6 +157,12 @@ export const api = {
   },
   getDocument: (id: string, includeChunks = true) =>
     request<DocumentDetail>(`/api/documents/${id}?include_chunks=${includeChunks}`),
+  listDefaultBrochures: () => request<DefaultBrochureItem[]>('/api/v1/documents/defaults'),
+  loadDefaultBrochures: (fileNames?: string[]) =>
+    request<LoadDefaultsResponse>('/api/v1/documents/defaults/load', {
+      method: 'POST',
+      body: JSON.stringify(fileNames && fileNames.length ? { file_names: fileNames } : {}),
+    }),
   uploadDocument: (file: File, vehicleModel?: string, modelYear?: string, sync = false) => {
     const formData = new FormData();
     formData.append('file', file);

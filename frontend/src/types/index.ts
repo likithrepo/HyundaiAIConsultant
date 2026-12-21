@@ -75,6 +75,25 @@ export interface DocumentDetail extends DocumentSummary {
   chunks: DocumentChunk[];
 }
 
+export interface DefaultBrochureItem {
+  file_name: string;
+  vehicle_model: string;
+  vehicle_category: string;
+  model_year: string;
+  file_size_bytes: number;
+  is_loaded: boolean;
+  document_id?: string | null;
+  page_count: number;
+  chunk_count: number;
+}
+
+export interface LoadDefaultsResponse {
+  added_count: number;
+  skipped_count: number;
+  added: { id: string; file_name: string; vehicle_model: string; chunk_count: number }[];
+  skipped: string[];
+}
+
 export interface Citation {
   chunk_id: string;
   document_id: string;

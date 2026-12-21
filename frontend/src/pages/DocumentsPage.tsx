@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../api/client';
-import type { DocumentDetail, DocumentSummary, ProcessingStatus } from '../types';
+import type { DefaultBrochureItem, DocumentDetail, DocumentSummary, ProcessingStatus } from '../types';
 
 interface Props {
   onLibraryChange: () => void;
@@ -65,6 +65,10 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadTab, setUploadTab] = useState<'system' | 'defaults'>('system');
+  const [defaultBrochures, setDefaultBrochures] = useState<DefaultBrochureItem[]>([]);
+  const [loadingDefaults, setLoadingDefaults] = useState(false);
+  const [loadingDefaultName, setLoadingDefaultName] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -108,6 +112,50 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
     }, 2000);
     return () => window.clearInterval(timer);
   }, [docs, loadDocs, onLibraryChange]);
+
+  const loadDefaultCatalog = useCallback(async () => {
+    setLoadingDefaults(true);
+    try {
+      const items = await api.listDefaultBrochures();
+      setDefaultBrochures(items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load default brochure catalog.');
+    } finally {
+      setLoadingDefaults(false);
+    }
+  }, []);
+
+  const openUploadModal = (tab: 'system' | 'defaults') => {
+    setError(null);
+    setUploadTab(tab);
+    setUploadOpen(true);
+    if (tab === 'defaults') {
+      loadDefaultCatalog();
+    }
+  };
+
+  const handleLoadDefaults = async (fileNames?: string[]) => {
+    const key = fileNames && fileNames.length === 1 ? fileNames[0] : '__all__';
+    setLoadingDefaultName(key);
+    setError(null);
+    setSuccessMsg(null);
+    try {
+      const res = await api.loadDefaultBrochures(fileNames);
+      if (res.added_count > 0) {
+        setSuccessMsg(
+          `Loaded ${res.added_count} official default brochure(s)${res.skipped_count > 0 ? ` (${res.skipped_count} already indexed)` : ''}.`,
+        );
+      } else {
+        setSuccessMsg('All selected default brochures are already indexed in your library.');
+      }
+      await Promise.all([loadDocs(), loadDefaultCatalog()]);
+      onLibraryChange();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load default brochures.');
+    } finally {
+      setLoadingDefaultName(null);
+    }
+  };
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -260,16 +308,22 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
               for hybrid RAG search.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setUploadOpen(true);
-              setError(null);
-            }}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#002C5F] to-[#007FA8] px-4 py-2.5 text-sm font-bold text-white shadow-glow transition hover:brightness-110"
-          >
-            <Upload className="h-4 w-4" /> Upload PDF Brochure
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => openUploadModal('defaults')}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-hyundai-active/30 bg-hyundai-sky px-4 py-2.5 text-sm font-bold text-hyundai-navy transition hover:bg-hyundai-active hover:text-white"
+            >
+              <Layers className="h-4 w-4" /> Default Brochures
+            </button>
+            <button
+              type="button"
+              onClick={() => openUploadModal('system')}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#002C5F] to-[#007FA8] px-4 py-2.5 text-sm font-bold text-white shadow-glow transition hover:brightness-110"
+            >
+              <Upload className="h-4 w-4" /> Upload from System
+            </button>
+          </div>
         </div>
 
         {/* KPI Cards */}
@@ -598,14 +652,14 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
             className="fixed inset-0 animate-fade-in bg-slate-950/50 backdrop-blur-[2px]"
             onClick={() => setUploadOpen(false)}
           />
-          <div className="animate-fade-up relative z-10 w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+          <div className="animate-fade-up relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-extrabold text-hyundai-navy">
-                  Upload Hyundai PDF Brochure
+                  Add Hyundai PDF Brochures
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Auto-extracted, chunked &amp; indexed with Gemini embeddings
+                  Upload a PDF from your computer or pick from the built-in official Hyundai library
                 </p>
               </div>
               <button
@@ -617,6 +671,134 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
               </button>
             </div>
 
+            {/* Source Switcher */}
+            <div className="mb-4 grid grid-cols-2 rounded-2xl bg-slate-100 p-1">
+              <button
+                type="button"
+                onClick={() => setUploadTab('system')}
+                className={`inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition ${
+                  uploadTab === 'system'
+                    ? 'bg-white text-hyundai-navy shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Upload className="h-3.5 w-3.5" /> Upload from Your System
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setUploadTab('defaults');
+                  loadDefaultCatalog();
+                }}
+                className={`inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition ${
+                  uploadTab === 'defaults'
+                    ? 'bg-white text-hyundai-navy shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Layers className="h-3.5 w-3.5" /> Default Official Brochures
+              </button>
+            </div>
+
+            {uploadTab === 'defaults' ? (
+              <div className="flex min-h-0 flex-1 flex-col space-y-3 overflow-hidden">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-hyundai-active/20 bg-hyundai-sky/60 px-4 py-3">
+                  <div>
+                    <p className="text-xs font-bold text-hyundai-navy">
+                      Built-in Official Hyundai Collection ({defaultBrochures.length} PDFs)
+                    </p>
+                    <p className="text-[11px] text-slate-600">
+                      Load individual models or add every missing default brochure in one click.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={
+                      loadingDefaults ||
+                      loadingDefaultName !== null ||
+                      defaultBrochures.every((d) => d.is_loaded)
+                    }
+                    onClick={() => handleLoadDefaults()}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#002C5F] to-[#007FA8] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110 disabled:opacity-50"
+                  >
+                    {loadingDefaultName === '__all__' ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading...
+                      </>
+                    ) : defaultBrochures.length > 0 && defaultBrochures.every((d) => d.is_loaded) ? (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" /> All Loaded
+                      </>
+                    ) : (
+                      <>Load All Missing</>
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+                  {loadingDefaults ? (
+                    <div className="flex items-center justify-center py-12 text-xs text-slate-500">
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin text-hyundai-active" /> Loading
+                      official brochure catalog...
+                    </div>
+                  ) : defaultBrochures.length === 0 ? (
+                    <p className="py-10 text-center text-xs text-slate-500">
+                      No default brochures are bundled on this server.
+                    </p>
+                  ) : (
+                    defaultBrochures.map((item) => (
+                      <div
+                        key={item.file_name}
+                        className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-xs font-extrabold text-hyundai-navy">
+                              Hyundai {item.vehicle_model}
+                            </p>
+                            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200">
+                              {item.vehicle_category} · {item.model_year}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                            {item.file_name} · {formatBytes(item.file_size_bytes)}
+                            {item.is_loaded ? ` · ${item.page_count}p · ${item.chunk_count} chunks` : ''}
+                          </p>
+                        </div>
+                        {item.is_loaded ? (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Loaded
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={loadingDefaultName !== null}
+                            onClick={() => handleLoadDefaults([item.file_name])}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-hyundai-navy px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-hyundai-active disabled:opacity-50"
+                          >
+                            {loadingDefaultName === item.file_name ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              'Add'
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="flex justify-end pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setUploadOpen(false)}
+                    className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : (
             <form onSubmit={handleUpload} className="space-y-4">
               <div
                 onDragOver={(e) => {
@@ -725,6 +907,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                 </button>
               </div>
             </form>
+            )}
           </div>
         </div>
       )}

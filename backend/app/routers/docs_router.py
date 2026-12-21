@@ -283,6 +283,136 @@ for _prefix in ("/api/v1/documents", "/api/documents"):
     ) -> list[DocumentSummary]:
         return _list_docs_impl(current_user["id"], model=model, status_filter=status_filter, search=search)
 
+    @router.get(f"{_prefix}/defaults")
+    def list_default_brochures(
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> list[dict[str, Any]]:
+        import json
+
+        manifest_path = settings.OFFICIAL_BROCHURES_DIR / "manifest.json"
+        if not manifest_path.exists():
+            return []
+        entries = json.loads(manifest_path.read_text(encoding="utf-8"))
+        with db_session() as conn:
+            loaded_rows = conn.execute(
+                "SELECT sha256, file_name, id, chunk_count, page_count FROM documents WHERE is_public = 1 OR owner_id = ?",
+                (current_user["id"],),
+            ).fetchall()
+        loaded_hashes = {r["sha256"]: r for r in loaded_rows}
+        loaded_names = {r["file_name"].lower(): r for r in loaded_rows}
+
+        result: list[dict[str, Any]] = []
+        for item in entries:
+            pdf_path = settings.OFFICIAL_BROCHURES_DIR / item["file_name"]
+            if not pdf_path.exists():
+                continue
+            sha = compute_sha256(pdf_path)
+            existing = loaded_hashes.get(sha) or loaded_names.get(item["file_name"].lower())
+            result.append(
+                {
+                    "file_name": item["file_name"],
+                    "vehicle_model": item["vehicle_model"],
+                    "vehicle_category": item.get("vehicle_category") or "Vehicle",
+                    "model_year": item.get("model_year") or "2026",
+                    "file_size_bytes": pdf_path.stat().st_size,
+                    "is_loaded": existing is not None,
+                    "document_id": existing["id"] if existing else None,
+                    "page_count": int(existing["page_count"] or 0) if existing else 0,
+                    "chunk_count": int(existing["chunk_count"] or 0) if existing else 0,
+                }
+            )
+        return result
+
+    @router.post(f"{_prefix}/defaults/load", status_code=status.HTTP_201_CREATED)
+    def load_default_brochures(
+        payload: dict[str, Any] | None = None,
+        current_user: dict[str, Any] = Depends(get_current_user),
+    ) -> dict[str, Any]:
+        import json
+
+        manifest_path = settings.OFFICIAL_BROCHURES_DIR / "manifest.json"
+        if not manifest_path.exists():
+            raise HTTPException(status_code=404, detail="No default Hyundai brochures are bundled on this server.")
+        entries = json.loads(manifest_path.read_text(encoding="utf-8"))
+        requested_names = None
+        if payload and isinstance(payload.get("file_names"), list) and payload["file_names"]:
+            requested_names = {str(n).strip().lower() for n in payload["file_names"]}
+
+        with db_session() as conn:
+            existing_hashes = {
+                r[0]
+                for r in conn.execute(
+                    "SELECT sha256 FROM documents WHERE is_public = 1 OR owner_id = ?",
+                    (current_user["id"],),
+                ).fetchall()
+            }
+
+        added: list[dict[str, Any]] = []
+        skipped: list[str] = []
+        settings.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+        for item in entries:
+            fname = item["file_name"]
+            if requested_names is not None and fname.lower() not in requested_names:
+                continue
+            src_path = settings.OFFICIAL_BROCHURES_DIR / fname
+            if not src_path.exists():
+                continue
+            sha = compute_sha256(src_path)
+            if sha in existing_hashes:
+                skipped.append(fname)
+                continue
+
+            doc_id = str(uuid.uuid4())
+            stored_name = f"official_{doc_id}_{fname}"
+            dest_path = settings.UPLOAD_DIR / stored_name
+            dest_path.write_bytes(src_path.read_bytes())
+            size_bytes = dest_path.stat().st_size
+            now = utc_now_iso()
+            model = item["vehicle_model"]
+            category = item.get("vehicle_category") or "Vehicle"
+            year = item.get("model_year") or "2026"
+
+            with db_session() as conn:
+                conn.execute(
+                    """
+                    INSERT INTO documents (
+                        id, owner_id, file_name, stored_name, vehicle_model, vehicle_category, model_year,
+                        document_type, source_type, is_public, file_size_bytes, sha256,
+                        processing_status, processing_progress, uploaded_at
+                    ) VALUES (?, NULL, ?, ?, ?, ?, ?, 'brochure', 'official_uploaded_pdf', 1, ?, ?, 'processing', 30, ?)
+                    """,
+                    (doc_id, fname, stored_name, model, category, year, size_bytes, sha, now),
+                )
+
+            page_count, chunks, _sample, summary = extract_and_chunk_pdf(dest_path)
+            chunk_count, emb_provider = index_document_chunks(
+                doc_id,
+                model,
+                chunks,
+                force_tfidf=settings.SEED_FAST_INDEX,
+            )
+            with db_session() as conn:
+                conn.execute(
+                    """
+                    UPDATE documents
+                    SET page_count = ?, chunk_count = ?, processing_status = 'indexed',
+                        processing_progress = 100, embedding_provider = ?, summary = ?, processed_at = ?
+                    WHERE id = ?
+                    """,
+                    (page_count, chunk_count, emb_provider, summary, utc_now_iso(), doc_id),
+                )
+            existing_hashes.add(sha)
+            added.append({"id": doc_id, "file_name": fname, "vehicle_model": model, "chunk_count": chunk_count})
+            log_audit(current_user["id"], "default_brochure_loaded", "document", doc_id, {"file_name": fname})
+
+        return {
+            "added_count": len(added),
+            "skipped_count": len(skipped),
+            "added": added,
+            "skipped": skipped,
+        }
+
     @router.post(f"{_prefix}/upload", response_model=DocumentSummary, status_code=status.HTTP_201_CREATED)
     async def upload_document(
         request: Request,
