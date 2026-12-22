@@ -60,7 +60,7 @@ export const OverviewPage: React.FC = () => {
     {
       label: 'Processed & Indexed',
       value: data.kpis.processed_documents,
-      sub: 'Ready for RAG search',
+      sub: 'Ready to search',
       accent: 'border-t-emerald-500',
       iconBg: 'bg-emerald-50',
       icon: <CheckCircle2 className="h-5 w-5 text-emerald-600" />,
@@ -107,7 +107,7 @@ export const OverviewPage: React.FC = () => {
                 to="/app/chat"
                 className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-hyundai-navy shadow-sm transition hover:bg-hyundai-sky"
               >
-                <MessageSquare className="h-4 w-4" /> Start AI Consultation
+                <MessageSquare className="h-4 w-4" /> Ask Hyundai Assistant
               </Link>
               <Link
                 to="/app/documents"
@@ -222,7 +222,7 @@ export const OverviewPage: React.FC = () => {
                     <div className="min-w-0">
                       <p className="truncate text-xs font-bold text-slate-800">{doc.file_name}</p>
                       <p className="mt-0.5 text-[11px] text-slate-500">
-                        {doc.vehicle_model} · {doc.page_count}p · {doc.chunk_count} chunks
+                        {doc.vehicle_model} · {doc.page_count} pages
                       </p>
                     </div>
                     <span

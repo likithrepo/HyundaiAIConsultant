@@ -39,8 +39,8 @@ const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
     subtitle: 'Live database metrics, recent consultations & brochure activity',
   },
   '/app/chat': {
-    title: 'AI Consultant',
-    subtitle: 'Hyundai Assistant · brochure-grounded answers & comparisons',
+    title: 'Showroom Consultant',
+    subtitle: 'Hyundai Assistant · brochure-backed answers & comparisons',
   },
   '/app/vehicles': {
     title: 'Vehicle Explorer',
@@ -85,7 +85,7 @@ export const Layout: React.FC<Props> = ({
 
   const navItems: { to: string; end?: boolean; label: string; icon: React.ReactNode; badge?: string }[] = [
     { to: '/app', end: true, label: 'Overview', icon: <LayoutDashboard className="h-[17px] w-[17px]" /> },
-    { to: '/app/chat', label: 'AI Assistant', icon: <MessageSquare className="h-[17px] w-[17px]" /> },
+    { to: '/app/chat', label: 'Hyundai Assistant', icon: <MessageSquare className="h-[17px] w-[17px]" /> },
     { to: '/app/vehicles', label: 'Vehicle Explorer', icon: <Car className="h-[17px] w-[17px]" /> },
     { to: '/app/compare', label: 'Compare Vehicles', icon: <GitCompareArrows className="h-[17px] w-[17px]" /> },
     {
@@ -274,23 +274,18 @@ export const Layout: React.FC<Props> = ({
           )}
         </div>
 
-        {/* RAG Health Card */}
+        {/* Brochure Library Status Card */}
         {!slim && systemStatus && (
           <div className="mx-3 mb-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 truncate text-[11px] font-bold text-white">
                 <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#4CC9E6]" />
-                <span className="truncate">
-                  {systemStatus.chat_provider === 'extractive'
-                    ? 'Extractive RAG'
-                    : systemStatus.chat_model}
-                </span>
+                <span className="truncate">Brochure Library Ready</span>
               </span>
               <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
             </div>
             <p className="mt-1.5 flex items-center gap-1 text-[10px] font-medium text-emerald-300/95">
-              <ShieldCheck className="h-3 w-3" /> {systemStatus.indexed_documents} PDFs ·{' '}
-              {systemStatus.total_chunks} chunks
+              <ShieldCheck className="h-3 w-3" /> {systemStatus.indexed_documents} official PDFs loaded
             </p>
           </div>
         )}
@@ -379,9 +374,7 @@ export const Layout: React.FC<Props> = ({
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              {systemStatus?.embedding_provider === 'gemini'
-                ? 'Gemini Vector RAG'
-                : 'Hybrid Local RAG'}
+              Official Brochures Ready
             </span>
           </div>
         </header>

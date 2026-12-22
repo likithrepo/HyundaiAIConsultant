@@ -21,8 +21,8 @@ const FEATURES = [
   },
   {
     icon: <Sparkles className="h-5 w-5 text-[#4CC9E6]" />,
-    title: 'Brochure-Based AI Answers',
-    desc: 'Powered by Google Gemini with strict grounding rules — never invents specifications, pricing, or unverified features.',
+    title: 'Brochure-Backed Answers',
+    desc: 'Answers are grounded directly in official Hyundai brochures — clear, honest, and easy to verify without guesswork.',
   },
   {
     icon: <GitCompareArrows className="h-5 w-5 text-[#4CC9E6]" />,
@@ -31,8 +31,8 @@ const FEATURES = [
   },
   {
     icon: <ShieldCheck className="h-5 w-5 text-[#4CC9E6]" />,
-    title: 'Hyundai Assistant',
-    desc: 'Strictly focused on Hyundai passenger cars, SUVs, and EVs — blocks non-Hyundai brands, bikes, and off-topic queries.',
+    title: 'Focused on Hyundai Cars',
+    desc: 'Dedicated exclusively to Hyundai SUVs, sedans, hatchbacks, and EVs so every reply stays relevant to your search.',
   },
   {
     icon: <BookOpenCheck className="h-5 w-5 text-[#4CC9E6]" />,
@@ -41,8 +41,8 @@ const FEATURES = [
   },
   {
     icon: <MailCheck className="h-5 w-5 text-[#4CC9E6]" />,
-    title: 'Gmail OTP & Secure Access',
-    desc: '6-digit expiring OTP email verification, scrypt password hashing, rotating refresh tokens, and user-level isolation.',
+    title: 'Secure Email Sign-In',
+    desc: 'Simple email verification with a 6-digit code keeps your saved conversations, comparisons, and brochures private.',
   },
 ];
 
@@ -50,20 +50,20 @@ const STEPS = [
   {
     num: '01',
     icon: <UploadCloud className="h-5 w-5 text-[#4CC9E6]" />,
-    title: 'Upload PDF Brochures',
-    desc: 'Drag and drop official Hyundai PDFs. Each brochure is extracted page-by-page, chunked, and embedded automatically.',
+    title: 'Browse or Add Brochures',
+    desc: 'Start with 14 preloaded official Hyundai PDFs or upload newer brochures anytime — ready to explore in seconds.',
   },
   {
     num: '02',
     icon: <FileSearch className="h-5 w-5 text-[#4CC9E6]" />,
-    title: 'Hybrid RAG Retrieval',
-    desc: 'Queries are decomposed per category and matched using Gemini 3072-dim vectors and SQLite FTS5 BM25 via RRF.',
+    title: 'Ask by Text or Voice',
+    desc: 'Type naturally or tap the microphone to ask about engines, trims, safety, comfort, EV range, or dimensions.',
   },
   {
     num: '03',
     icon: <BookOpenCheck className="h-5 w-5 text-[#4CC9E6]" />,
-    title: 'Grounded, Cited Answers',
-    desc: 'Receive clean comparison tables, trade-offs, and clickable page citations — or an honest refusal when data is missing.',
+    title: 'Clear, Verified Answers',
+    desc: 'Get friendly answers, side-by-side comparison tables, and clickable links right to the exact brochure page.',
   },
 ];
 
@@ -80,7 +80,7 @@ export const LandingPage: React.FC = () => {
                 HYUNDAI INTELLIGENCE
               </p>
               <p className="text-[10px] font-medium text-[#7DD8EC]">
-                Your Intelligent Automotive Consultant
+                Your Hyundai Showroom Assistant
               </p>
             </div>
           </Link>
@@ -93,7 +93,7 @@ export const LandingPage: React.FC = () => {
               How It Works
             </a>
             <a href="#tech" className="transition hover:text-[#4CC9E6]">
-              Architecture
+              Highlights
             </a>
           </nav>
 
@@ -181,14 +181,14 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Dark Showroom RAG Preview Card */}
+          {/* Dark Showroom Comparison Preview Card */}
           <div className="animate-fade-up rounded-3xl border border-[#00AAD2]/25 bg-[#061325]/85 p-6 shadow-2xl backdrop-blur-xl">
             <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#7DD8EC]">
-                Live RAG Preview
+                Live Comparison Preview
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Brochure Grounded
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Brochure Verified
               </span>
             </div>
             <div className="space-y-3 text-xs">
@@ -244,8 +244,8 @@ export const LandingPage: React.FC = () => {
               Built for accurate automotive consultation
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              Every workflow is designed around strict document traceability, security, and clear
-              row-by-row comparison UX.
+              Every feature is built for clarity, accurate brochure citations, and effortless
+              side-by-side comparisons.
             </p>
           </div>
 
@@ -310,22 +310,22 @@ export const LandingPage: React.FC = () => {
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#4CC9E6]">
-                  Engineering Stack
+                  Highlights
                 </p>
                 <h2 className="mt-1 text-2xl font-extrabold text-white">
-                  Modern Full-Stack RAG Architecture
+                  Everything You Need to Choose a Hyundai
                 </h2>
               </div>
               <div className="flex flex-wrap gap-2 text-xs font-bold text-[#BCEAF7]">
                 {[
-                  'React + TypeScript',
-                  'FastAPI',
-                  'Google Gemini API',
-                  'gemini-embedding-001',
-                  'SQLite WAL + FTS5',
-                  'PostgreSQL Ready',
-                  'Gmail SMTP OTP',
-                  'HS256 JWT + scrypt',
+                  '14 Official Brochures',
+                  'Instant Comparisons',
+                  'Voice & Text Chat',
+                  'Verified Page Links',
+                  'EV & N Line Lineup',
+                  'Variant Breakdown',
+                  'Private Accounts',
+                  'Mobile Friendly',
                 ].map((badge) => (
                   <span
                     key={badge}
@@ -344,10 +344,10 @@ export const LandingPage: React.FC = () => {
       <footer className="border-t border-white/[0.08] bg-[#040D1A] py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 text-center text-xs text-slate-400 sm:flex-row sm:text-left">
           <p className="font-bold tracking-wide text-white">
-            HYUNDAI INTELLIGENCE — AI Automotive Assistant
+            HYUNDAI INTELLIGENCE — Showroom Assistant
           </p>
           <p>
-            Independent portfolio &amp; educational project. Not affiliated with, endorsed by, or
+            Independent customer guide project. Not affiliated with, endorsed by, or
             sponsored by Hyundai Motor Company.
           </p>
         </div>

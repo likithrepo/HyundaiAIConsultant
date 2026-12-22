@@ -53,7 +53,7 @@ export const HistoryPage: React.FC<Props> = ({
             <MessageSquare className="mx-auto mb-3 h-10 w-10 text-slate-300" />
             <p className="text-sm font-bold text-slate-700">No matching conversations</p>
             <p className="mt-1 text-xs text-slate-500">
-              Start a new consultation in the AI Assistant to build your history.
+              Start a new chat in Hyundai Assistant to build your history.
             </p>
           </div>
         ) : (

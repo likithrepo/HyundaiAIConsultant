@@ -113,11 +113,11 @@ export const MarketPage: React.FC<Props> = ({ onPublishedToRag }) => {
     try {
       const res = await api.publishMarketToRag();
       setNotice(
-        `Published "${res.file_name}" (${res.chunk_count} chunks) to Brochure Library for cited RAG Q&A.`,
+        `Added "${res.file_name}" to your Brochure Library so you can ask questions about it in Hyundai Assistant.`,
       );
       onPublishedToRag();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to publish market summary to RAG.');
+      setError(err instanceof Error ? err.message : 'Failed to add market summary to library.');
     } finally {
       setPublishing(false);
     }
@@ -183,7 +183,7 @@ export const MarketPage: React.FC<Props> = ({ onPublishedToRag }) => {
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
               Upload your Hyundai CSV dataset to clean anomalies, analyze UK used-car prices (£)
-              &amp; MPG, and optionally index a summary into RAG.
+              &amp; MPG, and optionally add a summary to your Brochure Library.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -224,7 +224,7 @@ export const MarketPage: React.FC<Props> = ({ onPublishedToRag }) => {
                   ) : (
                     <BookPlus className="h-4 w-4" />
                   )}
-                  Index in RAG
+                  Add to Library
                 </button>
                 <button
                   type="button"

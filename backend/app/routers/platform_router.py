@@ -384,7 +384,7 @@ def change_password(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> dict[str, str]:
     email_low = (current_user.get("email") or "").strip().lower()
-    if email_low == settings.DEMO_USER_EMAIL.strip().lower() or email_low.endswith(".local"):
+    if email_low == settings.DEMO_USER_EMAIL.strip().lower():
         raise HTTPException(
             status_code=403,
             detail="Password changes are disabled for the shared demo account. Sign in with your email account to manage passwords.",

@@ -167,7 +167,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
       const modelVal = vehicleModel === 'Auto-detect' ? undefined : vehicleModel;
       const doc = await api.uploadDocument(selectedFile, modelVal, modelYear, true);
       setSuccessMsg(
-        `"${doc.file_name}" indexed successfully — ${doc.chunk_count} chunks ready for ${doc.vehicle_model}.`,
+        `"${doc.file_name}" added successfully — ${doc.page_count} page(s) ready for Hyundai ${doc.vehicle_model}.`,
       );
       setUploadOpen(false);
       setSelectedFile(null);
@@ -186,7 +186,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
     setError(null);
     try {
       const updated = await api.reprocessDocument(id);
-      setSuccessMsg(`Re-indexed "${updated.file_name}" (${updated.chunk_count} chunks).`);
+      setSuccessMsg(`Refreshed "${updated.file_name}" (${updated.page_count} pages).`);
       await loadDocs();
       onLibraryChange();
     } catch (err) {
@@ -251,7 +251,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
       const detail = await api.getDocument(docId, true);
       setInspectDoc(detail);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to inspect chunks.');
+      setError(err instanceof Error ? err.message : 'Failed to inspect brochure sections.');
     } finally {
       setLoadingInspect(false);
     }
@@ -260,7 +260,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
   const renderStatus = (status: ProcessingStatus) => {
     const map: Record<ProcessingStatus, { label: string; cls: string; icon: React.ReactNode }> = {
       indexed: {
-        label: 'Indexed',
+        label: 'Ready',
         cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
         icon: <CheckCircle2 className="h-3.5 w-3.5" />,
       },
@@ -304,7 +304,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
               Brochure Library
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
-              13 default Hyundai brochures are ready to load anytime, or upload your own automotive
+              14 default Hyundai brochures are ready to load anytime, or upload your own Hyundai
               PDF brochures from your system.
             </p>
           </div>
@@ -330,8 +330,8 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
         <div className="grid gap-3 sm:grid-cols-3">
           {[
             { label: 'Total Brochures', value: docs.length, tone: 'text-hyundai-navy', sub: 'PDF documents stored' },
-            { label: 'Indexed & Ready', value: indexedCount, tone: 'text-emerald-600', sub: 'Active in RAG search' },
-            { label: 'Total Chunks', value: totalChunks, tone: 'text-hyundai-active', sub: 'Embedded vector passages' },
+            { label: 'Ready to Search', value: indexedCount, tone: 'text-emerald-600', sub: 'Available in Hyundai Assistant' },
+            { label: 'Indexed Sections', value: totalChunks, tone: 'text-hyundai-active', sub: 'Searchable brochure sections' },
           ].map((kpi) => (
             <div
               key={kpi.label}
@@ -457,7 +457,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                       {doc.model_year ? ` · ${doc.model_year}` : ''}
                     </span>
                     <span className="tabular-nums rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                      {doc.page_count}p · {doc.chunk_count} chunks
+                      {doc.page_count} pages · {doc.chunk_count} sections
                     </span>
                   </div>
                   <p className="mt-2 text-[11px] text-slate-400">
@@ -470,7 +470,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                     onClick={() => handleInspect(doc.id)}
                     className="inline-flex items-center gap-1 text-xs font-bold text-hyundai-active hover:text-hyundai-navy"
                   >
-                    <Layers className="h-3.5 w-3.5" /> Inspect Chunks
+                    <Layers className="h-3.5 w-3.5" /> View Sections
                   </button>
                   <div className="flex gap-1">
                     <button
@@ -513,7 +513,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                     <th className="px-5 py-3.5">Document</th>
                     <th className="px-4 py-3.5">Vehicle Model</th>
                     <th className="px-4 py-3.5">Uploaded</th>
-                    <th className="px-4 py-3.5">Index</th>
+                    <th className="px-4 py-3.5">Coverage</th>
                     <th className="px-4 py-3.5">Status</th>
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
@@ -568,12 +568,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                       </td>
                       <td className="tabular-nums whitespace-nowrap px-4 py-4 text-xs text-slate-600">
                         <span className="font-bold text-slate-800">{doc.page_count}</span> pages ·{' '}
-                        <span className="font-bold text-slate-800">{doc.chunk_count}</span> chunks
-                        {doc.embedding_provider && (
-                          <p className="mt-0.5 truncate text-[10px] text-slate-400">
-                            {doc.embedding_provider}
-                          </p>
-                        )}
+                        <span className="font-bold text-slate-800">{doc.chunk_count}</span> sections
                       </td>
                       <td className="px-4 py-4">
                         <div className="space-y-1.5">
@@ -593,7 +588,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                           <button
                             type="button"
                             onClick={() => handleInspect(doc.id)}
-                            title="Inspect extracted chunks"
+                            title="View brochure sections"
                             className="rounded-lg p-2 text-slate-500 transition hover:bg-hyundai-sky hover:text-hyundai-navy"
                           >
                             <Layers className="h-4 w-4" />
@@ -762,7 +757,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                           </div>
                           <p className="mt-0.5 truncate text-[11px] text-slate-500">
                             {item.file_name} · {formatBytes(item.file_size_bytes)}
-                            {item.is_loaded ? ` · ${item.page_count}p · ${item.chunk_count} chunks` : ''}
+                            {item.is_loaded ? ` · ${item.page_count} pages` : ''}
                           </p>
                         </div>
                         {item.is_loaded ? (
@@ -924,8 +919,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
               <div className="min-w-0">
                 <h3 className="truncate text-sm font-bold">{previewDoc.doc.file_name}</h3>
                 <p className="text-[11px] text-slate-300">
-                  {previewDoc.doc.vehicle_model} · {previewDoc.doc.page_count} pages ·{' '}
-                  {previewDoc.doc.chunk_count} indexed chunks
+                  {previewDoc.doc.vehicle_model} · {previewDoc.doc.page_count} pages
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -965,9 +959,8 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
           <div className="animate-fade-up relative z-10 w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-extrabold text-hyundai-navy">Delete brochure?</h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-600">
-              This will permanently delete <strong>{deleteTarget.file_name}</strong>, its PDF file,
-              and all <strong>{deleteTarget.chunk_count}</strong> indexed vector chunks from RAG
-              retrieval. This action cannot be undone.
+              This will permanently delete <strong>{deleteTarget.file_name}</strong> and remove it
+              from Hyundai Assistant answers and comparisons. This action cannot be undone.
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button
@@ -989,7 +982,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
         </div>
       )}
 
-      {/* Chunk Inspector Drawer */}
+      {/* Section Inspector Drawer */}
       {(inspectDoc || loadingInspect) && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
@@ -999,10 +992,10 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
           <div className="animate-slide-right relative z-10 flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 bg-[#061325] px-5 py-4 text-white">
               <div>
-                <h3 className="text-sm font-bold">Indexed RAG Chunks</h3>
+                <h3 className="text-sm font-bold">Brochure Sections</h3>
                 <p className="tabular-nums text-xs text-slate-300">
                   {inspectDoc
-                    ? `${inspectDoc.file_name} (${inspectDoc.chunks.length} chunks)`
+                    ? `${inspectDoc.file_name} (${inspectDoc.chunks.length} sections)`
                     : 'Loading...'}
                 </p>
               </div>
@@ -1018,7 +1011,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
               {loadingInspect ? (
                 <div className="flex items-center justify-center py-20 text-sm text-slate-500">
                   <Loader2 className="mr-2 h-5 w-5 animate-spin text-hyundai-active" /> Loading
-                  chunks...
+                  sections...
                 </div>
               ) : (
                 inspectDoc?.chunks.map((ch) => (
@@ -1028,10 +1021,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                   >
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="tabular-nums font-bold text-hyundai-navy">
-                        Chunk #{ch.chunk_index + 1} · Page {ch.page_number}
-                      </span>
-                      <span className="tabular-nums rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-slate-200">
-                        ~{ch.token_estimate} tokens · {ch.embedding_model}
+                        Section #{ch.chunk_index + 1} · Page {ch.page_number}
                       </span>
                     </div>
                     {ch.section_title && (

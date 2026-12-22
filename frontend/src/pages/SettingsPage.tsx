@@ -115,7 +115,7 @@ export const SettingsPage: React.FC = () => {
 
   const activeEmail = (settings?.user.email || user?.email || '').trim().toLowerCase();
   const isDemoAccount =
-    activeEmail === 'consultant@hyundai-demo.local' || activeEmail.endsWith('.local');
+    activeEmail === 'consultant@hyundai-demo.local';
 
   return (
     <div className="h-full overflow-y-auto px-4 py-6 sm:px-7">

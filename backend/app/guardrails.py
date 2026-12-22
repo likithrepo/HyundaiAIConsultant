@@ -71,16 +71,11 @@ REFUSAL_PROMPT_INJECTION = (
 )
 
 GREETING_RESPONSE = (
-    "Hello! I'm **Hyundai Intelligence**, your **Hyundai 4-wheelers AI consultant**.\n\n"
-    "I can answer questions, specifications, variant breakdowns, comparisons, and recommendations "
-    "for **Hyundai 4-wheeler cars** (with 14 official Hyundai brochures preloaded: Alcazar, Aura, "
-    "Bayon, Creta, Creta Electric, Creta N Line, Exter, Grand i10 Nios, Ioniq 5, Venue, Venue N Line, "
-    "Verna, i20, and i20 N Line).\n\n"
-    "**Try asking:**\n"
-    "- *\"What are the key features and variants of Hyundai Alcazar?\"*\n"
-    "- *\"Compare Hyundai Creta Electric vs Ioniq 5\"*\n"
-    "- *\"Compare Hyundai i20 vs Aura\"*\n"
-    "- *\"Recommend a comfortable Hyundai family SUV for city driving\"*"
+    "Hey there! I'm your **Hyundai Assistant** — happy to help you explore, compare, or pick the right Hyundai car.\n\n"
+    "I have 14 official Hyundai brochures ready to reference (Alcazar, Aura, Bayon, Creta, Creta Electric, "
+    "Creta N Line, Exter, Grand i10 Nios, Ioniq 5, Venue, Venue N Line, Verna, i20, and i20 N Line). "
+    "Feel free to type or use the mic button to ask me anything about Hyundai cars — like comparing Creta Electric "
+    "with Ioniq 5, checking Alcazar variants, or finding the best fit for your family."
 )
 
 # 1. Prompt-injection / role-override detection

@@ -11,8 +11,7 @@ export const ForgotPasswordPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const isDemoEmail =
-    email.trim().toLowerCase() === 'consultant@hyundai-demo.local' ||
-    email.trim().toLowerCase().endsWith('.local');
+    email.trim().toLowerCase() === 'consultant@hyundai-demo.local';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

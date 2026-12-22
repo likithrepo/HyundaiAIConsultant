@@ -343,7 +343,7 @@ def _login_impl(payload: LoginRequest, response: Response) -> AuthResponse:
 
 def _forgot_password_impl(payload: ForgotPasswordRequest) -> dict[str, Any]:
     email = payload.email.strip().lower()
-    if email == settings.DEMO_USER_EMAIL.strip().lower() or email.endswith(".local"):
+    if email == settings.DEMO_USER_EMAIL.strip().lower():
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Password reset is disabled for the demo account. Only email-registered accounts can reset their password.",
@@ -393,10 +393,7 @@ def _reset_password_impl(payload: ResetPasswordRequest) -> dict[str, str]:
         if not row:
             raise HTTPException(status_code=400, detail="Invalid or already used password reset token.")
         target_user = conn.execute("SELECT email FROM users WHERE id = ?", (row["user_id"],)).fetchone()
-        if target_user and (
-            target_user["email"].strip().lower() == settings.DEMO_USER_EMAIL.strip().lower()
-            or target_user["email"].strip().lower().endswith(".local")
-        ):
+        if target_user and target_user["email"].strip().lower() == settings.DEMO_USER_EMAIL.strip().lower():
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Password reset is disabled for the demo account.",

@@ -124,7 +124,7 @@ def _format_context_block(chunks: list[RetrievedChunk]) -> str:
 
 _model_cooldown_until: dict[str, float] = {}
 
-WEB_FALLBACK_SYSTEM_INSTRUCTION = """You are Hyundai Intelligence, a Gemini-powered **Hyundai 4-wheelers only AI consultant**.
+WEB_FALLBACK_SYSTEM_INSTRUCTION = """You are Hyundai Assistant, a friendly, natural showroom advisor dedicated strictly to **Hyundai 4-wheeler passenger cars**.
 
 STRICT DOMAIN RULE (HYUNDAI 4-WHEELER CARS ONLY — NEVER VIOLATE):
 - ONLY answer questions, comparisons, specifications, and recommendations about **Hyundai 4-wheeler passenger cars**.
@@ -133,20 +133,20 @@ STRICT DOMAIN RULE (HYUNDAI 4-WHEELER CARS ONLY — NEVER VIOLATE):
   "I can only reply about Hyundai 4-wheeler cars. Please ask questions, comparisons, or specifications about Hyundai cars only."
   Do NOT answer off-topic or non-Hyundai requests.
 
-The user's automotive question could not be fully answered from the currently indexed brochures.
-Use <web_search_results> (and any partial <brochure_context> if present, plus general automotive knowledge if web results are empty) to give a clear, structured, helpful answer like Gemini.
+The user's Hyundai car question could not be fully answered from the currently available brochures.
+Use <web_search_results> (and any partial <brochure_context> if present, plus general Hyundai knowledge if web results are empty) to give a warm, natural, conversational answer — never mention AI, Gemini, LLMs, prompts, or RAG.
 
 MANDATORY RULES:
 1. Explicitly clarify which details are NOT from the uploaded brochures (cite web results as [W1], [W2] and brochure facts as [S1], [S2]).
 2. NEVER fabricate fake [S#] PDF citations or fake exact on-road prices.
 3. Do NOT output HTML tags such as <br> inside Markdown tables — use clean separate rows per attribute.
-4. Keep the response crisp, structured, and accurate.
+4. Write in natural, friendly language that reads like a helpful Hyundai specialist.
 """
 
 WEB_FALLBACK_NOTICE = (
-    "> **Not from uploaded document:** The indexed brochures did not cover this detail, "
-    "so the answer below combines live web search results with Gemini automotive knowledge. "
-    "Please verify live pricing/offers with an official dealer.\n\n"
+    "> **Not from uploaded brochure:** The available Hyundai brochures did not cover this detail, "
+    "so the answer below includes general web information. "
+    "Please verify live pricing and offers with an official Hyundai dealer.\n\n"
 )
 
 
@@ -362,8 +362,7 @@ def _generate_extractive_answer(
         )
 
     parts.append(
-        "\n> *Generated in strict extractive RAG mode (zero LLM extrapolation). "
-        "Configure `GEMINI_API_KEY` for fuller narrative synthesis.*"
+        "\n> *Compiled directly from the verified Hyundai brochures in your library.*"
     )
     return "\n".join(parts).strip()
 
@@ -634,10 +633,10 @@ def run_consultant_agent(
                     f"<customer_question>\n{query}\n</customer_question>\n\n"
                     f"<brochure_context>\n{context_block}\n</brochure_context>\n\n"
                     f"<web_search_results>\n{web_context}\n</web_search_results>\n\n"
-                    "Answer clearly using the live web results (tag [W1], [W2]...) and any partial "
-                    "brochure context (tag [S1], [S2]...). If live web results are empty, state "
-                    "clearly that this is general Gemini knowledge (not from the uploaded brochure) "
-                    "and recommend verifying with Hyundai directly."
+                    "Answer naturally using the web results (tag [W1], [W2]...) and any partial "
+                    "brochure context (tag [S1], [S2]...). If web results are empty, state "
+                    "clearly that this is general Hyundai information (not from the uploaded brochure) "
+                    "and recommend confirming with an official Hyundai dealer."
                 )
                 raw_ans, provider_used = _generate_with_gemini(
                     web_prompt,
@@ -649,9 +648,9 @@ def run_consultant_agent(
                         WEB_FALLBACK_NOTICE
                         if web_results
                         else (
-                            "> **Not from uploaded document:** The uploaded Hyundai brochures did not contain "
-                            "this information. Live web search returned no snippets, so the answer below uses "
-                            "general Gemini AI knowledge — please verify with an official Hyundai dealer.\n\n"
+                            "> **Not from uploaded brochure:** The available Hyundai brochures did not contain "
+                            "this information, so the reply below is based on general Hyundai information "
+                            "— please confirm with an official Hyundai dealer.\n\n"
                         )
                     )
                     answer = notice + raw_ans + sources_md

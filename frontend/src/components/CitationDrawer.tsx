@@ -54,7 +54,7 @@ export const CitationDrawer: React.FC<Props> = ({
             <div>
               <h3 className="text-sm font-bold tracking-tight">Source References</h3>
               <p className="tabular-nums text-[11px] text-slate-300">
-                {citations.length} brochure excerpt(s) cited
+                {citations.length} brochure reference(s) cited
               </p>
             </div>
           </div>
@@ -104,9 +104,6 @@ export const CitationDrawer: React.FC<Props> = ({
                 {active.section_title}
               </span>
             )}
-            <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium uppercase tracking-wide text-slate-500">
-              {active.retrieval_method}
-            </span>
           </div>
 
           <div className="max-h-56 overflow-y-auto rounded-2xl border border-slate-200/90 bg-white p-4 text-[12.5px] leading-relaxed text-slate-700 shadow-inner">
@@ -134,10 +131,10 @@ export const CitationDrawer: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* All Retrieved Chunks */}
+        {/* All Matching References */}
         <div className="flex-1 overflow-y-auto p-4">
           <p className="mb-2.5 px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-            All Retrieved Chunks
+            All Brochure References
           </p>
           <div className="space-y-2">
             {citations.map((cit, idx) => {

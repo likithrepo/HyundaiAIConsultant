@@ -178,9 +178,9 @@ export const VehiclesPage: React.FC = () => {
                       </div>
                       <div className="rounded-xl bg-slate-50 py-2.5">
                         <p className="tabular-nums text-base font-extrabold text-hyundai-navy">
-                          {v.chunk_count}
+                          {v.variants.length || '—'}
                         </p>
-                        <p className="text-[10px] font-semibold uppercase text-slate-500">Chunks</p>
+                        <p className="text-[10px] font-semibold uppercase text-slate-500">Trims</p>
                       </div>
                     </div>
 
@@ -239,7 +239,7 @@ export const VehiclesPage: React.FC = () => {
                     }
                     className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-hyundai-navy px-3 py-2 text-xs font-bold text-white transition hover:bg-hyundai-active"
                   >
-                    <MessageSquare className="h-3.5 w-3.5" /> Ask AI
+                    <MessageSquare className="h-3.5 w-3.5" /> Ask Assistant
                   </button>
                   <button
                     type="button"

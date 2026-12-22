@@ -13,11 +13,15 @@ import {
   GitCompareArrows,
   Layers,
   Loader2,
+  Mic,
+  MicOff,
   Send,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   User as UserIcon,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { CitationDrawer } from '../components/CitationDrawer';
@@ -114,6 +118,17 @@ const STARTER_PROMPTS = [
   },
 ];
 
+function stripMarkdownForSpeech(text: string): string {
+  return text
+    .replace(/\[S\d+\]/g, '')
+    .replace(/\[W\d+\]/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[#>*_`~|]+/g, ' ')
+    .replace(/-{3,}/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export const ChatPage: React.FC<Props> = ({
   conversationId,
   messages,
@@ -125,11 +140,160 @@ export const ChatPage: React.FC<Props> = ({
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
+  const [streamedText, setStreamedText] = useState('');
   const [selectedModels, setSelectedModels] = useState<string[]>([]);
   const [drawerCitations, setDrawerCitations] = useState<Citation[]>([]);
   const [activeCitIdx, setActiveCitIdx] = useState<number | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
+  const streamTimerRef = useRef<number | null>(null);
+  const baseInputBeforeVoiceRef = useRef<string>('');
+
+  const stopStreamingReveal = () => {
+    if (streamTimerRef.current !== null) {
+      window.clearInterval(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+    setStreamingMsgId(null);
+    setStreamedText('');
+  };
+
+  const startStreamingReveal = (msgId: string, fullText: string) => {
+    stopStreamingReveal();
+    if (!fullText || fullText.length < 24) return;
+    setStreamingMsgId(msgId);
+    const words = fullText.split(/(\s+)/);
+    const totalTokens = words.length;
+    // Target smooth ~1.2–2.0s progressive reveal regardless of response length
+    const stepSize = Math.max(1, Math.ceil(totalTokens / 75));
+    let idx = 0;
+    setStreamedText('');
+    streamTimerRef.current = window.setInterval(() => {
+      idx = Math.min(totalTokens, idx + stepSize);
+      setStreamedText(words.slice(0, idx).join(''));
+      if (idx >= totalTokens) {
+        stopStreamingReveal();
+      }
+    }, 22);
+  };
+
+  const stopVoiceInput = () => {
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      // ignore stop errors
+    }
+    setListening(false);
+  };
+
+  const toggleVoiceInput = () => {
+    setVoiceError(null);
+    if (listening) {
+      stopVoiceInput();
+      return;
+    }
+    const SpeechRec =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setVoiceError('Voice input is not supported in this browser. Please try Chrome or Edge.');
+      return;
+    }
+    try {
+      const recognition = new SpeechRec();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = true;
+      recognition.continuous = true;
+      baseInputBeforeVoiceRef.current = input.trim();
+
+      recognition.onstart = () => {
+        setListening(true);
+        setVoiceError(null);
+      };
+
+      recognition.onresult = (event: any) => {
+        let finalText = '';
+        let interimText = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const chunk = event.results[i][0]?.transcript || '';
+          if (event.results[i].isFinal) {
+            finalText += chunk + ' ';
+          } else {
+            interimText += chunk;
+          }
+        }
+        const prefix = baseInputBeforeVoiceRef.current
+          ? `${baseInputBeforeVoiceRef.current} `
+          : '';
+        setInput(`${prefix}${finalText}${interimText}`.trimStart());
+      };
+
+      recognition.onerror = (event: any) => {
+        const code = event?.error;
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          setVoiceError('Microphone access was blocked. Allow mic permission in your browser to use voice input.');
+        } else if (code !== 'no-speech' && code !== 'aborted') {
+          setVoiceError(`Voice input error (${code}). Please try again.`);
+        }
+        setListening(false);
+      };
+
+      recognition.onend = () => {
+        setListening(false);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      setVoiceError('Could not start microphone. Please check browser mic permissions.');
+      setListening(false);
+    }
+  };
+
+  const toggleReadAloud = (msgId: string, content: string) => {
+    if (!('speechSynthesis' in window)) {
+      setVoiceError('Read-aloud speech is not supported in this browser.');
+      return;
+    }
+    if (speakingId === msgId) {
+      window.speechSynthesis.cancel();
+      setSpeakingId(null);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const spoken = stripMarkdownForSpeech(content);
+    if (!spoken) return;
+    const utterance = new SpeechSynthesisUtterance(spoken);
+    utterance.lang = 'en-IN';
+    utterance.rate = 1.0;
+    utterance.onend = () => setSpeakingId(null);
+    utterance.onerror = () => setSpeakingId(null);
+    setSpeakingId(msgId);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  useEffect(() => {
+    return () => {
+      stopStreamingReveal();
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    // Switching conversations should show loaded history immediately (no fake typing replay)
+    stopStreamingReveal();
+  }, [conversationId]);
 
   useEffect(() => {
     const st = location.state as { starterPrompt?: string } | null;
@@ -139,8 +303,8 @@ export const ChatPage: React.FC<Props> = ({
   }, [location.state]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, sending]);
+    endRef.current?.scrollIntoView({ behavior: streamingMsgId ? 'auto' : 'smooth' });
+  }, [messages, sending, streamedText, streamingMsgId]);
 
   const toggleModel = (model: string) => {
     setSelectedModels((prev) =>
@@ -161,7 +325,9 @@ export const ChatPage: React.FC<Props> = ({
   const handleSend = async (overrideText?: string) => {
     const text = (overrideText ?? input).trim();
     if (!text || sending) return;
+    if (listening) stopVoiceInput();
     setError(null);
+    setVoiceError(null);
     setSending(true);
     if (!overrideText) setInput('');
     try {
@@ -176,6 +342,7 @@ export const ChatPage: React.FC<Props> = ({
         res.user_message,
         res.assistant_message,
       );
+      startStreamingReveal(res.assistant_message.id, res.assistant_message.content);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to reach consultant API.');
       if (!overrideText) setInput(text);
@@ -401,7 +568,9 @@ export const ChatPage: React.FC<Props> = ({
           ) : (
             messages.map((msg) => {
               const isUser = msg.role === 'user';
-              const followUps = !isUser ? getFollowUps(msg) : [];
+              const isStreaming = !isUser && streamingMsgId === msg.id;
+              const displayedContent = isStreaming ? streamedText : msg.content;
+              const followUps = !isUser && !isStreaming ? getFollowUps(msg) : [];
               return (
                 <div
                   key={msg.id}
@@ -428,42 +597,76 @@ export const ChatPage: React.FC<Props> = ({
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                           <div className="flex flex-wrap items-center gap-2">
                             {renderSupportBadge(msg)}
-                            {msg.metadata?.intent && (
+                            {msg.metadata?.intent && msg.metadata.intent !== 'greeting' && msg.metadata.intent !== 'off_topic' && (
                               <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-600">
                                 {msg.metadata.intent.replace('_', ' ')}
                               </span>
                             )}
-                            {msg.metadata?.provider && (
-                              <span className="text-[11px] font-medium text-slate-400">
-                                {msg.metadata.provider}
-                              </span>
-                            )}
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(msg.id, msg.content)}
-                            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-hyundai-navy"
-                            title="Copy response"
-                          >
-                            {copiedId === msg.id ? (
-                              <>
-                                <Check className="h-3.5 w-3.5 text-emerald-600" />
-                                <span className="text-emerald-600">Copied</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="h-3.5 w-3.5" />
-                                <span className="hidden sm:inline">Copy</span>
-                              </>
+                          <div className="flex items-center gap-1">
+                            {isStreaming && (
+                              <button
+                                type="button"
+                                onClick={stopStreamingReveal}
+                                className="rounded-lg bg-hyundai-sky px-2 py-1 text-[11px] font-bold text-hyundai-navy transition hover:bg-hyundai-active hover:text-white"
+                              >
+                                Show full
+                              </button>
                             )}
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleReadAloud(msg.id, msg.content)}
+                              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                                speakingId === msg.id
+                                  ? 'bg-[#EAF4F9] text-[#007FA8]'
+                                  : 'text-slate-500 hover:bg-slate-100 hover:text-hyundai-navy'
+                              }`}
+                              title={speakingId === msg.id ? 'Stop reading' : 'Read reply aloud'}
+                            >
+                              {speakingId === msg.id ? (
+                                <>
+                                  <VolumeX className="h-3.5 w-3.5" />
+                                  <span className="hidden sm:inline">Stop</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Volume2 className="h-3.5 w-3.5" />
+                                  <span className="hidden sm:inline">Listen</span>
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(msg.id, msg.content)}
+                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-hyundai-navy"
+                              title="Copy response"
+                            >
+                              {copiedId === msg.id ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                  <span className="text-emerald-600">Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3.5 w-3.5" />
+                                  <span className="hidden sm:inline">Copy</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
                         </div>
 
                         <MarkdownMessage
-                          content={msg.content}
+                          content={displayedContent}
                           citations={msg.citations}
                           onSelectCitation={(_, idx) => openCitation(msg.citations, idx)}
                         />
+                        {isStreaming && (
+                          <span
+                            aria-hidden="true"
+                            className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-[#007FA8] align-middle"
+                          />
+                        )}
 
                         {/* Sources Footer */}
                         {msg.citations && msg.citations.length > 0 && (
@@ -538,7 +741,7 @@ export const ChatPage: React.FC<Props> = ({
               </div>
               <div className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-card">
                 <Loader2 className="h-4 w-4 animate-spin text-hyundai-active" />
-                <span>Searching brochures &amp; verifying grounded answer...</span>
+                <span>Checking official Hyundai brochures...</span>
               </div>
             </div>
           )}
@@ -555,12 +758,36 @@ export const ChatPage: React.FC<Props> = ({
               {error}
             </div>
           )}
+          {voiceError && (
+            <div className="mb-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
+              {voiceError}
+            </div>
+          )}
+          {listening && (
+            <div className="mb-2.5 flex items-center justify-between rounded-xl border border-[#00AAD2]/35 bg-[#EAF4F9] px-3.5 py-2 text-xs font-semibold text-[#002C5F]">
+              <span className="inline-flex items-center gap-2">
+                <span className="h-2 w-2 animate-ping rounded-full bg-rose-500" />
+                Listening… speak your Hyundai car question
+              </span>
+              <button
+                type="button"
+                onClick={stopVoiceInput}
+                className="rounded-lg bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#002C5F] ring-1 ring-slate-200 hover:bg-slate-50"
+              >
+                Stop mic
+              </button>
+            </div>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSend();
             }}
-            className="flex items-end gap-2.5 rounded-2xl border border-slate-300/90 bg-slate-50/80 p-2 shadow-xs transition focus-within:border-hyundai-active focus-within:bg-white focus-within:ring-4 focus-within:ring-hyundai-active/10"
+            className={`flex items-end gap-2 rounded-2xl border bg-slate-50/80 p-2 shadow-xs transition focus-within:bg-white focus-within:ring-4 ${
+              listening
+                ? 'border-rose-400 ring-4 ring-rose-100 bg-white'
+                : 'border-slate-300/90 focus-within:border-hyundai-active focus-within:ring-hyundai-active/10'
+            }`}
           >
             <textarea
               rows={1}
@@ -572,9 +799,27 @@ export const ChatPage: React.FC<Props> = ({
                   handleSend();
                 }
               }}
-              placeholder="Ask Hyundai Assistant: Alcazar, Creta, Creta Electric, Ioniq 5, Verna, Venue, i20, Aura..."
+              placeholder={
+                listening
+                  ? 'Listening… your words will appear here'
+                  : 'Type or tap the mic to ask Hyundai Assistant (Alcazar, Creta, Ioniq 5, Verna, Venue, i20...)'
+              }
               className="max-h-36 flex-1 resize-none bg-transparent px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={toggleVoiceInput}
+              disabled={sending}
+              title={listening ? 'Stop voice input' : 'Speak your question'}
+              aria-label={listening ? 'Stop voice input' : 'Start voice input'}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition active:scale-95 disabled:opacity-40 ${
+                listening
+                  ? 'border-rose-500 bg-rose-500 text-white shadow-md shadow-rose-500/25'
+                  : 'border-slate-200 bg-white text-[#002C5F] hover:border-[#007FA8] hover:bg-[#EAF4F9]'
+              }`}
+            >
+              {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            </button>
             <button
               type="submit"
               disabled={!input.trim() || sending}
@@ -585,8 +830,8 @@ export const ChatPage: React.FC<Props> = ({
             </button>
           </form>
           <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] font-medium text-slate-500">
-            <span>Hyundai Assistant · 14 official brochures indexed · Brochure match % shown only for matched Hyundai cars.</span>
-            <span className="hidden sm:inline">Enter to send · Shift+Enter for new line</span>
+            <span>Hyundai Assistant · Voice &amp; text chat · 14 official brochures indexed.</span>
+            <span className="hidden sm:inline">Mic for voice · Enter to send</span>
           </div>
         </div>
       </div>

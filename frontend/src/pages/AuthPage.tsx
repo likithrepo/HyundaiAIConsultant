@@ -143,7 +143,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
               HYUNDAI INTELLIGENCE
             </p>
             <p className="text-xs font-medium text-[#7DD8EC]">
-              Your Intelligent Automotive Consultant
+              Your Hyundai Showroom Assistant
             </p>
           </div>
         </Link>
@@ -152,7 +152,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
         <div className="relative z-10 max-w-xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#00AAD2]/40 bg-[#007FA8]/20 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-[#A5E8F7] backdrop-blur-md">
             <Sparkles className="h-3.5 w-3.5 text-[#4CC9E6]" />
-            Powered by Google Gemini &amp; Hybrid Vector RAG
+            Official Hyundai Brochures · Voice &amp; Chat Guide
           </span>
           <h1 className="mt-6 text-4xl font-extrabold leading-[1.12] tracking-tight text-white xl:text-[46px]">
             Explore. Compare. Discover Your Perfect{' '}
@@ -161,9 +161,8 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             </span>
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-slate-200/95">
-            Upload official Hyundai PDF brochures, verify your email securely via Gmail OTP, compare
-            models and trims side-by-side, and receive grounded answers with clickable page
-            citations.
+            Explore official Hyundai PDF brochures, compare models and trims side-by-side, and get
+            clear answers with clickable page citations.
           </p>
 
           <div className="mt-8 grid gap-3.5 sm:grid-cols-2">
@@ -175,8 +174,8 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
               },
               {
                 icon: <FileSearch className="h-4 w-4 text-[#4CC9E6]" />,
-                title: 'Hybrid RRF Retrieval',
-                desc: 'Gemini embeddings + TF-IDF + SQLite FTS5 BM25 search.',
+                title: 'Smart Brochure Search',
+                desc: 'Instantly scans every page for engines, safety, features & dimensions.',
               },
               {
                 icon: <BookOpenCheck className="h-4 w-4 text-[#4CC9E6]" />,
@@ -185,8 +184,8 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
               },
               {
                 icon: <CheckCircle2 className="h-4 w-4 text-[#4CC9E6]" />,
-                title: 'Zero Spec Fabrication',
-                desc: 'Explicitly reports when brochures lack an answer.',
+                title: 'Honest, Verified Details',
+                desc: 'Clearly lets you know whenever a brochure lacks a specific detail.',
               },
             ].map((feat) => (
               <div
@@ -237,11 +236,11 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-1.5 font-medium text-emerald-200">
               <ShieldCheck className="h-4 w-4 text-emerald-300" />
-              JWT + Rotating Refresh Sessions &amp; Gmail OTP
+              Secure Email Verification &amp; Private Saved Chats
             </span>
           </div>
           <p className="text-[11px] text-slate-400">
-            Independent AI consulting project — not officially affiliated with Hyundai Motor Company.
+            Independent Hyundai guide project — not officially affiliated with Hyundai Motor Company.
           </p>
         </div>
       </div>
@@ -257,7 +256,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             <p className="text-sm font-extrabold tracking-[0.14em] text-white">
               HYUNDAI INTELLIGENCE
             </p>
-            <p className="text-xs font-medium text-[#7DD8EC]">AI Automotive Consultant</p>
+            <p className="text-xs font-medium text-[#7DD8EC]">Hyundai Showroom Assistant</p>
           </div>
         </Link>
 
@@ -368,10 +367,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
               <div className="mb-1.5 flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-700">Password</label>
                 {mode === 'login' &&
-                  !(
-                    email.trim().toLowerCase() === (config?.demo_email || 'consultant@hyundai-demo.local').toLowerCase() ||
-                    email.trim().toLowerCase().endsWith('.local')
-                  ) && (
+                  email.trim().toLowerCase() !== (config?.demo_email || 'consultant@hyundai-demo.local').toLowerCase() && (
                   <Link
                     to="/forgot-password"
                     className="text-[11px] font-semibold text-hyundai-active hover:underline"
