@@ -133,7 +133,7 @@ export const Layout: React.FC<Props> = ({
   const SidebarContent = (isMobile = false) => {
     const slim = collapsed && !isMobile;
     return (
-      <div className="flex h-full flex-col border-r border-slate-200/90 bg-[#F2F5F9] text-slate-800">
+      <div className="flex h-full flex-col border-r border-[#C2D8EE] bg-gradient-to-b from-[#E5F1FC] via-[#EBF4FD] to-[#E0EFFB] text-slate-800">
         {/* Clean Brand Header */}
         <div
           className={`flex items-center py-5 ${slim ? 'justify-center px-2' : 'justify-between px-4'}`}
@@ -192,8 +192,8 @@ export const Layout: React.FC<Props> = ({
                     slim ? 'justify-center px-2' : 'justify-between px-3'
                   } ${
                     isActive
-                      ? 'bg-gradient-to-r from-[#002C5F] to-[#004A85] font-semibold text-white shadow-[0_6px_16px_-4px_rgba(0,44,95,0.38)]'
-                      : 'font-semibold text-slate-600 hover:bg-white hover:text-[#002C5F] hover:shadow-xs'
+                      ? 'bg-gradient-to-r from-[#002F6C] via-[#004E98] to-[#007AC2] font-semibold text-white shadow-[0_8px_20px_-4px_rgba(0,68,158,0.48)]'
+                      : 'font-semibold text-[#1E3A5F] hover:bg-white hover:text-[#003375] hover:shadow-xs'
                   }`
                 }
               >
@@ -202,7 +202,7 @@ export const Layout: React.FC<Props> = ({
                     <span className="flex items-center gap-2.5">
                       <span
                         className={
-                          isActive ? 'text-[#4CD4F0]' : 'text-slate-400 group-hover:text-[#007FA8]'
+                          isActive ? 'text-[#5CE1FF]' : 'text-[#007AC2]/70 group-hover:text-[#0095CF]'
                         }
                       >
                         {item.icon}
@@ -213,8 +213,8 @@ export const Layout: React.FC<Props> = ({
                       <span
                         className={`tabular-nums flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${
                           isActive
-                            ? 'bg-[#00AAD2] text-white'
-                            : 'bg-white text-[#002C5F] ring-1 ring-slate-200'
+                            ? 'bg-[#00C2F3] text-[#00224F]'
+                            : 'bg-[#D6ECFC] text-[#003375] ring-1 ring-[#008EC4]/30'
                         }`}
                       >
                         {item.badge}
@@ -267,7 +267,7 @@ export const Layout: React.FC<Props> = ({
           >
             <div className={`flex items-center ${slim ? 'justify-center' : 'justify-between gap-2'}`}>
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#002C5F] to-[#007FA8] text-xs font-bold text-white shadow-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#003375] via-[#007AC2] to-[#00B8F0] text-xs font-bold text-white shadow-md shadow-[#007AC2]/35">
                   {(user?.full_name || 'U').charAt(0).toUpperCase()}
                 </div>
                 {!slim && (
@@ -373,10 +373,10 @@ export const Layout: React.FC<Props> = ({
         </header>
 
         {/* Sleek Top Strip on Desktop — prevents History button from ever overlapping page CTAs */}
-        <header className="hidden h-12 shrink-0 items-center justify-between border-b border-slate-200/70 bg-white/95 px-6 backdrop-blur lg:flex">
+        <header className="hidden h-12 shrink-0 items-center justify-between border-b border-[#C6DAEE] bg-gradient-to-r from-[#F0F7FE] via-white to-[#EBF5FD] px-6 backdrop-blur lg:flex">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#002C5F] to-[#00AAD2]" />
-            <span className="text-[12.5px] font-bold tracking-tight text-[#002C5F]">
+            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#003375] to-[#00C2F3] shadow-xs" />
+            <span className="text-[12.5px] font-bold tracking-tight text-[#003375]">
               {pageTitle}
             </span>
           </div>
@@ -387,9 +387,9 @@ export const Layout: React.FC<Props> = ({
                 onClick={() => setHistoryOpen(true)}
                 title="Show chat history"
                 aria-label="Show chat history"
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-[#007FA8]/50 hover:bg-[#EAF4F9] hover:text-[#002C5F]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#008EC4]/35 bg-[#E0F3FD] px-3.5 py-1 text-xs font-bold text-[#003375] transition hover:border-[#003375] hover:bg-[#003375] hover:text-white"
               >
-                <PanelRightOpen className="h-3.5 w-3.5 text-[#007FA8]" />
+                <PanelRightOpen className="h-3.5 w-3.5 text-[#008EC4]" />
                 <span>History</span>
               </button>
             )}

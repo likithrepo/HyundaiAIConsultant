@@ -263,64 +263,276 @@ def _extract_spec_value(text: str, patterns: list[str]) -> str | None:
     return None
 
 
+def _clean_pdf_text(text: str) -> str:
+    """Normalize common official Hyundai brochure PDF extraction artifacts."""
+    s = text or ""
+    s = re.sub(r"cm/three\.numr|cm3", "cc", s, flags=re.IGNORECASE)
+    s = s.replace("^^", "").replace("^", "")
+    # Join thousands separated by spaces like "1 482" -> "1,482", "4 560" -> "4,560"
+    s = re.sub(r"\b(\d)\s(\d{3})\b", r"\1,\2", s)
+    s = re.sub(r"\s+", " ", s)
+    return s.strip()
+
+
+def _extract_engine_options(norm: str) -> str | None:
+    engines: list[str] = []
+    for m in re.finditer(
+        r"\b(1\.\d|2\.0)\s*l(?:itre|iter)?\s+(?:turbo\s+gdi|gdi|u2\s+crdi|crdi|mpi|kappa(?:\s+dual\s+vtvt)?|smartstream(?:\s+g\d\.\d)?)(?:\s+(?:petrol|diesel|bi-fuel|cng))?",
+        norm,
+        re.IGNORECASE,
+    ):
+        clean = re.sub(r"\s+", " ", m.group(0)).strip()
+        clean = re.sub(r"\bl\b", "L", clean)
+        if clean.lower() not in (e.lower() for e in engines):
+            engines.append(clean)
+    for m in re.finditer(r"\b(\d{2,3}(?:\.\d)?)\s*kWh\b", norm, re.IGNORECASE):
+        label = f"{m.group(1)} kWh battery"
+        if label.lower() not in (e.lower() for e in engines):
+            engines.append(label)
+    return ", ".join(engines[:4]) if engines else None
+
+
+def _extract_multi_units(norm: str, pattern: str, max_items: int = 3) -> str | None:
+    found: list[str] = []
+    for m in re.finditer(pattern, norm, re.IGNORECASE):
+        val = re.sub(r"\s+", " ", m.group(1)).strip(" ,.;:-")
+        if val and val.lower() not in (f.lower() for f in found):
+            found.append(val)
+        if len(found) >= max_items:
+            break
+    return " / ".join(found) if found else None
+
+
+def _extract_dimension_mm(norm: str, label_re: str) -> str | None:
+    pats = [
+        rf"{label_re}\s*:\s*(\d[\d,]{{2,4}})\s*mm",
+        rf"{label_re}\s*\(\s*mm\s*\)\s*:?\s*(\d[\d,]{{2,4}})",
+        rf"{label_re}\s+(\d{{1}},\d{{3}})\b",
+    ]
+    for pat in pats:
+        m = re.search(pat, norm, re.IGNORECASE)
+        if m:
+            raw = m.group(1).replace(",", "")
+            if raw.isdigit() and 1000 <= int(raw) <= 6000:
+                return f"{int(raw):,} mm"
+    return None
+
+
+def _extract_transmissions(norm: str) -> str | None:
+    items: list[str] = []
+    for label, pat in (
+        ("5-speed MT", r"\b5[- ]?(?:speed\s*)?MT\b|\b5[- ]?speed\s+manual\b"),
+        ("6-speed MT", r"\b6[- ]?(?:speed\s*)?MT\b|\b6[- ]?speed\s+manual\b"),
+        ("AMT", r"\b(?:Smart\s+Auto\s+)?AMT\b|automated\s+manual\s+transmission"),
+        ("iVT (CVT)", r"\biVT\b|\bCVT\b"),
+        ("6-speed AT", r"\b6[- ]?(?:speed\s*)?AT\b|\b6[- ]?speed\s+automatic\b"),
+        ("7-speed DCT", r"\b7[- ]?(?:speed\s*)?DCT\b"),
+        ("Single-speed EV", r"single[- ]?speed\s+reduction"),
+    ):
+        if re.search(pat, norm, re.IGNORECASE):
+            items.append(label)
+    return ", ".join(items) if items else None
+
+
+def _extract_highlights(norm: str, pairs: tuple[tuple[str, str], ...], max_items: int = 5) -> str | None:
+    hits = [label for label, pat in pairs if re.search(pat, norm, re.IGNORECASE)]
+    return ", ".join(hits[:max_items]) if hits else None
+
+
 def _build_extractive_comparison_table(
     models: list[str], chunks: list[RetrievedChunk]
 ) -> str:
-    """Build a strictly grounded Markdown table directly parsed from retrieved chunk text."""
+    """Build a crisp, human-readable comparison table from real official Hyundai PDF text."""
     by_model: dict[str, str] = {}
     for ch in chunks:
         by_model.setdefault(ch.vehicle_model, "")
-        by_model[ch.vehicle_model] += "\n" + ch.content
+        by_model[ch.vehicle_model] += " | " + ch.content
 
-    specs = [
-        ("Engine Options", [r"(1\.\d[Ll]\s+(?:Turbo GDi|MPi|U2 CRDi|Kappa)[^:|]+?)(?=\s*:)"]),
-        ("Displacement", [r"Displacement\s*:\s*([^|]+?)(?=\s*(?:\||Max|Emission|Trans|$))"]),
-        ("Max Power", [r"Max\.?\s*Power\s*:\s*([^|]+?)(?=\s*(?:\||Max\.?\s*Torque|$))"]),
-        ("Max Torque", [r"Max\.?\s*Torque\s*:\s*([^|]+?)(?=\s*(?:\||Trans|$))"]),
-        ("Transmissions", [r"\bTransmissions?\s*:\s*([^|.]+?)(?=\s*(?:\||\.|Driveline|Fuel|$))"]),
-        ("Length", [r"Overall Length\s*:\s*([^|.]+?)(?=\s*(?:\||\.|Overall Width|$))"]),
-        ("Width", [r"Overall Width\s*:\s*([^|.]+?)(?=\s*(?:\||\.|Overall Height|$))"]),
-        ("Height", [r"Overall Height\s*:\s*([^|.]+?)(?=\s*(?:\||\.|Wheelbase|$))"]),
-        ("Wheelbase", [r"Wheelbase\s*:\s*([^|.]+?)(?=\s*(?:\||\.|Seating|Fuel|$))"]),
-        ("Seating Capacity", [r"Seating(?: Capacity| Layouts?)\s*:\s*([^|.]+?)(?=\s*(?:\||\.|Boot|Fuel|Wheels|$))"]),
-        ("Boot Space", [r"Boot\s*(?:Space|Capacity)\s*:\s*([^|.]+?)(?=\s*(?:\||\.|Fuel|$))"]),
-        ("Fuel Tank", [r"Fuel Tank(?: Capacity)?\s*:\s*([^|.]+?)(?=\s*(?:\||\.|CNG|Seating|$))"]),
-        ("Standard Safety", [r"Standard Safety(?: Across Variants)?\s*:\s*([^|.]+?)(?=\s*\.|\s*(?:Advanced|Higher|Reference)|$)"]),
-        ("Variants Lineup", [r"(?:Variants Lineup|(?<!Across )(?<!across )\bVariants)\s*:\s*([^|.]+?)(?=\s*\.|\s*(?:Executive \(|Note:|Reference)|$)"]),
+    clean_by_model = {m: _clean_pdf_text(by_model.get(m, "")) for m in models}
+
+    row_defs: list[tuple[str, Any]] = [
+        ("Engine / Battery", _extract_engine_options),
+        (
+            "Displacement",
+            lambda t: _extract_multi_units(t, r"(\d,\d{3}\s*(?:cc|cm³))", 3)
+            or (
+                " / ".join(dict.fromkeys(f"{x} cc" for x in re.findall(r"Displacement[^0-9]{0,20}(\d,\d{3})", t, re.IGNORECASE)))
+                or None
+            ),
+        ),
+        (
+            "Max Power",
+            lambda t: _extract_multi_units(
+                t, r"(\d{2,3}(?:\.\d)?\s*PS\s*(?:@\s*[\d,]+\s*r/?min)?)", 2
+            ),
+        ),
+        (
+            "Max Torque",
+            lambda t: _extract_multi_units(
+                t, r"(\d{2,3}(?:\.\d)?\s*Nm\s*(?:@\s*[\d,–\-]+\s*r/?min)?)", 2
+            ),
+        ),
+        ("Transmissions", _extract_transmissions),
+        ("Length", lambda t: _extract_dimension_mm(t, r"Overall\s+length")),
+        ("Width", lambda t: _extract_dimension_mm(t, r"Overall\s+width")),
+        ("Height", lambda t: _extract_dimension_mm(t, r"Overall\s+height")),
+        ("Wheelbase", lambda t: _extract_dimension_mm(t, r"Wheelbase")),
+        (
+            "Seating",
+            lambda t: (
+                "6 / 7-seater"
+                if re.search(r"6\s*seater|7\s*seater|captain\s+seats?|3rd\s+row|all\s+3\s+rows", t, re.IGNORECASE)
+                else ("5-seater" if re.search(r"5[- ]?seat|seating.*5|rear\s+seat", t, re.IGNORECASE) else None)
+            ),
+        ),
+        (
+            "Boot Space",
+            lambda t: _extract_multi_units(t, r"(\d{3}\s*(?:l|litres?|liters?))", 1)
+            if re.search(r"boot|luggage|cargo", t, re.IGNORECASE)
+            else None,
+        ),
+        (
+            "Safety Highlights",
+            lambda t: _extract_highlights(
+                t,
+                (
+                    ("6 airbags", r"6\s+airbags"),
+                    ("Level 2 ADAS", r"adas|smartsense"),
+                    ("ESC & VSM", r"\besc\b|electronic\s+stability"),
+                    ("Hill-Start Assist", r"\bhac\b|hill[- ]?start"),
+                    ("TPMS", r"\btpms\b|tyre\s+pressure"),
+                    ("360° camera", r"360|surround\s+view"),
+                    ("ABS with EBD", r"\babs\b"),
+                    ("ISOFIX", r"\bisofix\b"),
+                ),
+                5,
+            ),
+        ),
+        (
+            "Comfort & Tech",
+            lambda t: _extract_highlights(
+                t,
+                (
+                    ("Panoramic sunroof", r"panoramic\s+sunroof"),
+                    ("Voice-enabled sunroof", r"voice\s+enabled.*sunroof|sunroof"),
+                    ("Ventilated seats", r"ventilated.*seat"),
+                    ("Dual-zone climate", r"dual[- ]?zone"),
+                    ("Wireless charger", r"wireless\s+(?:phone\s+)?charg"),
+                    ("Bluelink connected tech", r"bluelink"),
+                    ("Cruise control", r"cruise\s+control"),
+                    ("Rear AC vents", r"rear\s+ac\s+vent"),
+                    ("BOSE audio", r"\bbose\b"),
+                    ("CarPlay / Android Auto", r"carplay|android\s+auto"),
+                ),
+                5,
+            ),
+        ),
     ]
 
-    header = "| Attribute | " + " | ".join(models) + " |"
+    header = "| Feature | " + " | ".join(f"Hyundai {m}" for m in models) + " |"
     sep = "| --- | " + " | ".join("---" for _ in models) + " |"
     rows = [header, sep]
 
-    for label, pats in specs:
-        vals = []
+    for label, extractor in row_defs:
+        vals: list[str] = []
         any_found = False
         for m in models:
-            text = by_model.get(m, "")
-            if label == "Engine Options":
-                norm = re.sub(r"\s+", " ", text)
-                matches = list(dict.fromkeys(
-                    re.sub(r"\s*\([^)]*\)", "", hit.group(1)).strip()
-                    for hit in re.finditer(pats[0], norm, re.IGNORECASE)
-                ))
-                val = "; ".join(matches) if matches else None
-            else:
-                val = _extract_spec_value(text, pats)
+            val = extractor(clean_by_model.get(m, ""))
             if val:
                 any_found = True
-                clean = val.replace("|", "/").strip()
-                if len(clean) > 130:
-                    clean = clean[:127].rsplit(" ", 1)[0] + "..."
-                vals.append(clean)
+                vals.append(val)
             else:
-                vals.append("Not specified in brochure")
+                vals.append("—")
         if any_found:
-            rows.append(f"| **{label}** | " + " | ".join(vals) + " |")
+            rows.append(f"| {label} | " + " | ".join(vals) + " |")
 
     if len(rows) == 2:
         return ""
     return "\n".join(rows)
+
+
+def generate_follow_up_suggestions(
+    query: str,
+    intent: str,
+    models_present: list[str],
+    models_missing: list[str] | None = None,
+) -> list[str]:
+    """Generate 3-4 crisp, contextual clickable follow-up questions for any turn."""
+    q_low = (query or "").lower()
+    if intent == "off_topic" or intent == "greeting":
+        return [
+            "What is the best Hyundai car under 10 lakh?",
+            "Compare Hyundai Creta and Alcazar",
+            "Tell me about Hyundai Creta Electric",
+        ]
+
+    # Budget / buying question
+    if "lakh" in q_low or "budget" in q_low or intent == "recommendation":
+        return [
+            "Compare Hyundai Exter and i20",
+            "Which Hyundai cars come with automatic or CNG?",
+            "Which Hyundai SUV is best for family trips?",
+            "Tell me more about Hyundai Venue features",
+        ]
+
+    # Two-model comparison
+    if len(models_present) >= 2:
+        a, b = models_present[0], models_present[1]
+        return [
+            f"Which is better for city driving: {a} or {b}?",
+            f"Compare safety features of {a} and {b}",
+            f"Which gives better space for a family: {a} or {b}?",
+            f"Compare {a} and {b} engine & transmission options",
+        ]
+
+    # Variant comparison
+    if intent == "variant_comparison" and models_present:
+        m = models_present[0]
+        return [
+            f"Which Hyundai {m} trim offers the best value?",
+            f"Compare safety features across Hyundai {m} trims",
+            f"What engine and gearbox options does Hyundai {m} offer?",
+        ]
+
+    # Single-model lookup
+    if len(models_present) == 1:
+        m = models_present[0]
+        peer_map = {
+            "Alcazar": "Creta",
+            "Creta": "Alcazar",
+            "Creta Electric": "Ioniq 5",
+            "Ioniq 5": "Creta Electric",
+            "Creta N Line": "Creta",
+            "i20": "Aura",
+            "i20 N Line": "i20",
+            "Aura": "Grand i10 Nios",
+            "Grand i10 Nios": "Aura",
+            "Exter": "Venue",
+            "Venue": "Exter",
+            "Venue N Line": "Venue",
+            "Verna": "Creta",
+            "Bayon": "Exter",
+        }
+        peer = peer_map.get(m, "Creta")
+        return [
+            f"Compare Hyundai {m} vs {peer}",
+            f"What are the safety features of the Hyundai {m}?",
+            f"Compare Hyundai {m} variants",
+            f"Is the Hyundai {m} good for city and highway driving?",
+        ]
+
+    if models_missing:
+        return [
+            "What Hyundai SUVs are available?",
+            "Compare Hyundai Creta and Alcazar",
+            "Best Hyundai car under 12 lakh?",
+        ]
+
+    return [
+        "Compare Hyundai Creta and Alcazar",
+        "What is the best Hyundai car under 10 lakh?",
+        "Compare Creta Electric vs Ioniq 5",
+    ]
 
 
 def _generate_extractive_answer(
@@ -469,6 +681,7 @@ def run_consultant_agent(
                 "support_status": "unsupported",
                 "source_origin": "domain_guard",
                 "guardrail": guard.to_metadata(),
+                "suggested_questions": generate_follow_up_suggestions(query, "off_topic", []),
                 "web_sources": [],
                 "models_queried": [],
                 "models_present": [],
@@ -491,6 +704,7 @@ def run_consultant_agent(
                 "support_status": "supported",
                 "source_origin": "domain_guard",
                 "guardrail": guard.to_metadata(),
+                "suggested_questions": generate_follow_up_suggestions(query, "greeting", []),
                 "web_sources": [],
                 "models_queried": [],
                 "models_present": [],
@@ -758,6 +972,7 @@ def run_consultant_agent(
                     "layer": "prompt_guard",
                     "reason": "system prompt refusal",
                 },
+                "suggested_questions": generate_follow_up_suggestions(query, "off_topic", []),
                 "web_sources": [],
                 "models_queried": requested_models,
                 "models_present": present_models,
@@ -805,6 +1020,12 @@ def run_consultant_agent(
             "source_origin": "web" if used_web_fallback else "brochure",
             "guardrail": guard.to_metadata(),
             "show_match_score": show_match_score,
+            "suggested_questions": generate_follow_up_suggestions(
+                normalized_query,
+                intent,
+                present_models or requested_models,
+                missing_models,
+            ),
             "web_sources": web_results,
             "models_queried": requested_models,
             "models_present": present_models,

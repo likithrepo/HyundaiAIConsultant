@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeftRight,
-  BookOpen,
   Check,
   Copy,
   Cpu,
@@ -10,13 +9,13 @@ import {
   GitCompareArrows,
   Layers,
   Loader2,
+  MessageSquare,
   Ruler,
   ShieldCheck,
   Sofa,
   Sparkles,
 } from 'lucide-react';
 import { api } from '../api/client';
-import { CitationDrawer } from '../components/CitationDrawer';
 import { MarkdownMessage } from '../components/MarkdownMessage';
 import type { CompareResponse, SystemStatus } from '../types';
 
@@ -52,6 +51,7 @@ const DEFAULT_HYUNDAI_MODELS = [
 
 export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const models = systemStatus?.models_available ?? [];
   const [vehicleA, setVehicleA] = useState(models[0] || 'Alcazar');
   const [vehicleB, setVehicleB] = useState(models[1] || 'Creta');
@@ -82,7 +82,6 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CompareResponse | null>(null);
-  const [activeCitIdx, setActiveCitIdx] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
   const toggleCat = (cat: string) => {
@@ -137,11 +136,11 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
   const modelOptions = models.length ? models : DEFAULT_HYUNDAI_MODELS;
 
   return (
-    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#F5F8FC] via-white to-[#F7FAFD] px-5 py-7 sm:px-9">
+    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#E6F2FC] via-[#F2F8FE] to-[#E2EFFB] px-5 py-7 sm:px-9">
       <div className="mx-auto max-w-4xl space-y-6">
         {/* Builder Card */}
-        <div className="animate-fade-up overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_14px_36px_-14px_rgba(0,44,95,0.14)]">
-          <div className="h-1.5 w-full bg-gradient-to-r from-[#002C5F] via-[#007FA8] to-[#00AAD2]" />
+        <div className="animate-fade-up overflow-hidden rounded-3xl border border-[#BAD5EE] bg-white shadow-[0_16px_40px_-14px_rgba(0,56,140,0.22)]">
+          <div className="h-2 w-full bg-gradient-to-r from-[#002F6C] via-[#008EC4] to-[#00C2F3]" />
           <div className="p-6 sm:p-7">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
@@ -304,27 +303,24 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
 
         {/* Result Matrix */}
         {result && (
-          <div className="animate-fade-up rounded-3xl border border-slate-200/90 bg-white p-6 shadow-card sm:p-7">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-              <div>
-                <h3 className="text-lg font-extrabold tracking-tight text-hyundai-navy">
-                  {result.vehicle_a === result.vehicle_b
-                    ? `Hyundai ${result.vehicle_a} — Variant Comparison`
-                    : `Hyundai ${result.vehicle_a} vs Hyundai ${result.vehicle_b}`}
-                </h3>
-                <p className="tabular-nums mt-0.5 text-xs font-medium text-slate-600">
-                  {result.metadata.intent === 'off_topic'
-                    ? 'Hyundai Assistant'
-                    : result.citations.length > 0
-                      ? `${result.citations.length} verified Hyundai brochure reference(s)`
-                      : 'Based on general Hyundai knowledge'}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
+          <div className="animate-fade-up overflow-hidden rounded-3xl border border-[#BAD5EE] bg-white shadow-[0_16px_40px_-14px_rgba(0,56,140,0.22)]">
+            <div className="h-2 w-full bg-gradient-to-r from-[#002F6C] via-[#008EC4] to-[#00C2F3]" />
+            <div className="p-6 sm:p-7">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <h3 className="text-lg font-extrabold tracking-tight text-[#061325]">
+                    {result.vehicle_a === result.vehicle_b
+                      ? `Hyundai ${result.vehicle_a} — Variant Comparison`
+                      : `Hyundai ${result.vehicle_a} vs Hyundai ${result.vehicle_b}`}
+                  </h3>
+                  <p className="mt-0.5 text-xs font-medium text-slate-500">
+                    Side-by-side overview across your selected categories
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={copyReport}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-[#007FA8]/50 hover:text-[#002C5F]"
                 >
                   {copied ? (
                     <>
@@ -332,37 +328,54 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" /> Copy Markdown
+                      <Copy className="h-3.5 w-3.5" /> Copy Comparison
                     </>
                   )}
                 </button>
-                {result.citations.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveCitIdx(0)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-hyundai-active/25 bg-hyundai-sky px-3.5 py-2 text-xs font-bold text-hyundai-navy transition hover:bg-hyundai-active hover:text-white"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" /> Inspect Sources
-                  </button>
-                )}
+              </div>
+
+              <MarkdownMessage
+                content={result.answer}
+                citations={result.citations}
+                showCitations={false}
+              />
+
+              {/* Contextual Follow-up Suggestions */}
+              <div className="mt-6 border-t border-slate-100 pt-4">
+                <p className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                  <MessageSquare className="h-3.5 w-3.5 text-[#007FA8]" /> Ask a follow-up question
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {(result.metadata?.suggested_questions?.length
+                    ? result.metadata.suggested_questions
+                    : result.vehicle_a === result.vehicle_b
+                      ? [
+                          `Which Hyundai ${result.vehicle_a} trim offers the best value?`,
+                          `Compare safety features across Hyundai ${result.vehicle_a} trims`,
+                          `Which engine option is best on the Hyundai ${result.vehicle_a}?`,
+                        ]
+                      : [
+                          `Which is better for city driving: ${result.vehicle_a} or ${result.vehicle_b}?`,
+                          `Compare safety features of ${result.vehicle_a} and ${result.vehicle_b}`,
+                          `Which gives better family space: ${result.vehicle_a} or ${result.vehicle_b}?`,
+                          `Which trim should I pick between ${result.vehicle_a} and ${result.vehicle_b}?`,
+                        ]
+                  ).map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => navigate('/app/chat', { state: { starterPrompt: q } })}
+                      className="rounded-full border border-[#008EC4]/40 bg-[#DFF2FC] px-3.5 py-1.5 text-xs font-bold text-[#002F6C] transition hover:border-[#002F6C] hover:bg-gradient-to-r hover:from-[#002F6C] hover:to-[#007AC2] hover:text-white"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-
-            <MarkdownMessage
-              content={result.answer}
-              citations={result.citations}
-              onSelectCitation={(_, idx) => setActiveCitIdx(idx)}
-            />
           </div>
         )}
       </div>
-
-      <CitationDrawer
-        citations={result?.citations ?? []}
-        activeIndex={activeCitIdx}
-        onSelectIndex={setActiveCitIdx}
-        onClose={() => setActiveCitIdx(null)}
-      />
     </div>
   );
 };

@@ -128,11 +128,11 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
 
   return (
     <div className="flex min-h-screen w-full bg-[#EEF4F9]">
-      {/* Left Punchy Light Editorial Panel with Rich Hyundai Accents */}
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-slate-200/90 bg-gradient-to-br from-[#EAF3FA] via-[#F7FAFD] to-[#E6F2F9] p-12 text-slate-800 lg:flex lg:w-[50%] xl:w-[52%]">
-        <div className="bg-dot-light pointer-events-none absolute inset-0 opacity-55" />
-        <div className="pointer-events-none absolute -right-20 -top-20 h-[440px] w-[440px] rounded-full bg-[#00AAD2]/[0.18] blur-[100px]" />
-        <div className="pointer-events-none absolute -bottom-24 -left-16 h-[380px] w-[380px] rounded-full bg-[#002C5F]/[0.12] blur-[95px]" />
+      {/* Left Punchy Light Editorial Panel with Rich Saturated Hyundai Accents */}
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#BAD5EE] bg-gradient-to-br from-[#D6EBFC] via-[#ECF6FE] to-[#D4EAFD] p-12 text-slate-800 lg:flex lg:w-[50%] xl:w-[52%]">
+        <div className="bg-dot-light pointer-events-none absolute inset-0 opacity-75" />
+        <div className="pointer-events-none absolute -right-20 -top-20 h-[460px] w-[460px] rounded-full bg-[#00C2F3]/[0.32] blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-24 -left-16 h-[400px] w-[400px] rounded-full bg-[#0044AA]/[0.22] blur-[95px]" />
 
         {/* Brand Lockup */}
         <Link to="/" className="relative z-10 inline-flex w-fit items-center gap-3 transition hover:opacity-85">
@@ -250,8 +250,8 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
         </div>
       </div>
 
-      {/* Right Authentication Form — Crisp White Canvas */}
-      <div className="relative flex flex-1 flex-col items-center justify-center bg-gradient-to-b from-white via-[#F9FBFD] to-[#EEF4F9] px-6 py-10 sm:px-10">
+      {/* Right Authentication Form */}
+      <div className="relative flex flex-1 flex-col items-center justify-center bg-gradient-to-b from-[#F2F8FE] via-[#EBF4FD] to-[#DCECF9] px-6 py-10 sm:px-10">
         <Link to="/" className="relative z-10 mb-6 flex items-center gap-2.5 lg:hidden">
           <BrandMark size="md" />
           <div>
@@ -263,7 +263,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
         </Link>
 
         <div className="animate-fade-up relative z-10 w-full max-w-[440px] overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-16px_rgba(0,44,95,0.16)]">
-          <div className="h-1.5 w-full bg-gradient-to-r from-[#002C5F] via-[#007FA8] to-[#00AAD2]" />
+          <div className="h-2 w-full bg-gradient-to-r from-[#002F6C] via-[#008EC4] to-[#00C2F3]" />
           <div className="p-8 sm:p-9">
           <div className="flex items-start justify-between gap-3">
             <div>

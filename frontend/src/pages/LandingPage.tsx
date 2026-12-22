@@ -136,11 +136,11 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Punchy Light Hero with Rich Hyundai Accents */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#EEF5FA] via-white to-[#F4F8FC]">
-        <div className="bg-dot-light pointer-events-none absolute inset-0 opacity-60" />
-        <div className="pointer-events-none absolute -right-20 -top-10 h-[440px] w-[440px] rounded-full bg-[#00AAD2]/[0.16] blur-[100px]" />
-        <div className="pointer-events-none absolute -left-24 bottom-0 h-[380px] w-[380px] rounded-full bg-[#002C5F]/[0.10] blur-[95px]" />
+      {/* Punchy Light Hero with Rich Saturated Hyundai Accents */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#D8ECFC] via-[#EFF7FE] to-[#DDF1FC]">
+        <div className="bg-dot-light pointer-events-none absolute inset-0 opacity-75" />
+        <div className="pointer-events-none absolute -right-20 -top-10 h-[460px] w-[460px] rounded-full bg-[#00C2F3]/[0.30] blur-[100px]" />
+        <div className="pointer-events-none absolute -left-24 bottom-0 h-[400px] w-[400px] rounded-full bg-[#0044AA]/[0.20] blur-[95px]" />
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1.12fr_0.88fr] lg:py-24">
           <div className="animate-fade-up">
@@ -185,7 +185,7 @@ export const LandingPage: React.FC = () => {
 
           {/* Punchy Preview Card */}
           <div className="animate-fade-up overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-16px_rgba(0,44,95,0.18)]">
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#002C5F] via-[#007FA8] to-[#00AAD2]" />
+            <div className="h-2 w-full bg-gradient-to-r from-[#002F6C] via-[#008EC4] to-[#00C2F3]" />
             <div className="p-6">
               <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
                 <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#002C5F]">
@@ -244,7 +244,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Features */}
-      <section id="features" className="border-t border-slate-200/80 bg-[#F6F9FC] py-20">
+      <section id="features" className="border-t border-[#C6DAEE] bg-[#E8F3FC] py-20">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mx-auto max-w-xl text-center">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#007FA8]">
@@ -307,10 +307,10 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Punchy Lineup Showcase Band */}
-      <section id="lineup" className="border-t border-slate-200/70 bg-[#F6F9FC] py-16">
+      <section id="lineup" className="border-t border-[#C6DAEE] bg-[#E8F3FC] py-16">
         <div className="mx-auto max-w-6xl px-5">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061325] via-[#002C5F] to-[#00588F] p-8 text-white shadow-[0_24px_56px_-16px_rgba(0,44,95,0.4)] sm:p-10">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#00AAD2]/25 blur-3xl" />
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#001B44] via-[#003E8A] to-[#0088C8] p-8 text-white shadow-[0_24px_60px_-14px_rgba(0,56,140,0.52)] sm:p-10">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#00D4FF]/40 blur-3xl" />
             <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-center">
               <div className="max-w-sm">
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#4CD4F0]">

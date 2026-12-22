@@ -120,6 +120,7 @@ export interface MessageMetadata {
   keyword_overlap?: number;
   oos_detected?: boolean;
   chunks_retrieved?: number;
+  suggested_questions?: string[];
 }
 
 export interface ChatMessage {

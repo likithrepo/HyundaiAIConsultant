@@ -118,7 +118,7 @@ export const SettingsPage: React.FC = () => {
     activeEmail === 'consultant@hyundai-demo.local';
 
   return (
-    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#F5F8FC] via-white to-[#F7FAFD] px-5 py-7 sm:px-9">
+    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#E6F2FC] via-[#F2F8FE] to-[#E2EFFB] px-5 py-7 sm:px-9">
       <div className="mx-auto max-w-3xl space-y-6">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight text-[#061325]">Settings</h2>

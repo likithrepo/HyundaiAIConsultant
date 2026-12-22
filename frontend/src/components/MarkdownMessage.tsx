@@ -107,7 +107,7 @@ export const MarkdownMessage: React.FC<Props> = ({
             </div>
           ),
           thead: ({ children }) => (
-            <thead className="bg-gradient-to-r from-[#061325] via-[#002C5F] to-[#004687] text-white">
+            <thead className="bg-gradient-to-r from-[#001F4D] via-[#003E8A] to-[#007AC2] text-white">
               {children}
             </thead>
           ),
@@ -122,7 +122,7 @@ export const MarkdownMessage: React.FC<Props> = ({
             </td>
           ),
           tr: ({ children }) => (
-            <tr className="transition-colors even:bg-[#F6F9FC] hover:bg-[#EAF5F9]/70">{children}</tr>
+            <tr className="transition-colors even:bg-[#EDF6FD] hover:bg-[#D5EEFC]/80">{children}</tr>
           ),
           a: ({ href, children }) => {
             if (href && href.startsWith('#cite-')) {

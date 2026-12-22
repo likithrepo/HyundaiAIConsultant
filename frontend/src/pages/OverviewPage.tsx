@@ -55,39 +55,39 @@ export const OverviewPage: React.FC = () => {
     {
       label: 'Brochures',
       value: data.kpis.total_documents,
-      accent: 'from-[#002C5F] to-[#00558F]',
-      bar: 'from-[#002C5F] to-[#007FA8]',
+      accent: 'from-[#002F6C] to-[#006CB5]',
+      bar: 'from-[#002F6C] to-[#0095CF]',
       icon: <FileText className="h-4 w-4 text-white" />,
     },
     {
       label: 'Ready',
       value: data.kpis.processed_documents,
-      accent: 'from-emerald-600 to-teal-500',
-      bar: 'from-emerald-500 to-teal-400',
+      accent: 'from-[#047857] to-[#10B981]',
+      bar: 'from-[#059669] to-[#2DD4BF]',
       icon: <CheckCircle2 className="h-4 w-4 text-white" />,
     },
     {
       label: 'Chats',
       value: data.kpis.total_conversations,
-      accent: 'from-[#007FA8] to-[#00AAD2]',
-      bar: 'from-[#007FA8] to-[#00AAD2]',
+      accent: 'from-[#007AC2] to-[#00C2F3]',
+      bar: 'from-[#008EC4] to-[#00D4FF]',
       icon: <MessageSquare className="h-4 w-4 text-white" />,
     },
     {
       label: 'Models',
       value: data.kpis.available_models,
-      accent: 'from-[#061325] to-[#002C5F]',
-      bar: 'from-[#061325] to-[#00558F]',
+      accent: 'from-[#001D4A] to-[#00509E]',
+      bar: 'from-[#002863] to-[#007AC2]',
       icon: <Car className="h-4 w-4 text-white" />,
     },
   ];
 
   return (
-    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#F5F8FC] via-white to-[#F7FAFD] px-5 py-7 sm:px-9">
+    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#E6F2FC] via-[#F2F8FE] to-[#E2EFFB] px-5 py-7 sm:px-9">
       <div className="mx-auto max-w-5xl space-y-6">
-        {/* Punchy Light Hero Banner with Hyundai Accent Ribbon */}
-        <section className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_14px_36px_-14px_rgba(0,44,95,0.14)]">
-          <div className="h-1.5 w-full bg-gradient-to-r from-[#002C5F] via-[#007FA8] to-[#00AAD2]" />
+        {/* Punchy Light Hero Banner with Saturated Hyundai Accent Ribbon */}
+        <section className="overflow-hidden rounded-3xl border border-[#BAD5EE] bg-white shadow-[0_16px_40px_-14px_rgba(0,56,140,0.22)]">
+          <div className="h-2 w-full bg-gradient-to-r from-[#002F6C] via-[#008EC4] to-[#00C2F3]" />
           <div className="flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center sm:p-7">
             <div className="flex items-center gap-4">
               <div className="relative">
@@ -130,7 +130,7 @@ export const OverviewPage: React.FC = () => {
               key={st.label}
               className="card-punch overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_4px_14px_-4px_rgba(0,44,95,0.08)]"
             >
-              <div className={`h-1 w-full bg-gradient-to-r ${st.bar}`} />
+              <div className={`h-1.5 w-full bg-gradient-to-r ${st.bar}`} />
               <div className="p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-slate-500">

@@ -11,14 +11,14 @@
 
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f3f6fa;
-    color: #0f172a;
+    background-color: #ebf2fa;
+    color: #0b1829;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   :focus-visible {
-    outline: 2px solid #007fa8;
+    outline: 2px solid #0095cf;
     outline-offset: 2px;
   }
 }
@@ -36,7 +36,7 @@
   }
 
   .bg-dot-light {
-    background-image: radial-gradient(rgba(0, 44, 95, 0.08) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(0, 68, 158, 0.13) 1px, transparent 1px);
     background-size: 20px 20px;
   }
 
@@ -47,25 +47,25 @@
   }
   .card-punch:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px -8px rgba(0, 44, 95, 0.14), 0 4px 10px -4px rgba(0, 127, 168, 0.10);
+    box-shadow: 0 14px 32px -8px rgba(0, 56, 140, 0.22), 0 4px 12px -4px rgba(0, 168, 232, 0.22);
   }
 
   .btn-hyundai {
-    background-image: linear-gradient(135deg, #002C5F 0%, #00588F 55%, #007FA8 100%);
+    background-image: linear-gradient(135deg, #002F6C 0%, #006CB5 52%, #00A8E8 100%);
     color: #ffffff;
-    box-shadow: 0 8px 20px -6px rgba(0, 44, 95, 0.42), 0 2px 6px rgba(0, 127, 168, 0.22);
+    box-shadow: 0 10px 24px -6px rgba(0, 68, 158, 0.50), 0 3px 10px rgba(0, 168, 232, 0.32);
     transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
   }
   .btn-hyundai:hover:not(:disabled) {
-    filter: brightness(1.08);
-    box-shadow: 0 12px 24px -6px rgba(0, 44, 95, 0.48), 0 4px 10px rgba(0, 170, 210, 0.28);
+    filter: brightness(1.08) saturate(1.1);
+    box-shadow: 0 14px 28px -6px rgba(0, 68, 158, 0.56), 0 4px 14px rgba(0, 194, 243, 0.40);
   }
   .btn-hyundai:active:not(:disabled) {
     transform: scale(0.985);
   }
 
   .text-hyundai-gradient {
-    background-image: linear-gradient(125deg, #002C5F 0%, #006699 50%, #00AAD2 100%);
+    background-image: linear-gradient(125deg, #00337A 0%, #0077C2 48%, #00C2F3 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -89,11 +89,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 44, 95, 0.16);
+  background: rgba(0, 68, 158, 0.24);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 44, 95, 0.30);
+  background: rgba(0, 68, 158, 0.42);
 }
 
 /* Editorial Markdown styling for consultant responses and comparison tables */
@@ -153,15 +153,15 @@
   line-height: 1.58;
 }
 .consultant-prose li::marker {
-  color: #007fa8;
+  color: #0095cf;
 }
 .consultant-prose blockquote {
-  border-left: 3px solid #007fa8;
-  background: linear-gradient(to right, #eaf5f9, #f7fbfd);
+  border-left: 3px solid #0095cf;
+  background: linear-gradient(to right, #dcf2fc, #f0f9fe);
   padding: 0.7rem 1rem;
   border-radius: 0 0.65rem 0.65rem 0;
   margin: 0.85rem 0;
-  color: #163759;
+  color: #08305a;
   font-size: 0.85rem;
 }
 .consultant-prose table {
@@ -172,8 +172,8 @@
 }
 .consultant-prose tbody td:first-child {
   font-weight: 700;
-  color: #002c5f;
-  background: rgba(234, 244, 249, 0.5);
+  color: #003375;
+  background: rgba(208, 237, 252, 0.55);
   width: 21%;
   min-width: 140px;
 }

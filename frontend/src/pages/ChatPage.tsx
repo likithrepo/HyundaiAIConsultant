@@ -38,14 +38,14 @@ interface Props {
 const WELCOME_CARDS = [
   {
     icon: <Car className="h-5 w-5 text-white" />,
-    iconBg: 'bg-gradient-to-br from-[#002C5F] to-[#00558F] shadow-md shadow-[#002C5F]/25',
+    iconBg: 'bg-gradient-to-br from-[#002F6C] to-[#006CB5] shadow-md shadow-[#004E98]/35',
     title: 'Explore Hyundai cars',
     desc: 'Check specs, features, trims, and safety across the lineup.',
     prompt: 'Tell me about the key features, engines, and variants of the Hyundai Alcazar.',
   },
   {
     icon: <GitCompareArrows className="h-5 w-5 text-white" />,
-    iconBg: 'bg-gradient-to-br from-[#007FA8] to-[#00AAD2] shadow-md shadow-[#007FA8]/25',
+    iconBg: 'bg-gradient-to-br from-[#007AC2] to-[#00C2F3] shadow-md shadow-[#0095CF]/35',
     title: 'Compare models',
     desc: 'Side-by-side breakdown of Creta, Alcazar, EVs, and more.',
     prompt:
@@ -53,7 +53,7 @@ const WELCOME_CARDS = [
   },
   {
     icon: <Sparkles className="h-5 w-5 text-white" />,
-    iconBg: 'bg-gradient-to-br from-[#006978] to-[#008B9A] shadow-md shadow-[#008B9A]/25',
+    iconBg: 'bg-gradient-to-br from-[#007E8F] to-[#00B5C8] shadow-md shadow-[#00A5B5]/35',
     title: 'Find my Hyundai',
     desc: 'Tell me your needs and I will recommend the best fit.',
     prompt:
@@ -302,24 +302,55 @@ export const ChatPage: React.FC<Props> = ({
     setActiveCitIdx(index);
   };
 
-  const getFollowUps = (msg: ChatMessage): string[] => {
-    const models = msg.metadata?.models_present ?? [];
-    if (msg.metadata?.support_status === 'unsupported') return [];
-    if (msg.metadata?.intent === 'greeting') return [];
-    if (models.includes('Alcazar') && !models.includes('Creta')) {
-      return ['Compare Alcazar variants', 'Compare Alcazar vs Creta'];
+  const getFollowUps = (msg: ChatMessage, prevUserText = ''): string[] => {
+    const serverSuggestions = msg.metadata?.suggested_questions;
+    if (serverSuggestions && serverSuggestions.length > 0) {
+      return serverSuggestions.slice(0, 4);
     }
-    if (models.includes('i20') && models.includes('Aura')) {
-      return ['Which has more boot space?', 'Compare safety features'];
+    const models = msg.metadata?.models_present ?? [];
+    const qLow = `${prevUserText} ${msg.content}`.toLowerCase();
+    if (msg.metadata?.intent === 'off_topic' || msg.metadata?.intent === 'greeting') {
+      return [
+        'What is the best Hyundai car under 10 lakh?',
+        'Compare Hyundai Creta and Alcazar',
+        'Tell me about Hyundai Creta Electric',
+      ];
+    }
+    if (qLow.includes('lakh') || qLow.includes('budget')) {
+      return [
+        'Compare Hyundai Exter and i20',
+        'Which Hyundai cars offer automatic or CNG?',
+        'Best Hyundai SUV for family highway trips?',
+      ];
+    }
+    if (models.includes('Alcazar') && models.length === 1) {
+      return ['Compare Alcazar variants', 'Compare Alcazar vs Creta', 'Alcazar safety features'];
     }
     if (models.length >= 2) {
-      return ['Which is better for family trips?', 'Compare safety highlights'];
+      const [a, b] = models;
+      return [
+        `Which is better for city driving: ${a} or ${b}?`,
+        `Compare safety features of ${a} and ${b}`,
+        `Which gives better family space: ${a} or ${b}?`,
+      ];
     }
-    return ['Compare Creta Electric vs Ioniq 5', 'Compare Alcazar vs Creta'];
+    if (models.length === 1) {
+      const m = models[0];
+      return [
+        `Compare Hyundai ${m} variants`,
+        `What are the safety features of Hyundai ${m}?`,
+        `Is Hyundai ${m} good for city and highway driving?`,
+      ];
+    }
+    return [
+      'What is the best Hyundai car under 10 lakh?',
+      'Compare Creta Electric vs Ioniq 5',
+      'Compare Alcazar vs Creta',
+    ];
   };
 
   return (
-    <div className="flex h-full flex-col bg-white">
+    <div className="flex h-full flex-col bg-gradient-to-b from-[#EDF6FD] via-white to-[#F2F8FE]">
       {/* Main Message Canvas */}
       <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
         <div className="mx-auto flex min-h-full max-w-3xl flex-col">
@@ -388,11 +419,15 @@ export const ChatPage: React.FC<Props> = ({
             </div>
           ) : (
             <div className="space-y-6 pb-4">
-              {messages.map((msg) => {
+              {messages.map((msg, msgIdx) => {
                 const isUser = msg.role === 'user';
                 const isStreaming = !isUser && streamingMsgId === msg.id;
                 const displayedContent = isStreaming ? streamedText : msg.content;
-                const followUps = !isUser && !isStreaming ? getFollowUps(msg) : [];
+                const prevUserText =
+                  !isUser && msgIdx > 0 && messages[msgIdx - 1]?.role === 'user'
+                    ? messages[msgIdx - 1].content
+                    : '';
+                const followUps = !isUser && !isStreaming ? getFollowUps(msg, prevUserText) : [];
 
                 return (
                   <div
@@ -408,8 +443,8 @@ export const ChatPage: React.FC<Props> = ({
                     <div
                       className={`min-w-0 max-w-[92%] sm:max-w-[85%] ${
                         isUser
-                          ? 'rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#061325] to-[#002C5F] px-4 py-2.5 text-white shadow-[0_6px_16px_-6px_rgba(0,44,95,0.35)]'
-                          : 'rounded-2xl rounded-tl-sm border border-slate-200/90 bg-white px-5 py-4 text-slate-800 shadow-[0_4px_14px_-6px_rgba(0,44,95,0.08)]'
+                          ? 'rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#00245C] via-[#003E8A] to-[#006CB5] px-4 py-2.5 text-white shadow-[0_8px_20px_-6px_rgba(0,56,140,0.45)]'
+                          : 'rounded-2xl rounded-tl-sm border border-[#C6DAEE] bg-white px-5 py-4 text-slate-800 shadow-[0_6px_18px_-6px_rgba(0,68,158,0.12)]'
                       }`}
                     >
                       {isUser ? (
@@ -483,20 +518,25 @@ export const ChatPage: React.FC<Props> = ({
                             />
                           )}
 
-                          {/* Subtle Follow-up Suggestions */}
+                          {/* Smart Contextual Follow-up Suggestions */}
                           {followUps.length > 0 && (
-                            <div className="mt-3 flex flex-wrap gap-1.5">
-                              {followUps.map((fq) => (
-                                <button
-                                  key={fq}
-                                  type="button"
-                                  onClick={() => handleSend(fq)}
-                                  disabled={sending}
-                                  className="rounded-full border border-[#E2E8F0] bg-white px-3 py-1 text-[11px] font-medium text-slate-600 transition hover:border-[#007FA8]/50 hover:text-[#002C5F]"
-                                >
-                                  {fq}
-                                </button>
-                              ))}
+                            <div className="mt-4 border-t border-slate-100 pt-3">
+                              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                                <Sparkles className="h-3 w-3 text-[#007FA8]" /> Suggested follow-ups
+                              </p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {followUps.map((fq) => (
+                                  <button
+                                    key={fq}
+                                    type="button"
+                                    onClick={() => handleSend(fq)}
+                                    disabled={sending}
+                                    className="rounded-full border border-[#008EC4]/40 bg-[#DFF2FC] px-3.5 py-1.5 text-[11.5px] font-bold text-[#002F6C] transition hover:border-[#002F6C] hover:bg-gradient-to-r hover:from-[#002F6C] hover:to-[#007AC2] hover:text-white disabled:opacity-50"
+                                  >
+                                    {fq}
+                                  </button>
+                                ))}
+                              </div>
                             </div>
                           )}
                         </>

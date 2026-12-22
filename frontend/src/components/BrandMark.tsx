@@ -22,8 +22,8 @@ export const BrandMark: React.FC<Props> = ({ size = 'md', inverted = false }) =>
     <div
       className={`flex shrink-0 items-center justify-center ${dims} ${
         inverted
-          ? 'bg-gradient-to-br from-[#00AAD2] to-[#007FA8] text-white shadow-glow'
-          : 'bg-gradient-to-br from-[#002C5F] to-[#004687] text-white shadow-md shadow-[#002C5F]/20'
+          ? 'bg-gradient-to-br from-[#00C2F3] via-[#0095CF] to-[#006CB5] text-white shadow-glow'
+          : 'bg-gradient-to-br from-[#002F6C] via-[#004E98] to-[#007AC2] text-white shadow-md shadow-[#004E98]/35'
       }`}
     >
       <svg

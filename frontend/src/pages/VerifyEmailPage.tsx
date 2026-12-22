@@ -58,9 +58,9 @@ export const VerifyEmailPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#EAF3FA] via-[#F7FAFD] to-[#E6F2F9] px-5 py-10">
-      <div className="animate-fade-up w-full max-w-md overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-16px_rgba(0,44,95,0.16)]">
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#002C5F] via-[#007FA8] to-[#00AAD2]" />
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#D6EBFC] via-[#ECF6FE] to-[#D4EAFD] px-5 py-10">
+      <div className="animate-fade-up w-full max-w-md overflow-hidden rounded-3xl border border-[#BAD5EE] bg-white shadow-[0_24px_60px_-14px_rgba(0,56,140,0.24)]">
+        <div className="h-2 w-full bg-gradient-to-r from-[#002F6C] via-[#008EC4] to-[#00C2F3]" />
         <div className="p-8">
         <div className="mb-6 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
