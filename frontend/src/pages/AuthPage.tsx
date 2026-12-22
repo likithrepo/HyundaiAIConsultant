@@ -127,11 +127,12 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-[#F7F8FA]">
-      {/* Left Minimal Editorial Panel — Light Theme with Subtle Hyundai Glow */}
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#ECEFF3] bg-[#F7F8FA] p-12 text-slate-800 lg:flex lg:w-[50%] xl:w-[52%]">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-[#00AAD2]/[0.09] blur-[100px]" />
-        <div className="pointer-events-none absolute -bottom-28 -left-16 h-[360px] w-[360px] rounded-full bg-[#002C5F]/[0.05] blur-[90px]" />
+    <div className="flex min-h-screen w-full bg-[#EEF4F9]">
+      {/* Left Punchy Light Editorial Panel with Rich Hyundai Accents */}
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-slate-200/90 bg-gradient-to-br from-[#EAF3FA] via-[#F7FAFD] to-[#E6F2F9] p-12 text-slate-800 lg:flex lg:w-[50%] xl:w-[52%]">
+        <div className="bg-dot-light pointer-events-none absolute inset-0 opacity-55" />
+        <div className="pointer-events-none absolute -right-20 -top-20 h-[440px] w-[440px] rounded-full bg-[#00AAD2]/[0.18] blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-24 -left-16 h-[380px] w-[380px] rounded-full bg-[#002C5F]/[0.12] blur-[95px]" />
 
         {/* Brand Lockup */}
         <Link to="/" className="relative z-10 inline-flex w-fit items-center gap-3 transition hover:opacity-85">
@@ -140,7 +141,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             <p className="text-[14px] font-extrabold tracking-[0.1em] text-[#002C5F]">
               HYUNDAI
             </p>
-            <p className="text-[11px] font-medium text-slate-500">
+            <p className="text-[11px] font-semibold text-[#007FA8]">
               Showroom Assistant
             </p>
           </div>
@@ -148,13 +149,13 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
 
         {/* Headline & Capabilities */}
         <div className="relative z-10 max-w-lg">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#002C5F] shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
-            <Sparkles className="h-3.5 w-3.5 text-[#007FA8]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#007FA8]/25 bg-white px-3.5 py-1.5 text-[11px] font-bold text-[#002C5F] shadow-[0_4px_12px_-4px_rgba(0,44,95,0.12)]">
+            <Sparkles className="h-3.5 w-3.5 text-[#00AAD2]" />
             14 Official Brochures · Voice &amp; Chat
           </span>
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 xl:text-[44px]">
+          <h1 className="mt-6 text-4xl font-extrabold leading-[1.09] tracking-tight text-[#061325] xl:text-[46px]">
             Explore. Compare. Find your{' '}
-            <span className="text-[#002C5F]">Hyundai.</span>
+            <span className="text-hyundai-gradient">Hyundai.</span>
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
             Browse official Hyundai brochures, compare models and trims side by side, and get
@@ -164,35 +165,43 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {[
               {
-                icon: <Car className="h-4 w-4 text-[#007FA8]" />,
+                icon: <Car className="h-4 w-4 text-white" />,
+                iconBg: 'from-[#002C5F] to-[#00558F]',
                 title: 'Hyundai Assistant',
                 desc: 'Dedicated to Hyundai SUVs, sedans, hatchbacks & EVs.',
               },
               {
-                icon: <FileSearch className="h-4 w-4 text-[#002C5F]" />,
+                icon: <FileSearch className="h-4 w-4 text-white" />,
+                iconBg: 'from-[#007FA8] to-[#00AAD2]',
                 title: 'Smart Brochure Search',
                 desc: 'Checks engines, safety, trims & dimensions in seconds.',
               },
               {
-                icon: <BookOpenCheck className="h-4 w-4 text-[#008B9A]" />,
+                icon: <BookOpenCheck className="h-4 w-4 text-white" />,
+                iconBg: 'from-[#006978] to-[#008B9A]',
                 title: 'Verified Page Links',
                 desc: 'Every matched detail links straight to its brochure page.',
               },
               {
-                icon: <CheckCircle2 className="h-4 w-4 text-[#007FA8]" />,
+                icon: <CheckCircle2 className="h-4 w-4 text-white" />,
+                iconBg: 'from-[#061325] to-[#002C5F]',
                 title: 'Honest Details',
                 desc: 'Clearly tells you when a brochure lacks a figure.',
               },
             ].map((feat) => (
               <div
                 key={feat.title}
-                className="rounded-2xl border border-[#ECEFF3] bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+                className="card-punch rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_4px_14px_-4px_rgba(0,44,95,0.08)]"
               >
-                <div className="mb-1.5 flex items-center gap-2 text-[13px] font-bold text-slate-900">
-                  {feat.icon}
+                <div className="mb-2 flex items-center gap-2.5 text-[13px] font-bold text-[#061325]">
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${feat.iconBg} shadow-xs`}
+                  >
+                    {feat.icon}
+                  </span>
                   {feat.title}
                 </div>
-                <p className="text-xs leading-relaxed text-slate-500">{feat.desc}</p>
+                <p className="text-xs leading-relaxed text-slate-600">{feat.desc}</p>
               </div>
             ))}
           </div>
@@ -218,7 +227,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
               (m) => (
                 <span
                   key={m}
-                  className="rounded-full border border-[#E6EAF0] bg-white px-2.5 py-1 text-[10px] font-medium text-slate-600"
+                  className="rounded-full border border-[#002C5F]/15 bg-white px-2.5 py-1 text-[10px] font-bold text-[#002C5F] shadow-xs"
                 >
                   {m}
                 </span>
@@ -228,32 +237,34 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
         </div>
 
         {/* Footer Trust Line */}
-        <div className="relative z-10 space-y-1.5 border-t border-[#E6EAF0] pt-5 text-xs text-slate-500">
+        <div className="relative z-10 space-y-1.5 border-t border-slate-200/80 pt-5 text-xs text-slate-500">
           <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
               Secure email verification &amp; private saved chats
             </span>
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-500">
             Independent Hyundai guide project — not officially affiliated with Hyundai Motor Company.
           </p>
         </div>
       </div>
 
       {/* Right Authentication Form — Crisp White Canvas */}
-      <div className="relative flex flex-1 flex-col items-center justify-center bg-white px-6 py-10 sm:px-10">
+      <div className="relative flex flex-1 flex-col items-center justify-center bg-gradient-to-b from-white via-[#F9FBFD] to-[#EEF4F9] px-6 py-10 sm:px-10">
         <Link to="/" className="relative z-10 mb-6 flex items-center gap-2.5 lg:hidden">
           <BrandMark size="md" />
           <div>
             <p className="text-sm font-extrabold tracking-[0.1em] text-[#002C5F]">
               HYUNDAI
             </p>
-            <p className="text-[11px] font-medium text-slate-500">Showroom Assistant</p>
+            <p className="text-[11px] font-semibold text-[#007FA8]">Showroom Assistant</p>
           </div>
         </Link>
 
-        <div className="animate-fade-up relative z-10 w-full max-w-[440px] rounded-3xl border border-[#ECEFF3] bg-white p-8 shadow-[0_16px_48px_rgba(15,23,42,0.06)] sm:p-9">
+        <div className="animate-fade-up relative z-10 w-full max-w-[440px] overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-16px_rgba(0,44,95,0.16)]">
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#002C5F] via-[#007FA8] to-[#00AAD2]" />
+          <div className="p-8 sm:p-9">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-[24px] font-extrabold tracking-tight text-hyundai-navy">
@@ -456,7 +467,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#002C5F] to-[#004687] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-[#002C5F]/20 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+              className="btn-hyundai mt-2 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold disabled:opacity-60"
             >
               {submitting ? (
                 <span>{mode === 'login' ? 'Signing in...' : 'Creating account & sending OTP...'}</span>
@@ -478,10 +489,10 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
           )}
 
           {config?.demo_login_enabled && config.demo_email && (
-            <div className="mt-6 rounded-2xl border border-[#007FA8]/20 bg-[#EAF5F9]/80 p-4">
+            <div className="mt-6 rounded-2xl border border-[#007FA8]/30 bg-gradient-to-r from-[#EAF5F9] to-[#F3F9FC] p-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-hyundai-navy">Quick Reviewer Access</p>
+                  <p className="text-xs font-bold text-[#002C5F]">Quick Reviewer Access</p>
                   <p className="mt-0.5 truncate text-[11px] font-medium text-slate-600">
                     {config.demo_email}
                   </p>
@@ -489,7 +500,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
                 <button
                   type="button"
                   onClick={fillDemoAccount}
-                  className="shrink-0 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-hyundai-active shadow-xs ring-1 ring-[#007FA8]/20 transition hover:bg-hyundai-active hover:text-white"
+                  className="shrink-0 rounded-xl bg-[#002C5F] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#007FA8]"
                 >
                   Fill Demo
                 </button>
@@ -503,6 +514,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
               Verify email
             </Link>
           </p>
+          </div>
         </div>
       </div>
     </div>

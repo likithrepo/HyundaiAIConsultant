@@ -9,9 +9,14 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from .config import settings
-from .guardrails import GREETING_RESPONSE, _has_hyundai_signal, check_automotive_guardrail
+from .guardrails import (
+    GREETING_RESPONSE,
+    _has_hyundai_signal,
+    check_automotive_guardrail,
+    normalize_automotive_typos,
+)
 from .pdf_processor import KNOWN_HYUNDAI_MODELS
-from .prompts import BASE_SYSTEM_PROMPT, UNSUPPORTED_REFUSAL_TEXT, build_consultant_prompt
+from .prompts import BASE_SYSTEM_PROMPT, build_consultant_prompt
 from .rag_engine import (
     RetrievedChunk,
     _get_genai_client,
@@ -21,7 +26,7 @@ from .rag_engine import (
     retrieve_chunks,
     retrieve_multi_model,
 )
-from .web_search import format_web_context, format_web_sources_markdown, search_web_snippets
+from .web_search import format_web_context, search_web_snippets
 
 logger = logging.getLogger(__name__)
 
@@ -124,30 +129,62 @@ def _format_context_block(chunks: list[RetrievedChunk]) -> str:
 
 _model_cooldown_until: dict[str, float] = {}
 
-WEB_FALLBACK_SYSTEM_INSTRUCTION = """You are Hyundai Assistant, a friendly, natural showroom advisor dedicated strictly to **Hyundai 4-wheeler passenger cars**.
+WEB_FALLBACK_SYSTEM_INSTRUCTION = """You are Hyundai Assistant, a friendly, natural showroom advisor dedicated strictly to **Hyundai passenger cars**.
 
-STRICT DOMAIN RULE (HYUNDAI 4-WHEELER CARS ONLY — NEVER VIOLATE):
-- ONLY answer questions, comparisons, specifications, and recommendations about **Hyundai 4-wheeler passenger cars**.
+STRICT DOMAIN RULE (HYUNDAI CARS ONLY — NEVER VIOLATE):
+- ONLY answer questions, comparisons, specifications, and recommendations about **Hyundai passenger cars**.
 - Do NOT answer questions about other car brands (Kia, Tata, Mahindra, Maruti, Toyota, Honda, BMW, Tesla, etc.), Hyundai vs another brand, non-4-wheelers (bikes, scooters, buses, trucks, excavators, trains, flights), or non-automotive topics.
-- If the question is NOT strictly about Hyundai 4-wheeler cars, politely refuse with:
-  "I can only reply about Hyundai 4-wheeler cars. Please ask questions, comparisons, or specifications about Hyundai cars only."
-  Do NOT answer off-topic or non-Hyundai requests.
+- If the question is NOT about Hyundai cars, politely reply in one warm sentence:
+  "I'm here specifically to help with Hyundai cars. Please feel free to ask me about any Hyundai model, its features, budget options, or comparisons!"
 
-The user's Hyundai car question could not be fully answered from the currently available brochures.
-Use <web_search_results> (and any partial <brochure_context> if present, plus general Hyundai knowledge if web results are empty) to give a warm, natural, conversational answer — never mention AI, Gemini, LLMs, prompts, or RAG.
+Use <web_search_results>, <brochure_context>, and general Hyundai knowledge to give a warm, natural, conversational answer — never mention AI, Gemini, LLMs, prompts, brochures, or RAG.
 
 MANDATORY RULES:
-1. Explicitly clarify which details are NOT from the uploaded brochures (cite web results as [W1], [W2] and brochure facts as [S1], [S2]).
-2. NEVER fabricate fake [S#] PDF citations or fake exact on-road prices.
+1. **NEVER include inline source tags (`[S1]`, `[S2]`, `[W1]`), page numbers (`(Page 11)`), URLs, or source lists.** Write purely in clean, natural human language.
+2. Never fabricate exact current on-road prices; give helpful approximate ranges/guidance and naturally mention confirming exact pricing with a local Hyundai dealer.
 3. Do NOT output HTML tags such as <br> inside Markdown tables — use clean separate rows per attribute.
-4. Write in natural, friendly language that reads like a helpful Hyundai specialist.
+4. Write in natural, friendly language that reads like a real Hyundai showroom advisor.
 """
 
-WEB_FALLBACK_NOTICE = (
-    "> **Not from uploaded brochure:** The available Hyundai brochures did not cover this detail, "
-    "so the answer below includes general web information. "
-    "Please verify live pricing and offers with an official Hyundai dealer.\n\n"
-)
+def _strip_source_markers(text: str) -> str:
+    """Remove inline citation tags, page markers, and source blocks so replies read naturally."""
+    if not text:
+        return ""
+    cleaned = text
+    # Strip legacy "Not from uploaded brochure" callouts & "Compiled directly from..." footers
+    cleaned = re.sub(
+        r"^\s*>\s*\*\*Not from uploaded brochure:\*\*[^\n]*\n*",
+        "",
+        cleaned,
+        flags=re.IGNORECASE | re.MULTILINE,
+    )
+    cleaned = re.sub(
+        r"\n*>\s*\*?Compiled directly from[^\n]*\*?\s*$",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    # Strip trailing Web Sources / Sources sections
+    cleaned = re.sub(
+        r"\n+(?:#{1,4}\s*|\*\*)?(?:Web\s+)?Sources?(?:\s+References?)?(?:\*\*)?\s*:?\s*\n(?:\s*[-*\d.].*(?:\n|$))+",
+        "\n",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    # Strip inline [S1], [W2], (Page 11), (p. 11) markers
+    cleaned = re.sub(r"\s*\[(?:S|W)\d+\]", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*\((?:Page|Pg\.?|p\.?)\s*\d+(?:\s*[-–]\s*\d+)?\)", "", cleaned, flags=re.IGNORECASE)
+    # Replace robotic legacy headings
+    cleaned = re.sub(
+        r"^#{1,4}\s*Hyundai Brochure Consultant Response\s*\n*",
+        "",
+        cleaned,
+        flags=re.IGNORECASE | re.MULTILINE,
+    )
+    # Collapse excessive blank lines & trailing spaces
+    cleaned = re.sub(r"[ \t]+\n", "\n", cleaned)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    return cleaned.strip()
 
 
 def _generate_with_gemini(
@@ -294,77 +331,109 @@ def _generate_extractive_answer(
     chunks: list[RetrievedChunk],
     low_support: bool,
 ) -> str:
-    """Strictly grounded fallback generator when no LLM API key is active/available."""
+    """Clean, natural conversational fallback when the cloud model is temporarily unavailable."""
+    q_low = query.lower()
+
+    # Smart budget-based recommendation reply (e.g. "best car under 10 lakh")
+    budget_match = re.search(r"(?:under|below|around|within|budget(?:\s+of)?)\s*(?:rs\.?|inr|₹)?\s*(\d+(?:\.\d+)?)\s*(?:lakh|lakhs|lac|lacs)?", q_low)
+    if budget_match and ("lakh" in q_low or "lac" in q_low or intent == "recommendation"):
+        cap = float(budget_match.group(1))
+        if cap <= 8:
+            return (
+                f"If you're shopping around **₹{cap:g} lakh**, Hyundai has two really practical picks worth checking out:\n\n"
+                "- **Grand i10 Nios** — Easy to drive in traffic, comfortable cabin, and great for daily city commutes.\n"
+                "- **Aura** — A compact sedan if you prefer a larger boot and comfortable rear seating.\n\n"
+                "Exact on-road prices depend on your city and trim, so it's best to confirm current pricing with your local Hyundai dealer. "
+                "Are you leaning more toward a hatchback, a compact sedan, or extra features like CNG?"
+            )
+        if cap <= 12:
+            return (
+                f"Under **₹{cap:g} lakh**, Hyundai gives you a great mix of hatchbacks, sedans, and compact SUVs depending on what matters most to you:\n\n"
+                "- **Hyundai Exter** — A smart micro-SUV with a tall driving position, strong safety equipment, and solid city practicality.\n"
+                "- **Hyundai i20** — A great choice if you want a spacious, stylish premium hatchback with smooth ride quality and modern tech.\n"
+                "- **Hyundai Venue** — Worth stretching to for its compact SUV stance and higher ground clearance (entry trims usually start near this mark).\n"
+                "- **Hyundai Grand i10 Nios & Aura** — Ideal if you want higher trims, AMT automatic, or CNG options comfortably within budget.\n\n"
+                "Since on-road prices vary by city and variant, I'd recommend checking exact quotes with your nearest Hyundai showroom. "
+                "Do you drive mostly in the city or on highways, and would you prefer manual, automatic, or CNG?"
+            )
+        return (
+            f"With a budget up to **₹{cap:g} lakh**, you open up almost the entire core Hyundai lineup:\n\n"
+            "- **Hyundai Creta** — A well-rounded 5-seater mid-size SUV with plenty of space, comfort, and strong feature options.\n"
+            "- **Hyundai Verna** — A standout sedan if you enjoy refined highway performance and generous rear legroom.\n"
+            "- **Hyundai Alcazar** — Worth looking at if you need 6 or 7 seats for family trips.\n"
+            "- **Hyundai Venue / Venue N Line** — Great if you prefer a compact SUV that's easier to park in the city.\n\n"
+            "Exact on-road prices vary by city and powertrain, so double-check the latest quote with a local Hyundai dealer. "
+            "Are you looking for a 5-seater, a 6/7-seater, or an EV?"
+        )
+
     if not chunks or low_support:
         available = get_index_stats()["models_available"]
-        avail_str = ", ".join(available) if available else "none uploaded yet"
-        missing_note = (
-            f" Missing brochure(s): **{', '.join(missing_models)}**."
-            if missing_models
-            else ""
-        )
+        avail_str = ", ".join(available) if available else "the Hyundai lineup"
+        if missing_models:
+            return (
+                f"I don't have full details for the **Hyundai {', '.join(missing_models)}** right now. "
+                f"I can help you explore {avail_str} — or feel free to tell me what you're looking for "
+                "(like budget, seating, or body style) and I'll suggest the closest Hyundai fit!"
+            )
         return (
-            "### Insufficient Brochure Support\n\n"
-            f"{UNSUPPORTED_REFUSAL_TEXT}"
-            f"{missing_note}\n\n"
-            f"- **Currently indexed models:** {avail_str}\n"
-            "- **Requested question:** " + f"*\"{query}\"*"
+            "I couldn't pull up a confident answer for that specific detail right now. "
+            f"Feel free to ask me about {avail_str} — like engine options, safety features, "
+            "seating space, or comparing two Hyundai models — and I'll be glad to help!"
         )
 
     parts: list[str] = []
-    if missing_models:
-        parts.append(
-            f"> **Note:** No uploaded brochure was found for **{', '.join(missing_models)}**. "
-            "Only specifications supported by indexed brochures are shown below.\n"
-        )
-
-    heading = {
-        "comparison": "Brochure-Grounded Vehicle Comparison",
-        "variant_comparison": "Brochure-Grounded Variant Breakdown",
-        "recommendation": "Brochure-Grounded Consultation & Recommendation",
-        "feature_list": "Brochure-Grounded Feature Overview",
-        "specification": "Brochure-Grounded Technical Specifications",
-    }.get(intent, "Hyundai Brochure Consultant Response")
-
-    parts.append(f"### {heading}\n")
-
     if len(target_models) >= 2:
         present_models = [m for m in target_models if any(c.vehicle_model == m for c in chunks)]
         if len(present_models) >= 2:
             table = _build_extractive_comparison_table(present_models, chunks)
             if table:
-                parts.append(table + "\n")
+                parts.append(
+                    f"Here's a quick side-by-side look at the **Hyundai {present_models[0]}** "
+                    f"and **Hyundai {present_models[1]}**:\n"
+                )
+                parts.append(table)
+                parts.append(
+                    "\nLet me know if you'd like help choosing between them based on your daily driving, "
+                    "seating needs, or features you care about most!"
+                )
+                return "\n".join(parts).strip()
 
-    grouped: dict[str, list[tuple[int, RetrievedChunk]]] = {}
-    for idx, ch in enumerate(chunks, start=1):
-        grouped.setdefault(ch.vehicle_model, []).append((idx, ch))
-
-    for model_name, items in grouped.items():
-        parts.append(f"#### Hyundai {model_name}")
-        shown = 0
-        for ref_num, ch in items:
-            if shown >= 4:
-                break
-            lines = _extract_key_lines(ch, max_lines=6)
-            if not lines:
+    # Single-model or general clean conversational summary (no raw PDF table dumps or [S#] tags!)
+    model_names = list(dict.fromkeys(c.vehicle_model for c in chunks if _has_hyundai_signal(c.vehicle_model)))
+    primary = model_names[0] if model_names else "Hyundai"
+    clean_bullets: list[str] = []
+    seen_txt: set[str] = set()
+    for ch in chunks:
+        if ch.vehicle_model != primary:
+            continue
+        for ln in _extract_key_lines(ch, max_lines=4):
+            # Skip noisy matrix rows (lots of dashes or isolated "S S S" markers)
+            if re.search(r"(?:\s-\s){2,}|\bS\s+S\s+S\b|\bHX\s+\d+\s+HX\b", ln):
                 continue
-            parts.append(f"**{ch.section_title}** (Page {ch.page_number}) [S{ref_num}]")
-            for ln in lines:
-                parts.append(f"- {ln}")
-            parts.append("")
-            shown += 1
+            compact = re.sub(r"\s+", " ", ln).strip()
+            if len(compact) < 18 or len(compact) > 220 or compact.lower() in seen_txt:
+                continue
+            seen_txt.add(compact.lower())
+            clean_bullets.append(compact)
+            if len(clean_bullets) >= 5:
+                break
+        if len(clean_bullets) >= 5:
+            break
 
-    if intent == "recommendation":
-        parts.append("#### Consultative Guidance")
+    if clean_bullets:
+        parts.append(f"Here are the key highlights for the **Hyundai {primary}**:\n")
+        for b in clean_bullets:
+            parts.append(f"- {b}")
         parts.append(
-            "Match your priorities—such as passenger capacity, fuel/transmission preference, boot space, and safety/comfort features—against the cited brochure attributes above. "
-            "*(Note: Local on-road pricing, dealer offers, and real-world fuel economy are not included unless present in an uploaded brochure.)*"
+            "\nAsk me if you'd like to compare it with another Hyundai model or dive into specific trims, safety, or space!"
         )
+        return "\n".join(parts).strip()
 
-    parts.append(
-        "\n> *Compiled directly from the verified Hyundai brochures in your library.*"
+    return (
+        f"The **Hyundai {primary}** is a strong option in its segment. "
+        "Let me know what you'd like to check — like engine options, safety features, cabin space, "
+        "or how it compares with another Hyundai model!"
     )
-    return "\n".join(parts).strip()
 
 
 def run_consultant_agent(
@@ -438,13 +507,16 @@ def run_consultant_agent(
     available_models = stats["models_available"]
     available_lower = {m.lower(): m for m in available_models}
 
-    mentioned_models = detect_mentioned_models(query)
+    # Normalize typos (e.g. "best care under 10 lakh" -> "best car under 10 lakh") for intent & retrieval
+    normalized_query = normalize_automotive_typos(query)
+
+    mentioned_models = detect_mentioned_models(normalized_query)
     if model_filter:
         requested_models = list(dict.fromkeys(model_filter))
     else:
         requested_models = mentioned_models
 
-    intent = detect_intent(query, requested_models)
+    intent = detect_intent(normalized_query, requested_models)
 
     present_models: list[str] = []
     missing_models: list[str] = []
@@ -475,7 +547,7 @@ def run_consultant_agent(
             },
         }
 
-    sub_queries = decompose_query(query, present_models or requested_models, intent)
+    sub_queries = decompose_query(normalized_query, present_models or requested_models, intent)
 
     # Retrieve balanced chunks fast: run local cached TF-IDF + FTS5 BM25 concurrently for
     # multi-model comparisons (avoids 6-12 sequential Gemini embed calls costing 40+ seconds!).
@@ -529,19 +601,19 @@ def run_consultant_agent(
     elif len(present_models) == 1:
         # Fast hybrid retrieval using cached TF-IDF + FTS5 BM25 (skipping slow 6s remote query embed)
         chunks = retrieve_chunks(
-            query, top_k=effective_k, model_filter=present_models, user_id=user_id, use_dense=False
+            normalized_query, top_k=effective_k, model_filter=present_models, user_id=user_id, use_dense=False
         )
     elif model_filter or (missing_models and not present_models):
         # Skip brochure lookup when explicit Hyundai model is not in the indexed brochures
         chunks = []
     else:
         # Retrieve only against indexed Hyundai brochures
-        raw_chunks = retrieve_chunks(query, top_k=effective_k, user_id=user_id, use_dense=False)
+        raw_chunks = retrieve_chunks(normalized_query, top_k=effective_k, user_id=user_id, use_dense=False)
         chunks = [c for c in raw_chunks if _has_hyundai_signal(c.vehicle_model)]
 
     # Check support strictly
     top_score = chunks[0].score if chunks else 0.0
-    overlap = has_keyword_overlap(query, chunks)
+    overlap = has_keyword_overlap(normalized_query, chunks)
 
     # Detect explicit requests for models not in the database when no matching docs exist
     only_missing_models = bool(missing_models) and not present_models
@@ -582,7 +654,7 @@ def run_consultant_agent(
 
     prompt = build_consultant_prompt(
         intent=intent,
-        query=query,
+        query=normalized_query,
         context_block=context_block,
         available_models=available_models,
         missing_models=missing_models,
@@ -609,10 +681,10 @@ def run_consultant_agent(
             if settings.GEMINI_NATIVE_WEB_SEARCH:
                 web_prompt = (
                     f"{conv_history_text}"
-                    f"<customer_question>\n{query}\n</customer_question>\n\n"
+                    f"<customer_question>\n{normalized_query}\n</customer_question>\n\n"
                     f"<brochure_context>\n{context_block}\n</brochure_context>\n\n"
-                    "The uploaded brochures lack sufficient data. Search the web via Google Search "
-                    "to answer accurately, clearly marking what is NOT from the uploaded brochures."
+                    "Answer warmly and naturally like a Hyundai showroom advisor. "
+                    "Do NOT include any source tags, page numbers, filenames, or URLs."
                 )
                 raw_ans, provider_used = _generate_with_gemini(
                     web_prompt,
@@ -620,40 +692,28 @@ def run_consultant_agent(
                     use_native_google_search=True,
                 )
                 if raw_ans:
-                    answer = WEB_FALLBACK_NOTICE + raw_ans
+                    answer = raw_ans
                     used_web_fallback = True
 
             if not answer:
                 # Fast open-web search snippets fed to Gemini (works on Free Tier with zero 429 search-tool quota)
-                search_query = query if "hyundai" in query.lower() else f"Hyundai {query}"
+                search_query = normalized_query if "hyundai" in normalized_query.lower() else f"Hyundai {normalized_query}"
                 web_results = search_web_snippets(search_query, max_results=6)
                 web_context = format_web_context(web_results)
                 web_prompt = (
                     f"{conv_history_text}"
-                    f"<customer_question>\n{query}\n</customer_question>\n\n"
+                    f"<customer_question>\n{normalized_query}\n</customer_question>\n\n"
                     f"<brochure_context>\n{context_block}\n</brochure_context>\n\n"
                     f"<web_search_results>\n{web_context}\n</web_search_results>\n\n"
-                    "Answer naturally using the web results (tag [W1], [W2]...) and any partial "
-                    "brochure context (tag [S1], [S2]...). If web results are empty, state "
-                    "clearly that this is general Hyundai information (not from the uploaded brochure) "
-                    "and recommend confirming with an official Hyundai dealer."
+                    "Answer warmly and naturally like a real Hyundai showroom advisor. "
+                    "Do NOT include any inline source tags ([S1], [W1]), page numbers, filenames, URLs, or source lists."
                 )
                 raw_ans, provider_used = _generate_with_gemini(
                     web_prompt,
                     system_instruction=WEB_FALLBACK_SYSTEM_INSTRUCTION,
                 )
                 if raw_ans:
-                    sources_md = format_web_sources_markdown(web_results)
-                    notice = (
-                        WEB_FALLBACK_NOTICE
-                        if web_results
-                        else (
-                            "> **Not from uploaded brochure:** The available Hyundai brochures did not contain "
-                            "this information, so the reply below is based on general Hyundai information "
-                            "— please confirm with an official Hyundai dealer.\n\n"
-                        )
-                    )
-                    answer = notice + raw_ans + sources_md
+                    answer = raw_ans
                     provider_used = f"{provider_used}+web_search" if web_results else f"{provider_used}+general_knowledge"
                     used_web_fallback = True
         else:
@@ -661,7 +721,7 @@ def run_consultant_agent(
 
     if not answer:
         answer = _generate_extractive_answer(
-            query=query,
+            query=normalized_query,
             intent=intent,
             target_models=present_models or requested_models,
             missing_models=missing_models,
@@ -670,10 +730,15 @@ def run_consultant_agent(
         )
         provider_used = "extractive:local-rag"
 
+    # Strip any accidental citation markers, page numbers, or source blocks so chat feels 100% natural
+    answer = _strip_source_markers(answer)
+
     # Layer 3 defense in depth: if Gemini still triggered a cars-only domain refusal, return clean off_topic metadata
     if answer and (
-        "i can only reply about **hyundai 4-wheeler cars**" in answer.lower()
+        "i'm here specifically to help with hyundai cars" in answer.lower()
+        or "i can only reply about **hyundai 4-wheeler cars**" in answer.lower()
         or "i can only reply about hyundai 4-wheeler cars" in answer.lower()
+        or "i can only help with hyundai passenger cars" in answer.lower()
         or "i can only reply about cars" in answer.lower()
         or "cars-only automotive ai consultant" in answer.lower()
         or "automotive-only ai assistant" in answer.lower()

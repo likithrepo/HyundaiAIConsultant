@@ -294,15 +294,15 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
   const indexedCount = docs.filter((d) => d.processing_status === 'indexed').length;
 
   return (
-    <div className="h-full overflow-y-auto bg-white px-5 py-7 sm:px-9">
+    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#F5F8FC] via-white to-[#F7FAFD] px-5 py-7 sm:px-9">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#061325]">
               Brochures
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500">
+            <p className="mt-0.5 text-sm text-slate-600">
               Manage your Hyundai brochures or upload new PDFs.
             </p>
           </div>
@@ -310,14 +310,14 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
             <button
               type="button"
               onClick={() => openUploadModal('defaults')}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-hyundai-active/30 bg-hyundai-sky px-4 py-2.5 text-sm font-bold text-hyundai-navy transition hover:bg-hyundai-active hover:text-white"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#007FA8]/30 bg-[#EAF4F9] px-4 py-2.5 text-xs font-bold text-[#002C5F] transition hover:bg-[#007FA8] hover:text-white"
             >
               <Layers className="h-4 w-4" /> Default Brochures
             </button>
             <button
               type="button"
               onClick={() => openUploadModal('system')}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#002C5F] to-[#007FA8] px-4 py-2.5 text-sm font-bold text-white shadow-glow transition hover:brightness-110"
+              className="btn-hyundai inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold"
             >
               <Upload className="h-4 w-4" /> Upload from System
             </button>

@@ -58,8 +58,10 @@ export const VerifyEmailPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA] px-5 py-10">
-      <div className="animate-fade-up w-full max-w-md rounded-3xl border border-[#ECEFF3] bg-white p-8 shadow-[0_16px_48px_rgba(15,23,42,0.06)]">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#EAF3FA] via-[#F7FAFD] to-[#E6F2F9] px-5 py-10">
+      <div className="animate-fade-up w-full max-w-md overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-16px_rgba(0,44,95,0.16)]">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#002C5F] via-[#007FA8] to-[#00AAD2]" />
+        <div className="p-8">
         <div className="mb-6 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandMark size="sm" />
@@ -130,7 +132,7 @@ export const VerifyEmailPage: React.FC = () => {
           <button
             type="submit"
             disabled={submitting || verified || otp.length !== 6}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#002C5F] to-[#007FA8] px-4 py-3 text-sm font-bold text-white shadow-glow transition hover:brightness-110 disabled:opacity-50"
+            className="btn-hyundai flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold disabled:opacity-50"
           >
             {submitting ? (
               <>
@@ -157,6 +159,7 @@ export const VerifyEmailPage: React.FC = () => {
             <RefreshCw className={`h-3.5 w-3.5 ${resending ? 'animate-spin' : ''}`} />
             {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}
           </button>
+        </div>
         </div>
       </div>
     </div>

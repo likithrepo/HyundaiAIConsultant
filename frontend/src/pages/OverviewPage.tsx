@@ -47,107 +47,131 @@ export const OverviewPage: React.FC = () => {
     );
   }
 
-  const firstName = user?.full_name?.trim().split(/\s+/)[0] || 'there';
+  const rawFirst = user?.full_name?.trim().split(/\s+/)[0] || '';
+  const greeting =
+    !rawFirst || rawFirst.toLowerCase() === 'showroom' ? 'Welcome back' : `Welcome, ${rawFirst}`;
 
   const stats = [
     {
       label: 'Brochures',
       value: data.kpis.total_documents,
-      icon: <FileText className="h-4 w-4 text-[#002C5F]" />,
+      accent: 'from-[#002C5F] to-[#00558F]',
+      bar: 'from-[#002C5F] to-[#007FA8]',
+      icon: <FileText className="h-4 w-4 text-white" />,
     },
     {
       label: 'Ready',
       value: data.kpis.processed_documents,
-      icon: <CheckCircle2 className="h-4 w-4 text-emerald-600" />,
+      accent: 'from-emerald-600 to-teal-500',
+      bar: 'from-emerald-500 to-teal-400',
+      icon: <CheckCircle2 className="h-4 w-4 text-white" />,
     },
     {
       label: 'Chats',
       value: data.kpis.total_conversations,
-      icon: <MessageSquare className="h-4 w-4 text-[#007FA8]" />,
+      accent: 'from-[#007FA8] to-[#00AAD2]',
+      bar: 'from-[#007FA8] to-[#00AAD2]',
+      icon: <MessageSquare className="h-4 w-4 text-white" />,
     },
     {
       label: 'Models',
       value: data.kpis.available_models,
-      icon: <Car className="h-4 w-4 text-[#008B9A]" />,
+      accent: 'from-[#061325] to-[#002C5F]',
+      bar: 'from-[#061325] to-[#00558F]',
+      icon: <Car className="h-4 w-4 text-white" />,
     },
   ];
 
   return (
-    <div className="h-full overflow-y-auto bg-white px-5 py-8 sm:px-9">
-      <div className="mx-auto max-w-4xl space-y-8">
-        {/* Clean Light Hero */}
-        <section className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <div className="pointer-events-none absolute -inset-2 rounded-full bg-[#00AAD2]/15 blur-lg" />
+    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#F5F8FC] via-white to-[#F7FAFD] px-5 py-7 sm:px-9">
+      <div className="mx-auto max-w-5xl space-y-6">
+        {/* Punchy Light Hero Banner with Hyundai Accent Ribbon */}
+        <section className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_14px_36px_-14px_rgba(0,44,95,0.14)]">
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#002C5F] via-[#007FA8] to-[#00AAD2]" />
+          <div className="flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center sm:p-7">
+            <div className="flex items-center gap-4">
               <div className="relative">
-                <BrandMark size="lg" />
+                <div className="pointer-events-none absolute -inset-2.5 rounded-2xl bg-[#00AAD2]/20 blur-lg" />
+                <div className="relative">
+                  <BrandMark size="lg" />
+                </div>
+              </div>
+              <div>
+                <h1 className="text-2xl font-extrabold tracking-tight text-[#061325] sm:text-3xl">
+                  {greeting}
+                </h1>
+                <p className="mt-1 text-sm text-slate-600">
+                  Explore specifications, compare models, and consult your brochure library.
+                </p>
               </div>
             </div>
-            <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                Welcome, <span className="text-[#002C5F]">{firstName}!</span>
-              </h1>
-              <p className="mt-1 text-sm text-slate-500">
-                What would you like to explore today?
-              </p>
-            </div>
-          </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to="/app/chat"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#061325] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#002C5F]"
-            >
-              <MessageSquare className="h-3.5 w-3.5" /> Start chat
-            </Link>
-            <Link
-              to="/app/compare"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#002C5F]"
-            >
-              <GitCompareArrows className="h-3.5 w-3.5" /> Compare
-            </Link>
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                to="/app/chat"
+                className="btn-hyundai inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold"
+              >
+                <MessageSquare className="h-3.5 w-3.5" /> Start chat
+              </Link>
+              <Link
+                to="/app/compare"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-[#002C5F] shadow-xs transition hover:border-[#002C5F] hover:bg-[#F2F7FB]"
+              >
+                <GitCompareArrows className="h-3.5 w-3.5" /> Compare
+              </Link>
+            </div>
           </div>
         </section>
 
-        {/* Minimal Stat Row */}
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {/* Punchy KPI Cards */}
+        <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {stats.map((st) => (
             <div
               key={st.label}
-              className="rounded-2xl border border-[#ECEFF3] bg-[#FBFCFE] p-4 transition hover:border-[#007FA8]/30 hover:bg-white"
+              className="card-punch overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_4px_14px_-4px_rgba(0,44,95,0.08)]"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">{st.label}</span>
-                {st.icon}
+              <div className={`h-1 w-full bg-gradient-to-r ${st.bar}`} />
+              <div className="p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-slate-500">
+                    {st.label}
+                  </span>
+                  <span
+                    className={`flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br ${st.accent} shadow-sm`}
+                  >
+                    {st.icon}
+                  </span>
+                </div>
+                <p className="tabular-nums mt-3 text-3xl font-extrabold tracking-tight text-[#061325]">
+                  {st.value}
+                </p>
               </div>
-              <p className="tabular-nums mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
-                {st.value}
-              </p>
             </div>
           ))}
         </section>
 
         {/* Clean Two-Column Lists */}
-        <div className="grid gap-6 md:grid-cols-2">
-          <section className="rounded-2xl border border-[#ECEFF3] bg-[#FBFCFE] p-5">
-            <div className="mb-3.5 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900">Recent chats</h2>
+        <div className="grid gap-5 md:grid-cols-2">
+          <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_6px_20px_-8px_rgba(0,44,95,0.08)] sm:p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-[15px] font-extrabold tracking-tight text-[#061325]">
+                Recent conversations
+              </h2>
               <Link
                 to="/app/history"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#007FA8] hover:underline"
+                className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F9] px-3 py-1 text-[11px] font-bold text-[#002C5F] transition hover:bg-[#007FA8] hover:text-white"
               >
-                All <ArrowRight className="h-3 w-3" />
+                View all <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             {data.recent_conversations.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E2E8F0] bg-white py-9 text-center">
-                <p className="text-xs font-medium text-slate-500">No chats yet</p>
+              <div className="rounded-xl border border-dashed border-slate-300 bg-[#F7FAFD] py-9 text-center">
+                <p className="text-xs font-semibold text-slate-600">No conversations yet</p>
                 <Link
                   to="/app/chat"
-                  className="mt-1.5 inline-block text-xs font-semibold text-[#007FA8] hover:underline"
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#007FA8] hover:text-[#002C5F] hover:underline"
                 >
-                  Ask your first question
+                  Start a conversation <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
             ) : (
@@ -157,12 +181,12 @@ export const OverviewPage: React.FC = () => {
                     key={conv.id}
                     to="/app/chat"
                     state={{ conversationId: conv.id }}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-transparent bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-[#007FA8]/30"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFD] px-3.5 py-2.5 transition hover:border-[#007FA8]/50 hover:bg-white hover:shadow-xs"
                   >
-                    <p className="truncate text-[12.5px] font-semibold text-slate-800">
+                    <p className="truncate text-[12.5px] font-bold text-slate-800">
                       {conv.title}
                     </p>
-                    <span className="tabular-nums shrink-0 text-[11px] text-slate-400">
+                    <span className="tabular-nums shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-[#002C5F] ring-1 ring-slate-200">
                       {conv.message_count}
                     </span>
                   </Link>
@@ -171,22 +195,24 @@ export const OverviewPage: React.FC = () => {
             )}
           </section>
 
-          <section className="rounded-2xl border border-[#ECEFF3] bg-[#FBFCFE] p-5">
-            <div className="mb-3.5 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900">Brochures</h2>
+          <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_6px_20px_-8px_rgba(0,44,95,0.08)] sm:p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-[15px] font-extrabold tracking-tight text-[#061325]">
+                Brochure library
+              </h2>
               <Link
                 to="/app/documents"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#007FA8] hover:underline"
+                className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F9] px-3 py-1 text-[11px] font-bold text-[#002C5F] transition hover:bg-[#007FA8] hover:text-white"
               >
                 Manage <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             {data.recent_documents.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E2E8F0] bg-white py-9 text-center">
-                <p className="text-xs font-medium text-slate-500">No brochures yet</p>
+              <div className="rounded-xl border border-dashed border-slate-300 bg-[#F7FAFD] py-9 text-center">
+                <p className="text-xs font-semibold text-slate-600">No brochures uploaded</p>
                 <Link
                   to="/app/documents"
-                  className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#007FA8] hover:underline"
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#007FA8] hover:text-[#002C5F] hover:underline"
                 >
                   <Upload className="h-3 w-3" /> Upload PDF
                 </Link>
@@ -196,15 +222,15 @@ export const OverviewPage: React.FC = () => {
                 {data.recent_documents.map((doc) => (
                   <div
                     key={doc.id}
-                    className="flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFD] px-3.5 py-2.5 transition hover:border-[#007FA8]/35 hover:bg-white"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-[12.5px] font-semibold text-slate-800">
+                      <p className="truncate text-[12.5px] font-bold text-[#061325]">
                         {doc.vehicle_model}
                       </p>
-                      <p className="truncate text-[11px] text-slate-400">{doc.file_name}</p>
+                      <p className="truncate text-[11px] text-slate-500">{doc.file_name}</p>
                     </div>
-                    <span className="shrink-0 text-[11px] font-medium text-slate-400">
+                    <span className="tabular-nums shrink-0 rounded-full bg-[#EAF4F9] px-2.5 py-0.5 text-[11px] font-bold text-[#002C5F]">
                       {doc.page_count}p
                     </span>
                   </div>
@@ -214,16 +240,18 @@ export const OverviewPage: React.FC = () => {
           </section>
         </div>
 
-        {/* Clean Model Pills */}
+        {/* Punchy Model Pills */}
         {data.models.length > 0 && (
-          <section>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900">Hyundai models</h2>
+          <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_6px_20px_-8px_rgba(0,44,95,0.08)] sm:p-6">
+            <div className="mb-3.5 flex items-center justify-between">
+              <h2 className="text-[15px] font-extrabold tracking-tight text-[#061325]">
+                Available Hyundai models
+              </h2>
               <Link
                 to="/app/vehicles"
-                className="text-xs font-medium text-[#007FA8] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#007FA8] hover:text-[#002C5F] hover:underline"
               >
-                Explore all
+                Explore all <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -234,7 +262,7 @@ export const OverviewPage: React.FC = () => {
                   state={{
                     starterPrompt: `Tell me about the Hyundai ${m} features, specifications, and variants.`,
                   }}
-                  className="rounded-full border border-[#E6EAF0] bg-[#FBFCFE] px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#007FA8]/40 hover:bg-[#EAF4F9] hover:text-[#002C5F]"
+                  className="rounded-full border border-slate-200 bg-[#F7FAFD] px-3.5 py-1.5 text-xs font-bold text-[#002C5F] transition hover:-translate-y-0.5 hover:border-[#002C5F] hover:bg-[#002C5F] hover:text-white hover:shadow-sm"
                 >
                   {m}
                 </Link>

@@ -137,10 +137,12 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
   const modelOptions = models.length ? models : DEFAULT_HYUNDAI_MODELS;
 
   return (
-    <div className="h-full overflow-y-auto bg-white px-5 py-7 sm:px-9">
+    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#F5F8FC] via-white to-[#F7FAFD] px-5 py-7 sm:px-9">
       <div className="mx-auto max-w-4xl space-y-6">
         {/* Builder Card */}
-        <div className="animate-fade-up rounded-3xl border border-[#ECEFF3] bg-[#FBFCFE] p-6 sm:p-7">
+        <div className="animate-fade-up overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_14px_36px_-14px_rgba(0,44,95,0.14)]">
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#002C5F] via-[#007FA8] to-[#00AAD2]" />
+          <div className="p-6 sm:p-7">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-hyundai-navy">
@@ -269,7 +271,7 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
               type="button"
               onClick={() => runCompare()}
               disabled={loading}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#061325] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#002C5F] active:scale-[0.99] disabled:opacity-50"
+              className="btn-hyundai inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -281,6 +283,7 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
                 </>
               )}
             </button>
+          </div>
           </div>
         </div>
 

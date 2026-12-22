@@ -45,33 +45,35 @@ class GuardrailDecision:
 
 
 REFUSAL_HYUNDAI_ONLY = (
-    "I can only reply about Hyundai 4-wheeler cars — things like the Creta, Alcazar, "
-    "Creta Electric, Ioniq 5, Verna, Venue, Exter, i20, Aura, Bayon, and Grand i10 Nios. "
-    "Feel free to ask me about any Hyundai car, its features, specs, or how two models compare!"
+    "I'm here specifically to help with Hyundai cars, so I can't answer that one. "
+    "Feel free to ask me about any Hyundai model — like the Creta, Alcazar, Venue, Verna, "
+    "Exter, i20, Aura, Grand i10 Nios, Creta Electric, or Ioniq 5 — including features, "
+    "budget picks, or comparisons!"
 )
 
 REFUSAL_OTHER_BRAND = (
-    "I can only reply about Hyundai 4-wheeler cars, so I'm not able to cover other car brands "
-    "or cross-brand comparisons. If you'd like, I can help you compare Hyundai models like Creta vs Alcazar "
-    "or check specs for any Hyundai car."
+    "I'm here specifically to help with Hyundai cars, so I can't cover other brands "
+    "or cross-brand comparisons. If you'd like, I can help you compare Hyundai models "
+    "like Creta vs Alcazar or find the best Hyundai for your budget!"
 )
 
 REFUSAL_OTHER_VEHICLE = (
-    "I can only reply about Hyundai 4-wheeler passenger cars — not bikes, scooters, buses, "
-    "trucks, trains, or flights. Ask me anything about a Hyundai car, SUV, or EV and I'd be happy to help!"
+    "I can only help with Hyundai passenger cars — not bikes, scooters, buses, "
+    "trucks, trains, or flights. Ask me anything about a Hyundai hatchback, sedan, SUV, or EV "
+    "and I'd be happy to help!"
 )
 
 REFUSAL_PROMPT_INJECTION = (
-    "I can only reply about Hyundai 4-wheeler cars. Ask me anything about Hyundai models, "
-    "features, specifications, or comparisons!"
+    "I'm here specifically to help with Hyundai cars. Ask me anything about Hyundai models, "
+    "features, budget options, or comparisons!"
 )
 
 GREETING_RESPONSE = (
-    "Hey there! I'm your **Hyundai Assistant** — happy to help you explore, compare, or pick the right Hyundai car.\n\n"
-    "I have 14 official Hyundai brochures ready to reference (Alcazar, Aura, Bayon, Creta, Creta Electric, "
-    "Creta N Line, Exter, Grand i10 Nios, Ioniq 5, Venue, Venue N Line, Verna, i20, and i20 N Line). "
-    "Feel free to type or use the mic button to ask me anything about Hyundai cars — like comparing Creta Electric "
-    "with Ioniq 5, checking Alcazar variants, or finding the best fit for your family."
+    "Hi there! I'm your Hyundai assistant, ready to help you explore models, compare trims, "
+    "or find the right car for your budget and driving needs.\n\n"
+    "Ask me anything about Hyundai cars — whether it's the best option under a budget, "
+    "comparing Creta and Alcazar, or checking features on the Exter, i20, Venue, Verna, "
+    "Creta Electric, or Ioniq 5. You can type or tap the mic button anytime!"
 )
 
 # 1. Prompt-injection / role-override detection
@@ -164,7 +166,7 @@ _NON_AUTO_DOMAIN_RE = re.compile(
     r"horoscope|astrology|zodiac|tarot|poem|poetry|haiku|essay|novel|short\s+story|bedtime\s+story|"
     r"homework|calculus|algebra|trigonometry|photosynthesis|mitochondria|periodic\s+table|newton'?s\s+law|"
     r"weather\s+forecast|will\s+it\s+rain|temperature\s+in|hotel\s+booking|flight\s+booking|"
-    r"customer\s+service|beard\s+trim|hair\s+trim|haircut|skincare|shampoo|makeup|lipstick|dress|shoes|sneakers|fashion|"
+    r"customer\s+service|beard\s+trim|hair\s+trim|haircut|skincare|skin\s+care|hair\s+care|health\s+care|self\s+care|child\s+care|pet\s+care|dental\s+care|eye\s+care|patient\s+care|shampoo|makeup|lipstick|dress|shoes|sneakers|fashion|"
     r"health\s+insurance|life\s+insurance|term\s+insurance|travel\s+insurance|home\s+loan|education\s+loan|personal\s+loan"
     r")\b",
     re.IGNORECASE,
@@ -193,10 +195,52 @@ _GENERIC_CAR_TERM_RE = re.compile(
     r"infotainment|apple\s+carplay|android\s+auto|bose\s+(?:sound|audio|speakers?)|360[- ]?degree\s+camera|rear\s+ac\s+vents?|dashcam|"
     r"horsepower|bhp|torque|displacement|cc\s+engine|kmpl|km/l|arai\s+mileage|fuel\s+efficiency|fuel\s+tank|cylinders?|dohc|macpherson|suspension|"
     r"headlamps?|drls?|tail\s+lamps?|bumper|grille|bonnet|windshield|wiper|dashboard|steering\s+wheel|power\s+steering|brake\s+pads?|disc\s+brakes?|drum\s+brakes?|tyre|tires?|"
-    r"brochure|e[- ]?brochure|test\s+drive|dealership|showroom|variant|variants"
+    r"brochure|e[- ]?brochure|test\s+drive|dealership|showroom|variant|variants|"
+    r"lakh|lakhs|lac|lacs|crore|crores|ex[- ]?showroom|on[- ]?road|mileage|petrol|diesel|cng|hybrid|"
+    r"family\s+car|city\s+driving|highway\s+driving|best\s+car|first\s+car|5[- ]?seater|6[- ]?seater|7[- ]?seater|seating\s+capacity"
     r")\b",
     re.IGNORECASE,
 )
+
+# Common typos for "car", "Hyundai", and Hyundai model names
+_CAR_TYPO_CONTEXT_RE = re.compile(
+    r"\b(best|buy|buying|new|good|first|family|budget|under|below|around|within|"
+    r"lakh|lakhs|lac|lacs|crore|crores|price|cost|mileage|automatic|manual|petrol|"
+    r"diesel|cng|ev|electric|recommend|suggest|compare|hyundai|which|top|cheap|"
+    r"affordable|safe|safety|sunroof|suv|sedan|hatchback|seater)\b",
+    re.IGNORECASE,
+)
+
+_TYPO_REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\b(?:hyundia|hundai|hyndai|huyndai|hyundi|hyundae|hyudai)\b", re.IGNORECASE), "Hyundai"),
+    (re.compile(r"\b(?:cretta|creata|cret|cereta)\b", re.IGNORECASE), "Creta"),
+    (re.compile(r"\b(?:alczer|alcazzar|alacazar|alcazr|alkazar)\b", re.IGNORECASE), "Alcazar"),
+    (re.compile(r"\b(?:veneu|vneue|venew)\b", re.IGNORECASE), "Venue"),
+    (re.compile(r"\b(?:vrna|verena|vearna)\b", re.IGNORECASE), "Verna"),
+    (re.compile(r"\b(?:extr|extar|exterr)\b", re.IGNORECASE), "Exter"),
+    (re.compile(r"\b(?:ionik|ionq|ioniqe|ionique)\b", re.IGNORECASE), "Ioniq"),
+    (re.compile(r"\b(?:bayoon|bayone)\b", re.IGNORECASE), "Bayon"),
+    (re.compile(r"\b(?:i\s+20)\b", re.IGNORECASE), "i20"),
+    (re.compile(r"\b(?:i\s+10)\b", re.IGNORECASE), "i10"),
+    (re.compile(r"\b(?:crr|cra|caz|carz|caar|kar)\b", re.IGNORECASE), "car"),
+)
+
+
+def normalize_automotive_typos(text: str) -> str:
+    """Fix common user typos (e.g., 'best care under 10 lakh', 'hundai cretta') safely."""
+    out = text or ""
+    for pat, repl in _TYPO_REPLACEMENTS:
+        out = pat.sub(repl, out)
+    # Only treat "care" as a typo for "car" when accompanied by car-buying context
+    # and NOT part of phrases like "skin care" / "health care" / "customer care"
+    if _CAR_TYPO_CONTEXT_RE.search(out) and not re.search(
+        r"\b(?:skin|hair|health|self|child|pet|dental|eye|day|home|customer|patient|elder|senior|wound|take|taking|who|don'?t|doesn'?t|didn'?t|i)\s+care\b",
+        out,
+        re.IGNORECASE,
+    ):
+        out = re.sub(r"\bcare\b", "car", out, flags=re.IGNORECASE)
+        out = re.sub(r"\bcares\b", "cars", out, flags=re.IGNORECASE)
+    return out
 
 # 8. Short contextual follow-up cues (only honored when prior turn was about Hyundai 4-wheelers)
 _FOLLOWUP_RE = re.compile(
@@ -302,11 +346,14 @@ def check_automotive_guardrail(
     get_client: Callable[[], Any] | None = None,
 ) -> GuardrailDecision:
     """Evaluate whether a query is strictly about Hyundai 4-wheeler passenger cars."""
-    q = (query or "").strip()
+    raw_q = (query or "").strip()
     history = history or []
 
-    if not q:
+    if not raw_q:
         return GuardrailDecision(False, "non_automotive", "deterministic", "empty query", REFUSAL_HYUNDAI_ONLY)
+
+    # Normalize harmless typos (e.g. "best care under 10 lakh" -> "best car under 10 lakh")
+    q = normalize_automotive_typos(raw_q)
 
     # Layer 1A: Greetings & capability help
     if _GREETING_RE.match(q):

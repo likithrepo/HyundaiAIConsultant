@@ -173,13 +173,13 @@ export const MarketPage: React.FC<Props> = ({ onPublishedToRag }) => {
   }
 
   return (
-    <div className="h-full overflow-y-auto bg-white px-5 py-7 sm:px-9">
+    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#F5F8FC] via-white to-[#F7FAFD] px-5 py-7 sm:px-9">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-hyundai-navy">
-              <BarChart3 className="h-5 w-5 text-hyundai-active" /> Used Car Market Analytics
+            <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#061325]">
+              <BarChart3 className="h-6 w-6 text-[#007FA8]" /> Used Car Market Analytics
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
               Upload your Hyundai CSV dataset to clean anomalies, analyze UK used-car prices (£)

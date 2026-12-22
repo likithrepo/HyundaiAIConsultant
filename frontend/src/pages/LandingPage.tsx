@@ -16,38 +16,38 @@ import { BrandMark } from '../components/BrandMark';
 
 const FEATURES = [
   {
-    icon: <Car className="h-5 w-5 text-[#007FA8]" />,
-    bg: 'bg-[#EAF4F9]',
+    icon: <Car className="h-5 w-5 text-white" />,
+    bg: 'bg-gradient-to-br from-[#002C5F] to-[#00558F] shadow-md shadow-[#002C5F]/25',
     title: 'Explore Hyundai cars',
     desc: 'Ask about specs, features, trims, and safety across the Hyundai lineup in plain English.',
   },
   {
-    icon: <GitCompareArrows className="h-5 w-5 text-[#002C5F]" />,
-    bg: 'bg-[#EEF2F7]',
+    icon: <GitCompareArrows className="h-5 w-5 text-white" />,
+    bg: 'bg-gradient-to-br from-[#007FA8] to-[#00AAD2] shadow-md shadow-[#007FA8]/25',
     title: 'Clear comparisons',
     desc: 'Compare Alcazar vs Creta, Creta Electric vs Ioniq 5, or trims side by side.',
   },
   {
-    icon: <Mic className="h-5 w-5 text-[#008B9A]" />,
-    bg: 'bg-[#E6F5F7]',
+    icon: <Mic className="h-5 w-5 text-white" />,
+    bg: 'bg-gradient-to-br from-[#006978] to-[#008B9A] shadow-md shadow-[#008B9A]/25',
     title: 'Voice & text chat',
     desc: 'Type naturally or tap the microphone to ask your question and listen to replies.',
   },
   {
-    icon: <ShieldCheck className="h-5 w-5 text-[#007FA8]" />,
-    bg: 'bg-[#EAF4F9]',
+    icon: <ShieldCheck className="h-5 w-5 text-white" />,
+    bg: 'bg-gradient-to-br from-[#002C5F] to-[#007FA8] shadow-md shadow-[#002C5F]/25',
     title: 'Hyundai-focused',
     desc: 'Stays centered strictly on Hyundai cars so every answer is relevant to your search.',
   },
   {
-    icon: <BookOpenCheck className="h-5 w-5 text-[#002C5F]" />,
-    bg: 'bg-[#EEF2F7]',
+    icon: <BookOpenCheck className="h-5 w-5 text-white" />,
+    bg: 'bg-gradient-to-br from-[#005E82] to-[#00AAD2] shadow-md shadow-[#007FA8]/25',
     title: 'Brochure citations',
     desc: 'Verified details link straight back to the matching official brochure page.',
   },
   {
-    icon: <MailCheck className="h-5 w-5 text-[#008B9A]" />,
-    bg: 'bg-[#E6F5F7]',
+    icon: <MailCheck className="h-5 w-5 text-white" />,
+    bg: 'bg-gradient-to-br from-[#061325] to-[#002C5F] shadow-md shadow-[#061325]/25',
     title: 'Private accounts',
     desc: 'Simple email verification keeps your saved chats and uploaded brochures private.',
   },
@@ -56,19 +56,19 @@ const FEATURES = [
 const STEPS = [
   {
     num: '01',
-    icon: <UploadCloud className="h-5 w-5 text-[#007FA8]" />,
+    icon: <UploadCloud className="h-5 w-5 text-white" />,
     title: '14 brochures ready',
     desc: 'Start immediately with preloaded Hyundai brochures or upload your own PDFs.',
   },
   {
     num: '02',
-    icon: <FileSearch className="h-5 w-5 text-[#002C5F]" />,
+    icon: <FileSearch className="h-5 w-5 text-white" />,
     title: 'Ask naturally',
     desc: 'Chat or speak like you would with a friendly showroom advisor.',
   },
   {
     num: '03',
-    icon: <BookOpenCheck className="h-5 w-5 text-[#008B9A]" />,
+    icon: <BookOpenCheck className="h-5 w-5 text-white" />,
     title: 'Compare with confidence',
     desc: 'See clear takeaways, clean tables, and exact brochure page references.',
   },
@@ -95,19 +95,19 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-slate-800">
       {/* Minimal Light Header */}
-      <header className="sticky top-0 z-40 border-b border-[#ECEFF3] bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandMark size="sm" />
             <div>
-              <p className="text-[13px] font-extrabold leading-tight tracking-[0.08em] text-[#002C5F]">
+              <p className="text-[13px] font-extrabold leading-tight tracking-[0.09em] text-[#002C5F]">
                 HYUNDAI
               </p>
-              <p className="text-[10px] font-medium text-slate-500">Showroom Assistant</p>
+              <p className="text-[10px] font-semibold text-[#007FA8]">Showroom Assistant</p>
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-7 text-[13px] font-medium text-slate-600 md:flex">
+          <nav className="hidden items-center gap-7 text-[13px] font-semibold text-slate-600 md:flex">
             <a href="#features" className="transition hover:text-[#002C5F]">
               Features
             </a>
@@ -122,13 +122,13 @@ export const LandingPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <Link
               to="/login"
-              className="rounded-full border border-[#E6EAF0] bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#002C5F] sm:text-[13px]"
+              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#002C5F]/40 hover:text-[#002C5F] sm:text-[13px]"
             >
               Sign in
             </Link>
             <Link
               to="/register"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#061325] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#002C5F] sm:text-[13px]"
+              className="btn-hyundai inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold sm:text-[13px]"
             >
               Get started <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -136,91 +136,106 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Clean Light Hero with Subtle Hyundai Glow */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#F7F9FC] via-white to-white">
-        <div className="pointer-events-none absolute -right-24 top-0 h-[420px] w-[420px] rounded-full bg-[#00AAD2]/[0.08] blur-[100px]" />
-        <div className="pointer-events-none absolute -left-24 bottom-0 h-[360px] w-[360px] rounded-full bg-[#002C5F]/[0.05] blur-[90px]" />
+      {/* Punchy Light Hero with Rich Hyundai Accents */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#EEF5FA] via-white to-[#F4F8FC]">
+        <div className="bg-dot-light pointer-events-none absolute inset-0 opacity-60" />
+        <div className="pointer-events-none absolute -right-20 -top-10 h-[440px] w-[440px] rounded-full bg-[#00AAD2]/[0.16] blur-[100px]" />
+        <div className="pointer-events-none absolute -left-24 bottom-0 h-[380px] w-[380px] rounded-full bg-[#002C5F]/[0.10] blur-[95px]" />
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1.12fr_0.88fr] lg:py-24">
           <div className="animate-fade-up">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#002C5F] shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
-              <Sparkles className="h-3.5 w-3.5 text-[#007FA8]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#007FA8]/25 bg-white px-3.5 py-1.5 text-[11px] font-bold text-[#002C5F] shadow-[0_4px_14px_-4px_rgba(0,44,95,0.12)]">
+              <Sparkles className="h-3.5 w-3.5 text-[#00AAD2]" />
               Explore. Compare. Choose your Hyundai.
             </span>
-            <h1 className="mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl lg:text-[52px]">
-              A simpler way to explore{' '}
-              <span className="text-[#002C5F]">Hyundai.</span>
+            <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-[#061325] sm:text-5xl lg:text-[54px]">
+              A smarter way to explore{' '}
+              <span className="text-hyundai-gradient">Hyundai.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-[17px]">
-              Your friendly Hyundai Assistant preloaded with 14 official brochures — check
-              specifications, compare models side by side, and ask questions by voice or chat.
+              Your official-brochure Hyundai guide preloaded with 14 models — compare
+              specifications, trims, safety, and EVs side by side by voice or chat.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/register"
-                className="inline-flex items-center gap-2 rounded-full bg-[#061325] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#002C5F]"
+                className="btn-hyundai inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold"
               >
                 Create free account <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 rounded-full border border-[#E6EAF0] bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#002C5F]"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-[#002C5F] shadow-sm transition hover:border-[#002C5F] hover:bg-[#F4F8FC]"
               >
                 Sign in
               </Link>
             </div>
-          </div>
-
-          {/* Clean Light Preview Card */}
-          <div className="animate-fade-up rounded-3xl border border-[#ECEFF3] bg-white p-6 shadow-[0_16px_48px_rgba(15,23,42,0.06)]">
-            <div className="mb-4 flex items-center justify-between border-b border-[#F0F2F6] pb-3">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Sample chat
+            <div className="mt-7 flex flex-wrap items-center gap-5 text-xs font-semibold text-slate-600">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#00AAD2]" /> 14 Official PDFs Ready
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Brochure verified
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#002C5F]" /> Side-by-Side Comparisons
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" /> Voice &amp; Page Citations
               </span>
             </div>
+          </div>
 
-            <div className="space-y-3 text-xs">
-              <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-[#061325] px-4 py-2.5 font-medium text-white">
-                Compare Alcazar and Creta engines, seating, and safety.
+          {/* Punchy Preview Card */}
+          <div className="animate-fade-up overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-16px_rgba(0,44,95,0.18)]">
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#002C5F] via-[#007FA8] to-[#00AAD2]" />
+            <div className="p-6">
+              <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#002C5F]">
+                  Live Consultation Preview
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Brochure verified
+                </span>
               </div>
-              <div className="rounded-2xl rounded-tl-sm border border-[#ECEFF3] bg-[#FBFCFE] p-4 text-slate-700">
-                <p className="text-[12.5px] leading-relaxed text-slate-700">
-                  Go with <strong className="text-slate-900">Alcazar</strong> if you want 6 or 7
-                  seats and extra space, or <strong className="text-slate-900">Creta</strong> for a
-                  nimbler 5-seater SUV.
-                </p>
-                <div className="mt-3 overflow-hidden rounded-xl border border-[#E6EAF0] bg-white text-[11px]">
-                  <div className="grid grid-cols-3 bg-[#F7F8FA] px-3 py-2 font-bold text-[#002C5F]">
-                    <span>Spec</span>
-                    <span>Alcazar</span>
-                    <span>Creta</span>
-                  </div>
-                  <div className="grid grid-cols-3 border-t border-[#F0F2F6] px-3 py-2">
-                    <span className="font-medium text-slate-500">Seating</span>
-                    <span>6 / 7 Seats</span>
-                    <span>5 Seats</span>
-                  </div>
-                  <div className="grid grid-cols-3 border-t border-[#F0F2F6] px-3 py-2">
-                    <span className="font-medium text-slate-500">Wheelbase</span>
-                    <span>2,760 mm</span>
-                    <span>2,610 mm</span>
-                  </div>
-                  <div className="grid grid-cols-3 border-t border-[#F0F2F6] px-3 py-2">
-                    <span className="font-medium text-slate-500">Airbags</span>
-                    <span>6 Standard</span>
-                    <span>6 Standard</span>
-                  </div>
+
+              <div className="space-y-3 text-xs">
+                <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#061325] to-[#002C5F] px-4 py-2.5 font-semibold text-white shadow-sm">
+                  Compare Alcazar and Creta engines, seating, and safety.
                 </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  <span className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-0.5 text-[10px] font-medium text-slate-600">
-                    <span className="font-bold text-[#007FA8]">S1</span> Alcazar p.1
-                  </span>
-                  <span className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-0.5 text-[10px] font-medium text-slate-600">
-                    <span className="font-bold text-[#007FA8]">S2</span> Creta p.1
-                  </span>
+                <div className="rounded-2xl rounded-tl-sm border border-slate-200/80 bg-[#F7FAFD] p-4 text-slate-700">
+                  <p className="text-[12.5px] leading-relaxed text-slate-700">
+                    Go with <strong className="text-[#002C5F]">Alcazar</strong> if you want 6 or 7
+                    seats and extra space, or <strong className="text-[#002C5F]">Creta</strong> for a
+                    nimbler 5-seater SUV.
+                  </p>
+                  <div className="mt-3 overflow-hidden rounded-xl border border-[#C9D8E6] bg-white text-[11px] shadow-xs">
+                    <div className="grid grid-cols-3 bg-gradient-to-r from-[#061325] to-[#002C5F] px-3 py-2 font-bold text-white">
+                      <span>Spec</span>
+                      <span>Alcazar</span>
+                      <span>Creta</span>
+                    </div>
+                    <div className="grid grid-cols-3 border-t border-slate-100 px-3 py-2">
+                      <span className="font-bold text-[#002C5F]">Seating</span>
+                      <span className="font-medium">6 / 7 Seats</span>
+                      <span className="font-medium">5 Seats</span>
+                    </div>
+                    <div className="grid grid-cols-3 border-t border-slate-100 bg-[#F6F9FC] px-3 py-2">
+                      <span className="font-bold text-[#002C5F]">Wheelbase</span>
+                      <span className="font-medium">2,760 mm</span>
+                      <span className="font-medium">2,610 mm</span>
+                    </div>
+                    <div className="grid grid-cols-3 border-t border-slate-100 px-3 py-2">
+                      <span className="font-bold text-[#002C5F]">Airbags</span>
+                      <span className="font-medium">6 Standard</span>
+                      <span className="font-medium">6 Standard</span>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <span className="rounded-full border border-[#007FA8]/30 bg-[#EAF4F9] px-2.5 py-0.5 text-[10px] font-bold text-[#002C5F]">
+                      <span className="text-[#007FA8]">S1</span> Alcazar p.1
+                    </span>
+                    <span className="rounded-full border border-[#007FA8]/30 bg-[#EAF4F9] px-2.5 py-0.5 text-[10px] font-bold text-[#002C5F]">
+                      <span className="text-[#007FA8]">S2</span> Creta p.1
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -229,14 +244,14 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Features */}
-      <section id="features" className="border-t border-[#F0F2F6] bg-[#FBFCFE] py-20">
+      <section id="features" className="border-t border-slate-200/80 bg-[#F6F9FC] py-20">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mx-auto max-w-xl text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#007FA8]">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#007FA8]">
               Features
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-              Simple, clear, and helpful
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#061325] sm:text-4xl">
+              Built for sharper car decisions
             </h2>
           </div>
 
@@ -244,13 +259,13 @@ export const LandingPage: React.FC = () => {
             {FEATURES.map((feat) => (
               <div
                 key={feat.title}
-                className="rounded-2xl border border-[#ECEFF3] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#007FA8]/30 hover:shadow-[0_8px_24px_rgba(0,44,95,0.05)]"
+                className="card-punch rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_2px_10px_rgba(0,44,95,0.04)] hover:border-[#007FA8]/40"
               >
-                <div className={`mb-4 flex h-10 w-10 items-center justify-center rounded-xl ${feat.bg}`}>
+                <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${feat.bg}`}>
                   {feat.icon}
                 </div>
-                <h3 className="text-[15px] font-bold text-slate-900">{feat.title}</h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">{feat.desc}</p>
+                <h3 className="text-[15px] font-bold text-[#061325]">{feat.title}</h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">{feat.desc}</p>
               </div>
             ))}
           </div>
@@ -258,13 +273,13 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="border-t border-[#F0F2F6] bg-white py-20">
+      <section id="how-it-works" className="border-t border-slate-200/70 bg-white py-20">
         <div className="mx-auto max-w-6xl px-5">
           <div className="mx-auto max-w-xl text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#007FA8]">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#007FA8]">
               How it works
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#061325] sm:text-4xl">
               From brochure to answer in seconds
             </h2>
           </div>
@@ -273,34 +288,35 @@ export const LandingPage: React.FC = () => {
             {STEPS.map((st) => (
               <div
                 key={st.num}
-                className="rounded-2xl border border-[#ECEFF3] bg-[#FBFCFE] p-6"
+                className="card-punch relative overflow-hidden rounded-2xl border border-slate-200/90 bg-[#F8FAFD] p-6"
               >
                 <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-[#ECEFF3]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#002C5F] to-[#007FA8] shadow-md shadow-[#002C5F]/20">
                     {st.icon}
                   </div>
-                  <span className="tabular-nums text-xl font-extrabold text-slate-200">
+                  <span className="tabular-nums text-2xl font-extrabold text-[#002C5F]/15">
                     {st.num}
                   </span>
                 </div>
-                <h3 className="text-[15px] font-bold text-slate-900">{st.title}</h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">{st.desc}</p>
+                <h3 className="text-[15px] font-bold text-[#061325]">{st.title}</h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">{st.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Lineup Strip */}
-      <section id="lineup" className="border-t border-[#F0F2F6] bg-[#FBFCFE] py-16">
+      {/* Punchy Lineup Showcase Band */}
+      <section id="lineup" className="border-t border-slate-200/70 bg-[#F6F9FC] py-16">
         <div className="mx-auto max-w-6xl px-5">
-          <div className="rounded-3xl border border-[#ECEFF3] bg-white p-8 shadow-[0_8px_30px_rgba(15,23,42,0.03)] sm:p-10">
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061325] via-[#002C5F] to-[#00588F] p-8 text-white shadow-[0_24px_56px_-16px_rgba(0,44,95,0.4)] sm:p-10">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#00AAD2]/25 blur-3xl" />
+            <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-center">
               <div className="max-w-sm">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#007FA8]">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#4CD4F0]">
                   Included lineup
                 </p>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+                <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   14 official brochures ready
                 </h2>
               </div>
@@ -308,7 +324,7 @@ export const LandingPage: React.FC = () => {
                 {LINEUP.map((model) => (
                   <span
                     key={model}
-                    className="rounded-full border border-[#E6EAF0] bg-[#FBFCFE] px-3.5 py-1.5 text-xs font-medium text-slate-700"
+                    className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
                   >
                     {model}
                   </span>

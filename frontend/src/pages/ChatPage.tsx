@@ -1,19 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle,
   ArrowUp,
-  BookOpen,
   Car,
   Check,
-  CheckCircle2,
   Copy,
   FileText,
   GitCompareArrows,
   Loader2,
   Mic,
   MicOff,
-  ShieldAlert,
   SlidersHorizontal,
   Sparkles,
   Volume2,
@@ -41,23 +37,23 @@ interface Props {
 
 const WELCOME_CARDS = [
   {
-    icon: <Car className="h-5 w-5 text-[#007FA8]" />,
-    iconBg: 'bg-[#EAF4F9]',
+    icon: <Car className="h-5 w-5 text-white" />,
+    iconBg: 'bg-gradient-to-br from-[#002C5F] to-[#00558F] shadow-md shadow-[#002C5F]/25',
     title: 'Explore Hyundai cars',
     desc: 'Check specs, features, trims, and safety across the lineup.',
     prompt: 'Tell me about the key features, engines, and variants of the Hyundai Alcazar.',
   },
   {
-    icon: <GitCompareArrows className="h-5 w-5 text-[#002C5F]" />,
-    iconBg: 'bg-[#EEF2F7]',
+    icon: <GitCompareArrows className="h-5 w-5 text-white" />,
+    iconBg: 'bg-gradient-to-br from-[#007FA8] to-[#00AAD2] shadow-md shadow-[#007FA8]/25',
     title: 'Compare models',
     desc: 'Side-by-side breakdown of Creta, Alcazar, EVs, and more.',
     prompt:
       'Compare the Hyundai Alcazar and Hyundai Creta across engines, dimensions, seating, safety, comfort, and technology.',
   },
   {
-    icon: <Sparkles className="h-5 w-5 text-[#008B9A]" />,
-    iconBg: 'bg-[#E6F5F7]',
+    icon: <Sparkles className="h-5 w-5 text-white" />,
+    iconBg: 'bg-gradient-to-br from-[#006978] to-[#008B9A] shadow-md shadow-[#008B9A]/25',
     title: 'Find my Hyundai',
     desc: 'Tell me your needs and I will recommend the best fit.',
     prompt:
@@ -322,44 +318,6 @@ export const ChatPage: React.FC<Props> = ({
     return ['Compare Creta Electric vs Ioniq 5', 'Compare Alcazar vs Creta'];
   };
 
-  const renderSupportBadge = (msg: ChatMessage) => {
-    const status = msg.metadata?.support_status;
-    if (!status || msg.metadata?.intent === 'greeting') return null;
-    if (status === 'supported') {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
-          <CheckCircle2 className="h-3 w-3" /> Brochure verified
-        </span>
-      );
-    }
-    if (status === 'web_fallback') {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F9] px-2.5 py-0.5 text-[11px] font-medium text-[#005E82]">
-          <Sparkles className="h-3 w-3" /> General info · Not from brochure
-        </span>
-      );
-    }
-    if (status === 'partial') {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
-          <AlertTriangle className="h-3 w-3" /> Partial brochure details
-        </span>
-      );
-    }
-    if (msg.metadata?.intent === 'off_topic') {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-          <ShieldAlert className="h-3 w-3" /> Hyundai Assistant
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-medium text-rose-700">
-        <ShieldAlert className="h-3 w-3" /> Not in brochures
-      </span>
-    );
-  };
-
   return (
     <div className="flex h-full flex-col bg-white">
       {/* Main Message Canvas */}
@@ -382,38 +340,46 @@ export const ChatPage: React.FC<Props> = ({
             /* Clean SETO-inspired Centered Welcome */
             <div className="animate-fade-up my-auto flex flex-col items-center py-8 text-center">
               <div className="relative mb-6 flex h-20 w-20 items-center justify-center">
-                <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-[#00AAD2]/25 via-[#007FA8]/20 to-[#002C5F]/15 blur-xl" />
+                <div className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-tr from-[#00AAD2]/35 via-[#007FA8]/25 to-[#002C5F]/20 blur-xl" />
                 <div className="relative">
                   <BrandMark size="lg" />
                 </div>
               </div>
 
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                Welcome, <span className="text-[#002C5F]">{firstName}!</span>
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#061325] sm:text-4xl">
+                {firstName.toLowerCase() === 'showroom' ? (
+                  <>
+                    Welcome <span className="text-hyundai-gradient">back!</span>
+                  </>
+                ) : (
+                  <>
+                    Welcome, <span className="text-hyundai-gradient">{firstName}!</span>
+                  </>
+                )}
               </h1>
-              <p className="mt-2.5 text-sm text-slate-500 sm:text-[15px]">
+              <p className="mt-2.5 text-sm font-medium text-slate-500 sm:text-[15px]">
                 How can I help you explore Hyundai today?
               </p>
 
-              {/* 3 Clean Minimal Action Cards */}
-              <div className="mt-10 grid w-full gap-3.5 sm:grid-cols-3">
+              {/* 3 Punchy Action Cards */}
+              <div className="mt-10 grid w-full gap-4 sm:grid-cols-3">
                 {WELCOME_CARDS.map((card) => (
                   <button
                     key={card.title}
                     type="button"
                     onClick={() => handleSend(card.prompt)}
                     disabled={sending}
-                    className="group flex flex-col items-start rounded-2xl border border-[#ECEFF3] bg-[#FBFCFE] p-5 text-left transition hover:-translate-y-0.5 hover:border-[#007FA8]/35 hover:bg-white hover:shadow-[0_8px_24px_rgba(0,44,95,0.06)]"
+                    className="card-punch group flex flex-col items-start rounded-2xl border border-slate-200/90 bg-white p-5 text-left shadow-[0_4px_14px_-4px_rgba(0,44,95,0.08)] hover:border-[#007FA8]/50"
                   >
                     <div
-                      className={`mb-4 flex h-10 w-10 items-center justify-center rounded-xl ${card.iconBg}`}
+                      className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${card.iconBg}`}
                     >
                       {card.icon}
                     </div>
-                    <p className="text-[13.5px] font-bold text-slate-900 group-hover:text-[#002C5F]">
+                    <p className="text-[14px] font-bold text-[#061325] group-hover:text-[#002C5F]">
                       {card.title}
                     </p>
-                    <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500">
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-slate-600">
                       {card.desc}
                     </p>
                   </button>
@@ -442,8 +408,8 @@ export const ChatPage: React.FC<Props> = ({
                     <div
                       className={`min-w-0 max-w-[92%] sm:max-w-[85%] ${
                         isUser
-                          ? 'rounded-2xl rounded-tr-sm bg-[#061325] px-4 py-2.5 text-white'
-                          : 'rounded-2xl rounded-tl-sm border border-[#ECEFF3] bg-[#FBFCFE] px-5 py-4 text-slate-800'
+                          ? 'rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#061325] to-[#002C5F] px-4 py-2.5 text-white shadow-[0_6px_16px_-6px_rgba(0,44,95,0.35)]'
+                          : 'rounded-2xl rounded-tl-sm border border-slate-200/90 bg-white px-5 py-4 text-slate-800 shadow-[0_4px_14px_-6px_rgba(0,44,95,0.08)]'
                       }`}
                     >
                       {isUser ? (
@@ -452,66 +418,62 @@ export const ChatPage: React.FC<Props> = ({
                         </p>
                       ) : (
                         <>
-                          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                              {renderSupportBadge(msg)}
-                            </div>
-                            <div className="flex items-center gap-1">
-                              {isStreaming && (
-                                <button
-                                  type="button"
-                                  onClick={stopStreamingReveal}
-                                  className="rounded-lg bg-[#EAF4F9] px-2 py-1 text-[11px] font-semibold text-[#002C5F] transition hover:bg-[#002C5F] hover:text-white"
-                                >
-                                  Show full
-                                </button>
+                          <div className="mb-2 flex items-center justify-end gap-1">
+                            {isStreaming && (
+                              <button
+                                type="button"
+                                onClick={stopStreamingReveal}
+                                className="rounded-lg bg-[#EAF4F9] px-2 py-1 text-[11px] font-semibold text-[#002C5F] transition hover:bg-[#002C5F] hover:text-white"
+                              >
+                                Show full
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => toggleReadAloud(msg.id, msg.content)}
+                              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
+                                speakingId === msg.id
+                                  ? 'bg-[#EAF4F9] text-[#007FA8]'
+                                  : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'
+                              }`}
+                              title={speakingId === msg.id ? 'Stop reading' : 'Listen'}
+                            >
+                              {speakingId === msg.id ? (
+                                <>
+                                  <VolumeX className="h-3.5 w-3.5" />
+                                  <span className="hidden sm:inline">Stop</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Volume2 className="h-3.5 w-3.5" />
+                                  <span className="hidden sm:inline">Listen</span>
+                                </>
                               )}
-                              <button
-                                type="button"
-                                onClick={() => toggleReadAloud(msg.id, msg.content)}
-                                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
-                                  speakingId === msg.id
-                                    ? 'bg-[#EAF4F9] text-[#007FA8]'
-                                    : 'text-slate-400 hover:bg-white hover:text-slate-700'
-                                }`}
-                                title={speakingId === msg.id ? 'Stop reading' : 'Listen'}
-                              >
-                                {speakingId === msg.id ? (
-                                  <>
-                                    <VolumeX className="h-3.5 w-3.5" />
-                                    <span className="hidden sm:inline">Stop</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Volume2 className="h-3.5 w-3.5" />
-                                    <span className="hidden sm:inline">Listen</span>
-                                  </>
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleCopy(msg.id, msg.content)}
-                                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-400 transition hover:bg-white hover:text-slate-700"
-                                title="Copy"
-                              >
-                                {copiedId === msg.id ? (
-                                  <>
-                                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                                    <span className="text-emerald-600">Copied</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy className="h-3.5 w-3.5" />
-                                    <span className="hidden sm:inline">Copy</span>
-                                  </>
-                                )}
-                              </button>
-                            </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(msg.id, msg.content)}
+                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                              title="Copy"
+                            >
+                              {copiedId === msg.id ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                  <span className="text-emerald-600">Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3.5 w-3.5" />
+                                  <span className="hidden sm:inline">Copy</span>
+                                </>
+                              )}
+                            </button>
                           </div>
 
                           <MarkdownMessage
                             content={displayedContent}
                             citations={msg.citations}
+                            showCitations={false}
                             onSelectCitation={(_, idx) => openCitation(msg.citations, idx)}
                           />
                           {isStreaming && (
@@ -519,40 +481,6 @@ export const ChatPage: React.FC<Props> = ({
                               aria-hidden="true"
                               className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-[#007FA8] align-middle"
                             />
-                          )}
-
-                          {/* Clean Sources Footer */}
-                          {msg.citations && msg.citations.length > 0 && (
-                            <div className="mt-4 border-t border-[#ECEFF3] pt-3">
-                              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                                <BookOpen className="h-3.5 w-3.5 text-[#007FA8]" /> Sources
-                              </p>
-                              <div className="flex flex-wrap gap-1.5">
-                                {msg.citations.slice(0, 6).map((cit, idx) => (
-                                  <button
-                                    key={cit.chunk_id}
-                                    type="button"
-                                    onClick={() => openCitation(msg.citations, idx)}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-[#007FA8]/50 hover:text-[#002C5F]"
-                                  >
-                                    <span className="font-bold text-[#007FA8]">S{idx + 1}</span>
-                                    <span>{cit.vehicle_model}</span>
-                                    <span className="tabular-nums text-slate-400">
-                                      p.{cit.page_number}
-                                    </span>
-                                  </button>
-                                ))}
-                                {msg.citations.length > 6 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => openCitation(msg.citations, 0)}
-                                    className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#007FA8]"
-                                  >
-                                    +{msg.citations.length - 6} more
-                                  </button>
-                                )}
-                              </div>
-                            </div>
                           )}
 
                           {/* Subtle Follow-up Suggestions */}
@@ -664,10 +592,10 @@ export const ChatPage: React.FC<Props> = ({
               e.preventDefault();
               handleSend();
             }}
-            className={`rounded-3xl border bg-[#FBFCFE] p-3 shadow-[0_4px_24px_rgba(15,23,42,0.05)] transition focus-within:bg-white ${
+            className={`rounded-3xl border bg-white p-3 shadow-[0_10px_30px_-10px_rgba(0,44,95,0.14)] transition ${
               listening
                 ? 'border-rose-400 ring-4 ring-rose-100'
-                : 'border-[#E6EAF0] focus-within:border-[#007FA8]/50 focus-within:ring-4 focus-within:ring-[#007FA8]/[0.08]'
+                : 'border-slate-200/90 focus-within:border-[#007FA8] focus-within:ring-4 focus-within:ring-[#00AAD2]/15'
             }`}
           >
             <textarea
@@ -740,7 +668,7 @@ export const ChatPage: React.FC<Props> = ({
                 <button
                   type="submit"
                   disabled={!input.trim() || sending}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#061325] text-white transition hover:bg-[#002C5F] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
+                  className="btn-hyundai flex h-9 w-9 shrink-0 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-35"
                   aria-label="Send message"
                 >
                   {sending ? (

@@ -7,6 +7,7 @@ interface Props {
   content: string;
   citations?: Citation[];
   onSelectCitation?: (citation: Citation, index: number) => void;
+  showCitations?: boolean;
 }
 
 /**
@@ -69,12 +70,29 @@ function renderCellChildren(node: React.ReactNode): React.ReactNode {
  * Renders structured assistant Markdown (tables, headings, bullets) and turns inline [S#]
  * tags into interactive citation pill buttons linked to retrieved brochure chunks.
  */
-export const MarkdownMessage: React.FC<Props> = ({ content, citations = [], onSelectCitation }) => {
-  // Normalize accidental HTML <br> tags outside tables into real line breaks,
-  // and preserve a safe marker inside tables so our custom `td` renderer formats them cleanly.
-  const normalized = content
-    .replace(/\u2022/g, '•')
-    .replace(/\[S(\d+)\]/g, (_, num) => `[[S${num}]](#cite-${num})`);
+export const MarkdownMessage: React.FC<Props> = ({
+  content,
+  citations = [],
+  onSelectCitation,
+  showCitations = true,
+}) => {
+  // Normalize accidental HTML <br> tags outside tables into real line breaks.
+  // When showCitations is false (natural chat interface), strip inline [S#], [W#],
+  // (Page #) tags and legacy source notices so replies read cleanly like natural chat.
+  let prepared = content.replace(/\u2022/g, '•');
+  if (!showCitations) {
+    prepared = prepared
+      .replace(/^\s*>\s*\*\*Not from uploaded brochure:\*\*[^\n]*\n*/gim, '')
+      .replace(/\n*>\s*\*?Compiled directly from[^\n]*\*?\s*$/gim, '')
+      .replace(/^#{1,4}\s*Hyundai Brochure Consultant Response\s*\n*/gim, '')
+      .replace(/\s*\[(?:S|W)\d+\]/gi, '')
+      .replace(/\s*\((?:Page|Pg\.?|p\.?)\s*\d+(?:\s*[-–]\s*\d+)?\)/gi, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+  const normalized = showCitations
+    ? prepared.replace(/\[S(\d+)\]/g, (_, num) => `[[S${num}]](#cite-${num})`)
+    : prepared;
 
   return (
     <div className="consultant-prose text-sm text-slate-800">

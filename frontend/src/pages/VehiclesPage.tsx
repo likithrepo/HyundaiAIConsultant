@@ -48,28 +48,28 @@ export const VehiclesPage: React.FC = () => {
   }, [vehicles, search, categoryFilter]);
 
   return (
-    <div className="h-full overflow-y-auto bg-white px-5 py-7 sm:px-9">
+    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#F5F8FC] via-white to-[#F7FAFD] px-5 py-7 sm:px-9">
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#061325]">
               Vehicles
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500">
+            <p className="mt-0.5 text-sm text-slate-600">
               Explore Hyundai models and trims from your brochures.
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate('/app/documents')}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#061325] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#002C5F]"
+            className="btn-hyundai inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold"
           >
             <Upload className="h-3.5 w-3.5" /> Add brochure
           </button>
         </div>
 
         {/* Filter Bar */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-[#ECEFF3] bg-[#FBFCFE] p-2.5 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-[0_6px_18px_-8px_rgba(0,44,95,0.1)] sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -125,10 +125,19 @@ export const VehiclesPage: React.FC = () => {
               return (
               <div
                 key={v.id}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#ECEFF3] bg-[#FBFCFE] transition hover:-translate-y-0.5 hover:border-[#007FA8]/35 hover:bg-white hover:shadow-[0_8px_24px_rgba(0,44,95,0.06)]"
+                className="card-punch flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_6px_20px_-8px_rgba(0,44,95,0.09)] hover:border-[#007FA8]/50"
               >
                 <div>
-                  <div className="flex items-start justify-between border-b border-[#F0F2F6] px-5 py-4">
+                  <div
+                    className={`h-1.5 w-full bg-gradient-to-r ${
+                      isNLine
+                        ? 'from-[#C62820] to-[#F97316]'
+                        : isEv
+                          ? 'from-[#00707C] to-[#00AAD2]'
+                          : 'from-[#002C5F] to-[#007FA8]'
+                    }`}
+                  />
+                  <div className="flex items-start justify-between border-b border-slate-100 px-5 py-4">
                     <div>
                       <span
                         className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${

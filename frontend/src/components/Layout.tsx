@@ -133,7 +133,7 @@ export const Layout: React.FC<Props> = ({
   const SidebarContent = (isMobile = false) => {
     const slim = collapsed && !isMobile;
     return (
-      <div className="flex h-full flex-col border-r border-[#E9EDF3] bg-[#F7F8FA] text-slate-800">
+      <div className="flex h-full flex-col border-r border-slate-200/90 bg-[#F2F5F9] text-slate-800">
         {/* Clean Brand Header */}
         <div
           className={`flex items-center py-5 ${slim ? 'justify-center px-2' : 'justify-between px-4'}`}
@@ -145,9 +145,14 @@ export const Layout: React.FC<Props> = ({
           >
             <BrandMark size="sm" />
             {!slim && (
-              <span className="truncate text-[14px] font-extrabold tracking-[0.06em] text-[#002C5F]">
-                HYUNDAI
-              </span>
+              <div className="min-w-0 leading-tight">
+                <span className="block truncate text-[13.5px] font-extrabold tracking-[0.09em] text-[#002C5F]">
+                  HYUNDAI
+                </span>
+                <span className="block truncate text-[10px] font-semibold text-[#007FA8]">
+                  Showroom Guide
+                </span>
+              </div>
             )}
           </button>
           {isMobile ? (
@@ -183,12 +188,12 @@ export const Layout: React.FC<Props> = ({
                 title={slim ? item.label : undefined}
                 onClick={() => setDrawerOpen(false)}
                 className={({ isActive }) =>
-                  `group flex w-full items-center rounded-xl py-2.5 text-[13px] transition ${
+                  `group relative flex w-full items-center rounded-xl py-2.5 text-[13px] transition ${
                     slim ? 'justify-center px-2' : 'justify-between px-3'
                   } ${
                     isActive
-                      ? 'bg-white font-semibold text-[#002C5F] shadow-[0_1px_3px_rgba(15,23,42,0.06),0_4px_12px_rgba(15,23,42,0.03)]'
-                      : 'font-medium text-slate-600 hover:bg-white/70 hover:text-slate-900'
+                      ? 'bg-gradient-to-r from-[#002C5F] to-[#004A85] font-semibold text-white shadow-[0_6px_16px_-4px_rgba(0,44,95,0.38)]'
+                      : 'font-semibold text-slate-600 hover:bg-white hover:text-[#002C5F] hover:shadow-xs'
                   }`
                 }
               >
@@ -197,7 +202,7 @@ export const Layout: React.FC<Props> = ({
                     <span className="flex items-center gap-2.5">
                       <span
                         className={
-                          isActive ? 'text-[#002C5F]' : 'text-slate-400 group-hover:text-slate-600'
+                          isActive ? 'text-[#4CD4F0]' : 'text-slate-400 group-hover:text-[#007FA8]'
                         }
                       >
                         {item.icon}
@@ -208,8 +213,8 @@ export const Layout: React.FC<Props> = ({
                       <span
                         className={`tabular-nums flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${
                           isActive
-                            ? 'bg-[#002C5F] text-white'
-                            : 'bg-slate-200/80 text-slate-700'
+                            ? 'bg-[#00AAD2] text-white'
+                            : 'bg-white text-[#002C5F] ring-1 ring-slate-200'
                         }`}
                       >
                         {item.badge}
@@ -256,13 +261,13 @@ export const Layout: React.FC<Props> = ({
         {/* Clean Profile Footer */}
         <div className="p-3">
           <div
-            className={`rounded-2xl border border-[#E6EAF0] bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${
-              slim ? 'flex flex-col items-center gap-2' : 'space-y-2'
+            className={`rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-[0_4px_14px_-4px_rgba(0,44,95,0.08)] ${
+              slim ? 'flex flex-col items-center gap-2' : 'space-y-2.5'
             }`}
           >
             <div className={`flex items-center ${slim ? 'justify-center' : 'justify-between gap-2'}`}>
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF4F9] text-xs font-bold text-[#002C5F]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#002C5F] to-[#007FA8] text-xs font-bold text-white shadow-sm">
                   {(user?.full_name || 'U').charAt(0).toUpperCase()}
                 </div>
                 {!slim && (
@@ -270,7 +275,7 @@ export const Layout: React.FC<Props> = ({
                     <p className="truncate text-[12px] font-bold text-slate-900">
                       {user?.full_name}
                     </p>
-                    <p className="truncate text-[10px] text-slate-500">{user?.email}</p>
+                    <p className="truncate text-[10px] font-medium text-slate-500">{user?.email}</p>
                   </div>
                 )}
               </div>
@@ -279,7 +284,7 @@ export const Layout: React.FC<Props> = ({
                 onClick={handleLogout}
                 title="Sign out"
                 aria-label="Sign out"
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
@@ -288,7 +293,7 @@ export const Layout: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleCreateChat}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#002C5F] py-2 text-[12px] font-semibold text-white transition hover:bg-[#003F85]"
+                className="btn-hyundai flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-[12px] font-bold"
               >
                 <Plus className="h-3.5 w-3.5" /> New chat
               </button>
@@ -367,19 +372,29 @@ export const Layout: React.FC<Props> = ({
           </div>
         </header>
 
-        {/* Subtle Desktop Toggle Button on Right Edge (only when panel is closed) */}
-        {showRightHistory && !historyOpen && (
-          <button
-            type="button"
-            onClick={() => setHistoryOpen(true)}
-            title="Show chat history"
-            aria-label="Show chat history"
-            className="absolute right-4 top-4 z-20 hidden items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white/95 px-3 py-1.5 text-xs font-medium text-slate-600 shadow-[0_2px_10px_rgba(15,23,42,0.06)] backdrop-blur transition hover:border-[#007FA8]/40 hover:text-[#002C5F] lg:inline-flex"
-          >
-            <PanelRightOpen className="h-3.5 w-3.5 text-[#007FA8]" />
-            <span>History</span>
-          </button>
-        )}
+        {/* Sleek Top Strip on Desktop — prevents History button from ever overlapping page CTAs */}
+        <header className="hidden h-12 shrink-0 items-center justify-between border-b border-slate-200/70 bg-white/95 px-6 backdrop-blur lg:flex">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#002C5F] to-[#00AAD2]" />
+            <span className="text-[12.5px] font-bold tracking-tight text-[#002C5F]">
+              {pageTitle}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {showRightHistory && !historyOpen && (
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(true)}
+                title="Show chat history"
+                aria-label="Show chat history"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-[#007FA8]/50 hover:bg-[#EAF4F9] hover:text-[#002C5F]"
+              >
+                <PanelRightOpen className="h-3.5 w-3.5 text-[#007FA8]" />
+                <span>History</span>
+              </button>
+            )}
+          </div>
+        </header>
 
         <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
       </div>
@@ -483,7 +498,7 @@ export const Layout: React.FC<Props> = ({
                 handleCreateChat();
                 if (window.innerWidth < 1024) setHistoryOpen(false);
               }}
-              className="mt-3 w-full rounded-full bg-[#061325] py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition hover:bg-[#002C5F]"
+              className="btn-hyundai mt-3 w-full rounded-full py-2.5 text-[12.5px] font-bold"
             >
               Create new chat
             </button>
