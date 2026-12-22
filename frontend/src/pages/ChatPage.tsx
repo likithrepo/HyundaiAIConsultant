@@ -1,31 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
-  ArrowUpRight,
+  ArrowUp,
   BookOpen,
-  Bot,
   Car,
   Check,
   CheckCircle2,
   Copy,
-  Filter,
+  FileText,
   GitCompareArrows,
-  Layers,
   Loader2,
   Mic,
   MicOff,
-  Send,
   ShieldAlert,
-  ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
-  User as UserIcon,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { BrandMark } from '../components/BrandMark';
 import { CitationDrawer } from '../components/CitationDrawer';
 import { MarkdownMessage } from '../components/MarkdownMessage';
+import { useAuth } from '../context/AuthContext';
 import type { ChatMessage, Citation, SystemStatus } from '../types';
 
 interface Props {
@@ -41,80 +39,29 @@ interface Props {
   ) => void;
 }
 
-const SHOWROOM_MODELS = [
+const WELCOME_CARDS = [
   {
-    name: 'Alcazar',
-    segment: '6 & 7-Seater SUV',
-    highlights: ['1.5L Turbo GDi', '1.5L CRDi Diesel', 'ADAS Level 2'],
-    accent: 'from-[#002C5F] to-[#005596]',
-    prompt: 'List the key engine, safety, comfort, and technology features of the Hyundai Alcazar.',
+    icon: <Car className="h-5 w-5 text-[#007FA8]" />,
+    iconBg: 'bg-[#EAF4F9]',
+    title: 'Explore Hyundai cars',
+    desc: 'Check specs, features, trims, and safety across the lineup.',
+    prompt: 'Tell me about the key features, engines, and variants of the Hyundai Alcazar.',
   },
   {
-    name: 'Creta',
-    segment: '5-Seater Mid-Size SUV',
-    highlights: ['3 Engine Options', '433L Boot', 'Panoramic Sunroof'],
-    accent: 'from-[#061325] to-[#004687]',
+    icon: <GitCompareArrows className="h-5 w-5 text-[#002C5F]" />,
+    iconBg: 'bg-[#EEF2F7]',
+    title: 'Compare models',
+    desc: 'Side-by-side breakdown of Creta, Alcazar, EVs, and more.',
     prompt:
       'Compare the Hyundai Alcazar and Hyundai Creta across engines, dimensions, seating, safety, comfort, and technology.',
   },
   {
-    name: 'Creta Electric',
-    segment: 'All-Electric SUV',
-    highlights: ['EV Powertrain', 'Fast Charging', 'SmartSense ADAS'],
-    accent: 'from-[#062B38] to-[#008B9A]',
-    prompt:
-      'Provide a detailed overview of the Hyundai Creta Electric specifications, range, charging, features, and safety.',
-  },
-  {
-    name: 'Ioniq 5',
-    segment: 'Flagship Electric SUV',
-    highlights: ['E-GMP Platform', 'Ultra-Fast Charge', 'V2L Tech'],
-    accent: 'from-[#071F3D] to-[#007FA8]',
-    prompt:
-      'Compare Hyundai Creta Electric and Hyundai Ioniq 5 across battery, range, charging, dimensions, and features.',
-  },
-];
-
-const STARTER_PROMPTS = [
-  {
-    icon: <Layers className="h-4 w-4 text-[#007FA8]" />,
-    category: 'Feature List',
-    title: 'Hyundai Alcazar features',
-    prompt: 'List the key engine, safety, comfort, and technology features of the Hyundai Alcazar.',
-  },
-  {
-    icon: <GitCompareArrows className="h-4 w-4 text-[#002C5F]" />,
-    category: 'Comparison',
-    title: 'Alcazar vs Creta',
-    prompt:
-      'Compare the Hyundai Alcazar and Hyundai Creta across engines, dimensions, seating, safety, comfort, and technology.',
-  },
-  {
-    icon: <Car className="h-4 w-4 text-[#008B9A]" />,
-    category: 'EV Comparison',
-    title: 'Creta Electric vs Ioniq 5',
-    prompt:
-      'Compare the Hyundai Creta Electric and Hyundai Ioniq 5 across range, charging, features, and safety.',
-  },
-  {
-    icon: <Sparkles className="h-4 w-4 text-[#007FA8]" />,
-    category: 'Recommendation',
-    title: 'Choose between i20 and Aura',
+    icon: <Sparkles className="h-5 w-5 text-[#008B9A]" />,
+    iconBg: 'bg-[#E6F5F7]',
+    title: 'Find my Hyundai',
+    desc: 'Tell me your needs and I will recommend the best fit.',
     prompt:
       'I mostly drive in the city with 4 passengers and want good boot space, automatic or CNG options, and strong safety. Should I choose the Hyundai i20 or Aura?',
-  },
-  {
-    icon: <ShieldCheck className="h-4 w-4 text-[#002C5F]" />,
-    category: 'Variants',
-    title: 'Compare Alcazar variants',
-    prompt:
-      'Compare the Hyundai Alcazar variants (Executive, Prestige, Platinum, and Signature) and explain what each adds.',
-  },
-  {
-    icon: <ShieldCheck className="h-4 w-4 text-[#008B9A]" />,
-    category: 'Grounding Check',
-    title: 'Test missing model',
-    prompt: 'What is the Global NCAP star rating and towing capacity of the Hyundai Ioniq 9?',
   },
 ];
 
@@ -136,6 +83,8 @@ export const ChatPage: React.FC<Props> = ({
   systemStatus,
   onMessageSent,
 }) => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const location = useLocation();
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -146,6 +95,7 @@ export const ChatPage: React.FC<Props> = ({
   const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
   const [streamedText, setStreamedText] = useState('');
   const [selectedModels, setSelectedModels] = useState<string[]>([]);
+  const [showModelFilter, setShowModelFilter] = useState(false);
   const [drawerCitations, setDrawerCitations] = useState<Citation[]>([]);
   const [activeCitIdx, setActiveCitIdx] = useState<number | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -153,6 +103,8 @@ export const ChatPage: React.FC<Props> = ({
   const recognitionRef = useRef<any>(null);
   const streamTimerRef = useRef<number | null>(null);
   const baseInputBeforeVoiceRef = useRef<string>('');
+
+  const firstName = user?.full_name?.trim().split(/\s+/)[0] || 'there';
 
   const stopStreamingReveal = () => {
     if (streamTimerRef.current !== null) {
@@ -169,7 +121,6 @@ export const ChatPage: React.FC<Props> = ({
     setStreamingMsgId(msgId);
     const words = fullText.split(/(\s+)/);
     const totalTokens = words.length;
-    // Target smooth ~1.2–2.0s progressive reveal regardless of response length
     const stepSize = Math.max(1, Math.ceil(totalTokens / 75));
     let idx = 0;
     setStreamedText('');
@@ -186,7 +137,7 @@ export const ChatPage: React.FC<Props> = ({
     try {
       recognitionRef.current?.stop();
     } catch {
-      // ignore stop errors
+      // ignore
     }
     setListening(false);
   };
@@ -200,7 +151,7 @@ export const ChatPage: React.FC<Props> = ({
     const SpeechRec =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRec) {
-      setVoiceError('Voice input is not supported in this browser. Please try Chrome or Edge.');
+      setVoiceError('Voice input is not supported in this browser. Try Chrome or Edge.');
       return;
     }
     try {
@@ -235,7 +186,7 @@ export const ChatPage: React.FC<Props> = ({
       recognition.onerror = (event: any) => {
         const code = event?.error;
         if (code === 'not-allowed' || code === 'service-not-allowed') {
-          setVoiceError('Microphone access was blocked. Allow mic permission in your browser to use voice input.');
+          setVoiceError('Microphone access was blocked. Allow mic permission in your browser.');
         } else if (code !== 'no-speech' && code !== 'aborted') {
           setVoiceError(`Voice input error (${code}). Please try again.`);
         }
@@ -291,7 +242,6 @@ export const ChatPage: React.FC<Props> = ({
   }, []);
 
   useEffect(() => {
-    // Switching conversations should show loaded history immediately (no fake typing replay)
     stopStreamingReveal();
   }, [conversationId]);
 
@@ -318,7 +268,7 @@ export const ChatPage: React.FC<Props> = ({
       setCopiedId(id);
       window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1800);
     } catch {
-      // ignore clipboard errors
+      // ignore
     }
   };
 
@@ -344,7 +294,7 @@ export const ChatPage: React.FC<Props> = ({
       );
       startStreamingReveal(res.assistant_message.id, res.assistant_message.content);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to reach consultant API.');
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
       if (!overrideText) setInput(text);
     } finally {
       setSending(false);
@@ -359,390 +309,286 @@ export const ChatPage: React.FC<Props> = ({
   const getFollowUps = (msg: ChatMessage): string[] => {
     const models = msg.metadata?.models_present ?? [];
     if (msg.metadata?.support_status === 'unsupported') return [];
+    if (msg.metadata?.intent === 'greeting') return [];
     if (models.includes('Alcazar') && !models.includes('Creta')) {
-      return ['Compare Alcazar variants in a table', 'Compare Alcazar vs Creta'];
+      return ['Compare Alcazar variants', 'Compare Alcazar vs Creta'];
     }
     if (models.includes('i20') && models.includes('Aura')) {
-      return ['Which has more boot space and CNG?', 'Compare safety features of i20 vs Aura'];
+      return ['Which has more boot space?', 'Compare safety features'];
     }
     if (models.length >= 2) {
-      return [`Which is better for family highway trips?`, `Summarize key safety differences`];
+      return ['Which is better for family trips?', 'Compare safety highlights'];
     }
-    return ['Compare Alcazar vs Creta', 'Should I choose i20 or Aura?'];
+    return ['Compare Creta Electric vs Ioniq 5', 'Compare Alcazar vs Creta'];
   };
 
   const renderSupportBadge = (msg: ChatMessage) => {
     const status = msg.metadata?.support_status;
-    if (!status) return null;
+    if (!status || msg.metadata?.intent === 'greeting') return null;
     if (status === 'supported') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-          <CheckCircle2 className="h-3 w-3" /> Brochure Supported
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+          <CheckCircle2 className="h-3 w-3" /> Brochure verified
         </span>
       );
     }
     if (status === 'web_fallback') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-inset ring-sky-200">
-          <Sparkles className="h-3 w-3" /> Web Search · Not from Document
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F9] px-2.5 py-0.5 text-[11px] font-medium text-[#005E82]">
+          <Sparkles className="h-3 w-3" /> General info · Not from brochure
         </span>
       );
     }
     if (status === 'partial') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">
-          <AlertTriangle className="h-3 w-3" /> Partial Coverage
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
+          <AlertTriangle className="h-3 w-3" /> Partial brochure details
         </span>
       );
     }
     if (msg.metadata?.intent === 'off_topic') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F9] px-2.5 py-0.5 text-[11px] font-bold text-[#002C5F] ring-1 ring-inset ring-[#007FA8]/25">
-          <ShieldAlert className="h-3 w-3 text-[#007FA8]" /> Hyundai Assistant
+        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+          <ShieldAlert className="h-3 w-3" /> Hyundai Assistant
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">
-        <ShieldAlert className="h-3 w-3" /> Not in Brochures
+      <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-medium text-rose-700">
+        <ShieldAlert className="h-3 w-3" /> Not in brochures
       </span>
     );
   };
 
-  const availableLower = new Set((systemStatus?.models_available ?? []).map((m) => m.toLowerCase()));
-
   return (
-    <div className="flex h-full flex-col bg-[#F3F6FA]">
-      {/* Brochure Scope Filter Strip */}
-      {systemStatus && systemStatus.models_available.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-200/80 bg-white/75 px-4 py-2.5 backdrop-blur-sm sm:px-7">
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            <Filter className="h-3.5 w-3.5" /> Scope:
-          </span>
-          <button
-            type="button"
-            onClick={() => setSelectedModels([])}
-            className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
-              selectedModels.length === 0
-                ? 'bg-hyundai-navy text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            All Models
-          </button>
-          {systemStatus.models_available.map((m) => {
-            const active = selectedModels.includes(m);
-            return (
-              <button
-                key={m}
-                type="button"
-                onClick={() => toggleModel(m)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-hyundai-active text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                {m}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
+    <div className="flex h-full flex-col bg-white">
       {/* Main Message Canvas */}
-      <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-7">
-        <div className="mx-auto max-w-4xl space-y-6">
+      <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+        <div className="mx-auto flex min-h-full max-w-3xl flex-col">
           {loadingMessages ? (
-            <div className="space-y-4 py-8">
+            <div className="space-y-4 py-10">
               {[1, 2].map((i) => (
-                <div key={i} className="animate-pulse rounded-2xl border border-slate-200 bg-white p-5">
-                  <div className="h-3 w-36 rounded bg-slate-200" />
-                  <div className="mt-3 h-3 w-full rounded bg-slate-100" />
-                  <div className="mt-2 h-3 w-4/5 rounded bg-slate-100" />
+                <div
+                  key={i}
+                  className="animate-pulse rounded-2xl border border-slate-100 bg-slate-50/70 p-5"
+                >
+                  <div className="h-3 w-32 rounded bg-slate-200" />
+                  <div className="mt-3 h-3 w-full rounded bg-slate-200/70" />
+                  <div className="mt-2 h-3 w-3/4 rounded bg-slate-200/70" />
                 </div>
               ))}
             </div>
           ) : messages.length === 0 ? (
-            <div className="animate-fade-up py-4 sm:py-6">
-              {/* Hero Greeting */}
-              <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card sm:p-8">
-                <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#00AAD2]/10 blur-3xl" />
-                <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="max-w-2xl">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-hyundai-sky px-3 py-1 text-[11px] font-bold text-[#002C5F] ring-1 ring-[#007FA8]/20">
-                      <Sparkles className="h-3 w-3 text-[#007FA8]" /> Hyundai Assistant
-                    </span>
-                    <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-hyundai-navy sm:text-[28px]">
-                      Explore &amp; compare Hyundai vehicles
-                    </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      Preloaded with 14 official Hyundai brochures. Ask about specs, trims,
-                      comparisons, or recommendations — brochure match scores appear strictly for
-                      verified Hyundai brochures.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Showroom Quick-Model Cards */}
-                <div className="relative mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {SHOWROOM_MODELS.map((car) => {
-                    const indexed = availableLower.has(car.name.toLowerCase());
-                    return (
-                      <button
-                        key={car.name}
-                        type="button"
-                        onClick={() => handleSend(car.prompt)}
-                        disabled={sending}
-                        className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/70 text-left transition hover:-translate-y-0.5 hover:border-hyundai-active/50 hover:bg-white hover:shadow-hover"
-                      >
-                        <div className={`bg-gradient-to-r ${car.accent} px-3.5 py-2.5 text-white`}>
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="text-sm font-extrabold tracking-tight">
-                              Hyundai {car.name}
-                            </span>
-                            <ArrowUpRight className="h-4 w-4 text-white/75 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
-                          </div>
-                          <p className="text-[11px] font-medium text-white/80">{car.segment}</p>
-                        </div>
-                        <div className="p-3">
-                          <div className="flex flex-wrap gap-1">
-                            {car.highlights.map((h) => (
-                              <span
-                                key={h}
-                                className="rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200/80"
-                              >
-                                {h}
-                              </span>
-                            ))}
-                          </div>
-                          <p className="mt-2.5 flex items-center gap-1 text-[10px] font-bold">
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                indexed ? 'bg-emerald-500' : 'bg-slate-300'
-                              }`}
-                            />
-                            <span className={indexed ? 'text-emerald-700' : 'text-slate-400'}>
-                              {indexed ? 'Brochure Indexed' : 'Upload PDF to query'}
-                            </span>
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
+            /* Clean SETO-inspired Centered Welcome */
+            <div className="animate-fade-up my-auto flex flex-col items-center py-8 text-center">
+              <div className="relative mb-6 flex h-20 w-20 items-center justify-center">
+                <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-[#00AAD2]/25 via-[#007FA8]/20 to-[#002C5F]/15 blur-xl" />
+                <div className="relative">
+                  <BrandMark size="lg" />
                 </div>
               </div>
 
-              {/* Starter Prompts */}
-              <div className="mt-6">
-                <p className="mb-3 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                  Try asking
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {STARTER_PROMPTS.map((item) => (
-                    <button
-                      key={item.title}
-                      type="button"
-                      onClick={() => handleSend(item.prompt)}
-                      disabled={sending}
-                      className="group flex flex-col rounded-2xl border border-slate-200/90 bg-white p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-hyundai-active/60 hover:shadow-hover"
+              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                Welcome, <span className="text-[#002C5F]">{firstName}!</span>
+              </h1>
+              <p className="mt-2.5 text-sm text-slate-500 sm:text-[15px]">
+                How can I help you explore Hyundai today?
+              </p>
+
+              {/* 3 Clean Minimal Action Cards */}
+              <div className="mt-10 grid w-full gap-3.5 sm:grid-cols-3">
+                {WELCOME_CARDS.map((card) => (
+                  <button
+                    key={card.title}
+                    type="button"
+                    onClick={() => handleSend(card.prompt)}
+                    disabled={sending}
+                    className="group flex flex-col items-start rounded-2xl border border-[#ECEFF3] bg-[#FBFCFE] p-5 text-left transition hover:-translate-y-0.5 hover:border-[#007FA8]/35 hover:bg-white hover:shadow-[0_8px_24px_rgba(0,44,95,0.06)]"
+                  >
+                    <div
+                      className={`mb-4 flex h-10 w-10 items-center justify-center rounded-xl ${card.iconBg}`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                          {item.icon}
-                          {item.category}
-                        </span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 transition group-hover:text-hyundai-active" />
-                      </div>
-                      <p className="mt-2.5 text-[13px] font-bold text-hyundai-navy group-hover:text-hyundai-active">
-                        {item.title}
-                      </p>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
-                        {item.prompt}
-                      </p>
-                    </button>
-                  ))}
-                </div>
+                      {card.icon}
+                    </div>
+                    <p className="text-[13.5px] font-bold text-slate-900 group-hover:text-[#002C5F]">
+                      {card.title}
+                    </p>
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500">
+                      {card.desc}
+                    </p>
+                  </button>
+                ))}
               </div>
             </div>
           ) : (
-            messages.map((msg) => {
-              const isUser = msg.role === 'user';
-              const isStreaming = !isUser && streamingMsgId === msg.id;
-              const displayedContent = isStreaming ? streamedText : msg.content;
-              const followUps = !isUser && !isStreaming ? getFollowUps(msg) : [];
-              return (
-                <div
-                  key={msg.id}
-                  className={`animate-fade-up flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
-                >
-                  {!isUser && (
-                    <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#002C5F] to-[#005596] text-white shadow-sm">
-                      <Bot className="h-4 w-4" />
-                    </div>
-                  )}
+            <div className="space-y-6 pb-4">
+              {messages.map((msg) => {
+                const isUser = msg.role === 'user';
+                const isStreaming = !isUser && streamingMsgId === msg.id;
+                const displayedContent = isStreaming ? streamedText : msg.content;
+                const followUps = !isUser && !isStreaming ? getFollowUps(msg) : [];
 
+                return (
                   <div
-                    className={`min-w-0 max-w-[92%] sm:max-w-[85%] ${
-                      isUser
-                        ? 'rounded-2xl rounded-tr-sm bg-gradient-to-br from-[#002C5F] to-[#004687] px-4 py-3 text-white shadow-md shadow-[#002C5F]/15'
-                        : 'rounded-2xl rounded-tl-sm border border-slate-200/90 bg-white px-5 py-4 text-slate-800 shadow-card'
-                    }`}
+                    key={msg.id}
+                    className={`animate-fade-up flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
                   >
-                    {isUser ? (
-                      <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{msg.content}</p>
-                    ) : (
-                      <>
-                        {/* Metadata Header Bar */}
-                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            {renderSupportBadge(msg)}
-                            {msg.metadata?.intent && msg.metadata.intent !== 'greeting' && msg.metadata.intent !== 'off_topic' && (
-                              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-600">
-                                {msg.metadata.intent.replace('_', ' ')}
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1">
-                            {isStreaming && (
+                    {!isUser && (
+                      <div className="mt-0.5 shrink-0">
+                        <BrandMark size="sm" />
+                      </div>
+                    )}
+
+                    <div
+                      className={`min-w-0 max-w-[92%] sm:max-w-[85%] ${
+                        isUser
+                          ? 'rounded-2xl rounded-tr-sm bg-[#061325] px-4 py-2.5 text-white'
+                          : 'rounded-2xl rounded-tl-sm border border-[#ECEFF3] bg-[#FBFCFE] px-5 py-4 text-slate-800'
+                      }`}
+                    >
+                      {isUser ? (
+                        <p className="whitespace-pre-wrap text-[14px] leading-relaxed">
+                          {msg.content}
+                        </p>
+                      ) : (
+                        <>
+                          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {renderSupportBadge(msg)}
+                            </div>
+                            <div className="flex items-center gap-1">
+                              {isStreaming && (
+                                <button
+                                  type="button"
+                                  onClick={stopStreamingReveal}
+                                  className="rounded-lg bg-[#EAF4F9] px-2 py-1 text-[11px] font-semibold text-[#002C5F] transition hover:bg-[#002C5F] hover:text-white"
+                                >
+                                  Show full
+                                </button>
+                              )}
                               <button
                                 type="button"
-                                onClick={stopStreamingReveal}
-                                className="rounded-lg bg-hyundai-sky px-2 py-1 text-[11px] font-bold text-hyundai-navy transition hover:bg-hyundai-active hover:text-white"
+                                onClick={() => toggleReadAloud(msg.id, msg.content)}
+                                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
+                                  speakingId === msg.id
+                                    ? 'bg-[#EAF4F9] text-[#007FA8]'
+                                    : 'text-slate-400 hover:bg-white hover:text-slate-700'
+                                }`}
+                                title={speakingId === msg.id ? 'Stop reading' : 'Listen'}
                               >
-                                Show full
+                                {speakingId === msg.id ? (
+                                  <>
+                                    <VolumeX className="h-3.5 w-3.5" />
+                                    <span className="hidden sm:inline">Stop</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Volume2 className="h-3.5 w-3.5" />
+                                    <span className="hidden sm:inline">Listen</span>
+                                  </>
+                                )}
                               </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => toggleReadAloud(msg.id, msg.content)}
-                              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
-                                speakingId === msg.id
-                                  ? 'bg-[#EAF4F9] text-[#007FA8]'
-                                  : 'text-slate-500 hover:bg-slate-100 hover:text-hyundai-navy'
-                              }`}
-                              title={speakingId === msg.id ? 'Stop reading' : 'Read reply aloud'}
-                            >
-                              {speakingId === msg.id ? (
-                                <>
-                                  <VolumeX className="h-3.5 w-3.5" />
-                                  <span className="hidden sm:inline">Stop</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Volume2 className="h-3.5 w-3.5" />
-                                  <span className="hidden sm:inline">Listen</span>
-                                </>
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(msg.id, msg.content)}
-                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-hyundai-navy"
-                              title="Copy response"
-                            >
-                              {copiedId === msg.id ? (
-                                <>
-                                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                                  <span className="text-emerald-600">Copied</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="h-3.5 w-3.5" />
-                                  <span className="hidden sm:inline">Copy</span>
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        </div>
-
-                        <MarkdownMessage
-                          content={displayedContent}
-                          citations={msg.citations}
-                          onSelectCitation={(_, idx) => openCitation(msg.citations, idx)}
-                        />
-                        {isStreaming && (
-                          <span
-                            aria-hidden="true"
-                            className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-[#007FA8] align-middle"
-                          />
-                        )}
-
-                        {/* Sources Footer */}
-                        {msg.citations && msg.citations.length > 0 && (
-                          <div className="mt-4 border-t border-slate-100 pt-3">
-                            <p className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                              <BookOpen className="h-3.5 w-3.5 text-hyundai-active" /> Verified
-                              Sources ({msg.citations.length})
-                            </p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {msg.citations.slice(0, 6).map((cit, idx) => (
-                                <button
-                                  key={cit.chunk_id}
-                                  type="button"
-                                  onClick={() => openCitation(msg.citations, idx)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-hyundai-active hover:bg-hyundai-sky hover:text-hyundai-navy"
-                                >
-                                  <span className="font-bold text-hyundai-active">S{idx + 1}</span>
-                                  <span>{cit.vehicle_model}</span>
-                                  <span className="tabular-nums text-slate-400">
-                                    p.{cit.page_number}
-                                  </span>
-                                </button>
-                              ))}
-                              {msg.citations.length > 6 && (
-                                <button
-                                  type="button"
-                                  onClick={() => openCitation(msg.citations, 0)}
-                                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-hyundai-active hover:bg-hyundai-sky"
-                                >
-                                  +{msg.citations.length - 6} more
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(msg.id, msg.content)}
+                                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-400 transition hover:bg-white hover:text-slate-700"
+                                title="Copy"
+                              >
+                                {copiedId === msg.id ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                    <span className="text-emerald-600">Copied</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-3.5 w-3.5" />
+                                    <span className="hidden sm:inline">Copy</span>
+                                  </>
+                                )}
+                              </button>
                             </div>
                           </div>
-                        )}
 
-                        {/* Smart Follow-up Chips */}
-                        {followUps.length > 0 && (
-                          <div className="mt-3 flex flex-wrap gap-1.5">
-                            {followUps.map((fq) => (
-                              <button
-                                key={fq}
-                                type="button"
-                                onClick={() => handleSend(fq)}
-                                disabled={sending}
-                                className="inline-flex items-center gap-1 rounded-full border border-dashed border-hyundai-active/35 bg-hyundai-sky/40 px-3 py-1 text-[11px] font-semibold text-hyundai-navy transition hover:border-solid hover:bg-hyundai-sky"
-                              >
-                                <Sparkles className="h-3 w-3 text-hyundai-active" />
-                                {fq}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
+                          <MarkdownMessage
+                            content={displayedContent}
+                            citations={msg.citations}
+                            onSelectCitation={(_, idx) => openCitation(msg.citations, idx)}
+                          />
+                          {isStreaming && (
+                            <span
+                              aria-hidden="true"
+                              className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-[#007FA8] align-middle"
+                            />
+                          )}
 
-                  {isUser && (
-                    <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-hyundai-sky text-hyundai-navy ring-1 ring-hyundai-active/15">
-                      <UserIcon className="h-4 w-4" />
+                          {/* Clean Sources Footer */}
+                          {msg.citations && msg.citations.length > 0 && (
+                            <div className="mt-4 border-t border-[#ECEFF3] pt-3">
+                              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                                <BookOpen className="h-3.5 w-3.5 text-[#007FA8]" /> Sources
+                              </p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {msg.citations.slice(0, 6).map((cit, idx) => (
+                                  <button
+                                    key={cit.chunk_id}
+                                    type="button"
+                                    onClick={() => openCitation(msg.citations, idx)}
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-[#007FA8]/50 hover:text-[#002C5F]"
+                                  >
+                                    <span className="font-bold text-[#007FA8]">S{idx + 1}</span>
+                                    <span>{cit.vehicle_model}</span>
+                                    <span className="tabular-nums text-slate-400">
+                                      p.{cit.page_number}
+                                    </span>
+                                  </button>
+                                ))}
+                                {msg.citations.length > 6 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openCitation(msg.citations, 0)}
+                                    className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#007FA8]"
+                                  >
+                                    +{msg.citations.length - 6} more
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Subtle Follow-up Suggestions */}
+                          {followUps.length > 0 && (
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                              {followUps.map((fq) => (
+                                <button
+                                  key={fq}
+                                  type="button"
+                                  onClick={() => handleSend(fq)}
+                                  disabled={sending}
+                                  className="rounded-full border border-[#E2E8F0] bg-white px-3 py-1 text-[11px] font-medium text-slate-600 transition hover:border-[#007FA8]/50 hover:text-[#002C5F]"
+                                >
+                                  {fq}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      )}
                     </div>
-                  )}
-                </div>
-              );
-            })
-          )}
+                  </div>
+                );
+              })}
 
-          {sending && (
-            <div className="animate-fade-up flex items-start gap-3">
-              <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#002C5F] to-[#005596] text-white shadow-sm">
-                <Bot className="h-4 w-4" />
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-card">
-                <Loader2 className="h-4 w-4 animate-spin text-hyundai-active" />
-                <span>Checking official Hyundai brochures...</span>
-              </div>
+              {sending && (
+                <div className="animate-fade-up flex items-start gap-3">
+                  <div className="mt-0.5 shrink-0">
+                    <BrandMark size="sm" />
+                  </div>
+                  <div className="flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-[#ECEFF3] bg-[#FBFCFE] px-4 py-3 text-sm text-slate-500">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#007FA8]" />
+                    <span>Thinking...</span>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -750,9 +596,9 @@ export const ChatPage: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Floating Input Composer */}
-      <div className="shrink-0 border-t border-slate-200/80 bg-white/90 px-4 py-3.5 backdrop-blur-md sm:px-7">
-        <div className="mx-auto max-w-4xl">
+      {/* Floating Minimal Composer (SETO-inspired) */}
+      <div className="shrink-0 bg-white px-4 pb-5 pt-2 sm:px-8">
+        <div className="mx-auto max-w-3xl">
           {error && (
             <div className="mb-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700">
               {error}
@@ -764,29 +610,64 @@ export const ChatPage: React.FC<Props> = ({
             </div>
           )}
           {listening && (
-            <div className="mb-2.5 flex items-center justify-between rounded-xl border border-[#00AAD2]/35 bg-[#EAF4F9] px-3.5 py-2 text-xs font-semibold text-[#002C5F]">
+            <div className="mb-2.5 flex items-center justify-between rounded-xl border border-[#007FA8]/25 bg-[#EAF4F9]/70 px-3.5 py-2 text-xs font-medium text-[#002C5F]">
               <span className="inline-flex items-center gap-2">
                 <span className="h-2 w-2 animate-ping rounded-full bg-rose-500" />
-                Listening… speak your Hyundai car question
+                Listening...
               </span>
               <button
                 type="button"
                 onClick={stopVoiceInput}
-                className="rounded-lg bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#002C5F] ring-1 ring-slate-200 hover:bg-slate-50"
+                className="rounded-lg bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#002C5F] ring-1 ring-slate-200"
               >
-                Stop mic
+                Stop
               </button>
             </div>
           )}
+
+          {/* Optional Expandable Model Filter Pills */}
+          {showModelFilter && systemStatus && systemStatus.models_available.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap gap-1.5 rounded-2xl border border-[#ECEFF3] bg-[#F8F9FB] p-3">
+              <button
+                type="button"
+                onClick={() => setSelectedModels([])}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                  selectedModels.length === 0
+                    ? 'bg-[#002C5F] text-white'
+                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:text-[#002C5F]'
+                }`}
+              >
+                All models
+              </button>
+              {systemStatus.models_available.map((m) => {
+                const active = selectedModels.includes(m);
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => toggleModel(m)}
+                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                      active
+                        ? 'bg-[#007FA8] text-white'
+                        : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:text-[#002C5F]'
+                    }`}
+                  >
+                    {m}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSend();
             }}
-            className={`flex items-end gap-2 rounded-2xl border bg-slate-50/80 p-2 shadow-xs transition focus-within:bg-white focus-within:ring-4 ${
+            className={`rounded-3xl border bg-[#FBFCFE] p-3 shadow-[0_4px_24px_rgba(15,23,42,0.05)] transition focus-within:bg-white ${
               listening
-                ? 'border-rose-400 ring-4 ring-rose-100 bg-white'
-                : 'border-slate-300/90 focus-within:border-hyundai-active focus-within:ring-hyundai-active/10'
+                ? 'border-rose-400 ring-4 ring-rose-100'
+                : 'border-[#E6EAF0] focus-within:border-[#007FA8]/50 focus-within:ring-4 focus-within:ring-[#007FA8]/[0.08]'
             }`}
           >
             <textarea
@@ -801,38 +682,76 @@ export const ChatPage: React.FC<Props> = ({
               }}
               placeholder={
                 listening
-                  ? 'Listening… your words will appear here'
-                  : 'Type or tap the mic to ask Hyundai Assistant (Alcazar, Creta, Ioniq 5, Verna, Venue, i20...)'
+                  ? 'Listening... speak your question'
+                  : 'Ask anything about Hyundai cars...'
               }
-              className="max-h-36 flex-1 resize-none bg-transparent px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none"
+              className="max-h-36 w-full resize-none bg-transparent px-2.5 py-1.5 text-[14px] text-slate-900 placeholder:text-slate-400 focus:outline-none"
             />
-            <button
-              type="button"
-              onClick={toggleVoiceInput}
-              disabled={sending}
-              title={listening ? 'Stop voice input' : 'Speak your question'}
-              aria-label={listening ? 'Stop voice input' : 'Start voice input'}
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition active:scale-95 disabled:opacity-40 ${
-                listening
-                  ? 'border-rose-500 bg-rose-500 text-white shadow-md shadow-rose-500/25'
-                  : 'border-slate-200 bg-white text-[#002C5F] hover:border-[#007FA8] hover:bg-[#EAF4F9]'
-              }`}
-            >
-              {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-            </button>
-            <button
-              type="submit"
-              disabled={!input.trim() || sending}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#002C5F] to-[#007FA8] text-white shadow-sm transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-              aria-label="Send message"
-            >
-              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            </button>
+
+            <div className="mt-2 flex items-center justify-between gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => navigate('/app/documents')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white px-3 py-1.5 text-[11.5px] font-medium text-slate-600 transition hover:border-slate-300 hover:text-[#002C5F]"
+                >
+                  <FileText className="h-3.5 w-3.5 text-slate-400" />
+                  <span className="hidden sm:inline">Brochures</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/app/compare')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white px-3 py-1.5 text-[11.5px] font-medium text-slate-600 transition hover:border-slate-300 hover:text-[#002C5F]"
+                >
+                  <GitCompareArrows className="h-3.5 w-3.5 text-slate-400" />
+                  <span className="hidden sm:inline">Compare</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowModelFilter((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-medium transition ${
+                    showModelFilter || selectedModels.length > 0
+                      ? 'border-[#007FA8]/35 bg-[#EAF4F9] text-[#002C5F]'
+                      : 'border-[#E6EAF0] bg-white text-slate-600 hover:border-slate-300 hover:text-[#002C5F]'
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span>
+                    {selectedModels.length > 0 ? `Models (${selectedModels.length})` : 'Models'}
+                  </span>
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={toggleVoiceInput}
+                  disabled={sending}
+                  title={listening ? 'Stop voice input' : 'Voice input'}
+                  aria-label={listening ? 'Stop voice input' : 'Start voice input'}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40 ${
+                    listening
+                      ? 'bg-rose-500 text-white shadow-sm'
+                      : 'text-slate-500 hover:bg-slate-100 hover:text-[#002C5F]'
+                  }`}
+                >
+                  {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </button>
+                <button
+                  type="submit"
+                  disabled={!input.trim() || sending}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#061325] text-white transition hover:bg-[#002C5F] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
+                  aria-label="Send message"
+                >
+                  {sending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <ArrowUp className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
           </form>
-          <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] font-medium text-slate-500">
-            <span>Hyundai Assistant · Voice &amp; text chat · 14 official brochures indexed.</span>
-            <span className="hidden sm:inline">Mic for voice · Enter to send</span>
-          </div>
         </div>
       </div>
 

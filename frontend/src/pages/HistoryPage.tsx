@@ -28,12 +28,12 @@ export const HistoryPage: React.FC<Props> = ({
   }, [conversations, search]);
 
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 sm:px-7">
-      <div className="mx-auto max-w-4xl space-y-5">
+    <div className="h-full overflow-y-auto bg-white px-5 py-7 sm:px-9">
+      <div className="mx-auto max-w-3xl space-y-5">
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight text-hyundai-navy">Chat History</h2>
+          <h2 className="text-xl font-extrabold tracking-tight text-slate-900">Chat history</h2>
           <p className="mt-0.5 text-sm text-slate-500">
-            Search, resume, or remove your saved automotive consultations.
+            Search, resume, or remove your saved chats.
           </p>
         </div>
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
@@ -8,14 +8,13 @@ import {
   FileText,
   GitCompareArrows,
   History,
-  LayoutDashboard,
+  Home,
   LogOut,
   Menu,
   MessageSquare,
   Plus,
+  Search,
   Settings,
-  ShieldCheck,
-  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -33,40 +32,32 @@ interface Props {
   children: React.ReactNode;
 }
 
-const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
-  '/app': {
-    title: 'Dashboard Overview',
-    subtitle: 'Live database metrics, recent consultations & brochure activity',
-  },
-  '/app/chat': {
-    title: 'Showroom Consultant',
-    subtitle: 'Hyundai Assistant · brochure-backed answers & comparisons',
-  },
-  '/app/vehicles': {
-    title: 'Vehicle Explorer',
-    subtitle: 'Hyundai models & trims discovered from indexed brochures',
-  },
-  '/app/compare': {
-    title: 'Compare Vehicles',
-    subtitle: 'Balanced side-by-side Hyundai model & variant specification matrices',
-  },
-  '/app/documents': {
-    title: 'Documents & Brochures',
-    subtitle: 'Upload, preview, manage & index Hyundai PDF brochures',
-  },
-  '/app/market': {
-    title: 'Market Data Analytics',
-    subtitle: 'CSV ingestion, data-quality audit & UK used-market insights (£)',
-  },
-  '/app/history': {
-    title: 'Chat History',
-    subtitle: 'Search, resume, and manage saved consultations',
-  },
-  '/app/settings': {
-    title: 'Account Settings',
-    subtitle: 'Profile, password security, verification status & preferences',
-  },
+const ROUTE_TITLES: Record<string, string> = {
+  '/app': 'Home',
+  '/app/chat': 'Assistant',
+  '/app/vehicles': 'Vehicles',
+  '/app/compare': 'Compare',
+  '/app/documents': 'Brochures',
+  '/app/market': 'Market Data',
+  '/app/history': 'Chat History',
+  '/app/settings': 'Settings',
 };
+
+function formatRelativeTime(iso: string): string {
+  try {
+    const diffMs = Date.now() - new Date(iso).getTime();
+    const mins = Math.max(0, Math.floor(diffMs / 60000));
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    const days = Math.floor(hrs / 24);
+    if (days < 7) return `${days}d ago`;
+    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  } catch {
+    return '';
+  }
+}
 
 export const Layout: React.FC<Props> = ({
   conversations,
@@ -82,61 +73,89 @@ export const Layout: React.FC<Props> = ({
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [historyQuery, setHistoryQuery] = useState('');
 
-  const navItems: { to: string; end?: boolean; label: string; icon: React.ReactNode; badge?: string }[] = [
-    { to: '/app', end: true, label: 'Overview', icon: <LayoutDashboard className="h-[17px] w-[17px]" /> },
-    { to: '/app/chat', label: 'Hyundai Assistant', icon: <MessageSquare className="h-[17px] w-[17px]" /> },
-    { to: '/app/vehicles', label: 'Vehicle Explorer', icon: <Car className="h-[17px] w-[17px]" /> },
-    { to: '/app/compare', label: 'Compare Vehicles', icon: <GitCompareArrows className="h-[17px] w-[17px]" /> },
+  const navItems: {
+    to: string;
+    end?: boolean;
+    label: string;
+    icon: React.ReactNode;
+    badge?: string;
+  }[] = [
+    { to: '/app', end: true, label: 'Home', icon: <Home className="h-[16px] w-[16px]" /> },
+    { to: '/app/chat', label: 'Assistant', icon: <MessageSquare className="h-[16px] w-[16px]" /> },
+    { to: '/app/vehicles', label: 'Vehicles', icon: <Car className="h-[16px] w-[16px]" /> },
+    {
+      to: '/app/compare',
+      label: 'Compare',
+      icon: <GitCompareArrows className="h-[16px] w-[16px]" />,
+    },
     {
       to: '/app/documents',
-      label: 'Documents',
-      icon: <FileText className="h-[17px] w-[17px]" />,
+      label: 'Brochures',
+      icon: <FileText className="h-[16px] w-[16px]" />,
       badge: systemStatus ? String(systemStatus.indexed_documents) : undefined,
     },
-    { to: '/app/market', label: 'Market Data', icon: <BarChart3 className="h-[17px] w-[17px]" /> },
-    { to: '/app/history', label: 'Chat History', icon: <History className="h-[17px] w-[17px]" /> },
-    { to: '/app/settings', label: 'Settings', icon: <Settings className="h-[17px] w-[17px]" /> },
+    { to: '/app/market', label: 'Market Data', icon: <BarChart3 className="h-[16px] w-[16px]" /> },
+    { to: '/app/history', label: 'History', icon: <History className="h-[16px] w-[16px]" /> },
+    { to: '/app/settings', label: 'Settings', icon: <Settings className="h-[16px] w-[16px]" /> },
   ];
+
+  const filteredConversations = useMemo(() => {
+    const q = historyQuery.trim().toLowerCase();
+    if (!q) return conversations;
+    return conversations.filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) ||
+        (c.last_message_preview || '').toLowerCase().includes(q),
+    );
+  }, [conversations, historyQuery]);
 
   const handleLogout = async () => {
     await logout();
     navigate('/', { replace: true });
   };
 
+  const handleCreateChat = () => {
+    onNewChat();
+    navigate('/app/chat');
+    setDrawerOpen(false);
+  };
+
   const SidebarContent = (isMobile = false) => {
     const slim = collapsed && !isMobile;
     return (
-      <div className="bg-grid-pattern flex h-full flex-col bg-[#061325] text-slate-100">
-        {/* Brand Header */}
-        <div className={`flex items-center border-b border-white/[0.08] py-4 ${slim ? 'justify-center px-2' : 'justify-between px-4'}`}>
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <BrandMark inverted size="md" />
+      <div className="flex h-full flex-col border-r border-[#E9EDF3] bg-[#F7F8FA] text-slate-800">
+        {/* Clean Brand Header */}
+        <div
+          className={`flex items-center py-5 ${slim ? 'justify-center px-2' : 'justify-between px-4'}`}
+        >
+          <button
+            type="button"
+            onClick={() => navigate('/app')}
+            className="flex items-center gap-2.5 overflow-hidden text-left"
+          >
+            <BrandMark size="sm" />
             {!slim && (
-              <div className="min-w-0">
-                <p className="truncate text-[12px] font-extrabold leading-tight tracking-[0.12em] text-white">
-                  HYUNDAI
-                </p>
-                <p className="mt-0.5 truncate text-[10px] font-semibold tracking-wider text-[#4CC9E6]">
-                  INTELLIGENCE
-                </p>
-              </div>
+              <span className="truncate text-[14px] font-extrabold tracking-[0.06em] text-[#002C5F]">
+                HYUNDAI
+              </span>
             )}
-          </div>
+          </button>
           {isMobile ? (
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900"
               aria-label="Close navigation menu"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           ) : (
             <button
               type="button"
               onClick={() => setCollapsed((v) => !v)}
-              className="hidden rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white lg:inline-flex"
+              className="hidden rounded-lg p-1 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700 lg:inline-flex"
               aria-label={slim ? 'Expand sidebar' : 'Collapse sidebar'}
               title={slim ? 'Expand sidebar' : 'Collapse sidebar'}
             >
@@ -145,30 +164,8 @@ export const Layout: React.FC<Props> = ({
           )}
         </div>
 
-        {/* Primary Action */}
-        <div className={`pt-4 ${slim ? 'px-2' : 'px-3.5'}`}>
-          <button
-            type="button"
-            onClick={() => {
-              onNewChat();
-              navigate('/app/chat');
-              setDrawerOpen(false);
-            }}
-            title="New Consultation"
-            className={`flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#007FA8] to-[#0099C2] py-2.5 text-[12px] font-semibold text-white shadow-glow transition hover:brightness-110 active:scale-[0.99] ${slim ? 'px-2' : 'px-3'}`}
-          >
-            <Plus className="h-4 w-4 shrink-0" />
-            {!slim && <span>New Consultation</span>}
-          </button>
-        </div>
-
         {/* Navigation */}
-        <div className={`mt-4 flex-1 overflow-y-auto ${slim ? 'px-2' : 'px-3'}`}>
-          {!slim && (
-            <p className="mb-1.5 px-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/90">
-              Platform
-            </p>
-          )}
+        <div className={`flex-1 overflow-y-auto ${slim ? 'px-2' : 'px-3'}`}>
           <nav className="space-y-0.5">
             {navItems.map((item) => (
               <NavLink
@@ -178,32 +175,33 @@ export const Layout: React.FC<Props> = ({
                 title={slim ? item.label : undefined}
                 onClick={() => setDrawerOpen(false)}
                 className={({ isActive }) =>
-                  `group relative flex w-full items-center rounded-xl py-2 text-[13px] font-medium transition ${
+                  `group flex w-full items-center rounded-xl py-2.5 text-[13px] transition ${
                     slim ? 'justify-center px-2' : 'justify-between px-3'
                   } ${
                     isActive
-                      ? 'bg-white/[0.12] text-white'
-                      : 'text-slate-300/90 hover:bg-white/[0.06] hover:text-white'
+                      ? 'bg-white font-semibold text-[#002C5F] shadow-[0_1px_3px_rgba(15,23,42,0.06),0_4px_12px_rgba(15,23,42,0.03)]'
+                      : 'font-medium text-slate-600 hover:bg-white/70 hover:text-slate-900'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    {isActive && (
-                      <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-[#00AAD2]" />
-                    )}
                     <span className="flex items-center gap-2.5">
-                      <span className={isActive ? 'text-[#4CC9E6]' : 'text-slate-400 group-hover:text-slate-200'}>
+                      <span
+                        className={
+                          isActive ? 'text-[#002C5F]' : 'text-slate-400 group-hover:text-slate-600'
+                        }
+                      >
                         {item.icon}
                       </span>
                       {!slim && <span>{item.label}</span>}
                     </span>
                     {!slim && item.badge !== undefined && (
                       <span
-                        className={`tabular-nums rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        className={`tabular-nums flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${
                           isActive
-                            ? 'bg-[#00AAD2]/25 text-[#7DD8EC]'
-                            : 'bg-white/[0.08] text-slate-300'
+                            ? 'bg-[#002C5F] text-white'
+                            : 'bg-slate-200/80 text-slate-700'
                         }`}
                       >
                         {item.badge}
@@ -215,120 +213,95 @@ export const Layout: React.FC<Props> = ({
             ))}
           </nav>
 
-          {/* Recent Consultations */}
+          {/* Minimal Shortcuts */}
           {!slim && (
-            <div className="mt-5">
-              <div className="mb-1.5 flex items-center justify-between px-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/90">
-                  Recent Chats
-                </p>
-                {conversations.length > 0 && (
-                  <span className="tabular-nums text-[10px] font-medium text-slate-500">
-                    {conversations.length}
-                  </span>
-                )}
-              </div>
+            <div className="mt-6 border-t border-[#E6EAF0] pt-4">
+              <p className="mb-2 px-3 text-[11px] font-semibold text-slate-400">Tools</p>
               <div className="space-y-0.5">
-                {conversations.length === 0 ? (
-                  <p className="mx-1 rounded-xl border border-dashed border-white/10 px-3 py-3 text-center text-[11px] text-slate-400">
-                    No saved chats yet.
-                  </p>
-                ) : (
-                  conversations.slice(0, 6).map((conv) => {
-                    const selected =
-                      location.pathname === '/app/chat' && conv.id === activeConversationId;
-                    return (
-                      <div
-                        key={conv.id}
-                        className={`group flex items-center gap-1 rounded-lg px-2.5 py-1.5 transition ${
-                          selected
-                            ? 'bg-white/[0.12] text-white'
-                            : 'text-slate-300/90 hover:bg-white/[0.06] hover:text-white'
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onSelectConversation(conv.id);
-                            navigate('/app/chat');
-                            setDrawerOpen(false);
-                          }}
-                          className="min-w-0 flex-1 text-left"
-                        >
-                          <p className="truncate text-[12px] font-medium">{conv.title}</p>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDeleteConversation(conv.id)}
-                          className="rounded-md p-1 text-slate-500 opacity-0 transition hover:bg-red-500/20 hover:text-red-300 group-hover:opacity-100"
-                          aria-label={`Delete conversation ${conv.title}`}
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      </div>
-                    );
-                  })
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate('/app/compare');
+                    setDrawerOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-slate-600 transition hover:bg-white/70 hover:text-[#002C5F]"
+                >
+                  <GitCompareArrows className="h-[15px] w-[15px] text-slate-400" />
+                  <span>Compare Builder</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate('/app/documents');
+                    setDrawerOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-slate-600 transition hover:bg-white/70 hover:text-[#002C5F]"
+                >
+                  <FileText className="h-[15px] w-[15px] text-slate-400" />
+                  <span>Upload Brochure</span>
+                </button>
               </div>
             </div>
           )}
         </div>
 
-        {/* Brochure Library Status Card */}
-        {!slim && systemStatus && (
-          <div className="mx-3 mb-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 truncate text-[11px] font-bold text-white">
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#4CC9E6]" />
-                <span className="truncate">Brochure Library Ready</span>
-              </span>
-              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
-            </div>
-            <p className="mt-1.5 flex items-center gap-1 text-[10px] font-medium text-emerald-300/95">
-              <ShieldCheck className="h-3 w-3" /> {systemStatus.indexed_documents} official PDFs loaded
-            </p>
-          </div>
-        )}
-
-        {/* User Footer */}
-        <div className="border-t border-white/[0.08] p-2.5">
+        {/* Clean Profile Footer */}
+        <div className="p-3">
           <div
-            className={`flex items-center rounded-xl bg-white/[0.04] py-2 ${
-              slim ? 'flex-col gap-2 px-1' : 'justify-between gap-2 px-2.5'
+            className={`rounded-2xl border border-[#E6EAF0] bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${
+              slim ? 'flex flex-col items-center gap-2' : 'space-y-2'
             }`}
           >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#00AAD2]/30 to-[#007FA8]/40 text-xs font-bold text-[#7DD8EC] ring-1 ring-white/15">
-                {(user?.full_name || 'U').charAt(0).toUpperCase()}
-              </div>
-              {!slim && (
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-white">{user?.full_name}</p>
-                  <p className="truncate text-[10px] text-slate-400">{user?.email}</p>
+            <div className={`flex items-center ${slim ? 'justify-center' : 'justify-between gap-2'}`}>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF4F9] text-xs font-bold text-[#002C5F]">
+                  {(user?.full_name || 'U').charAt(0).toUpperCase()}
                 </div>
-              )}
+                {!slim && (
+                  <div className="min-w-0">
+                    <p className="truncate text-[12px] font-bold text-slate-900">
+                      {user?.full_name}
+                    </p>
+                    <p className="truncate text-[10px] text-slate-500">{user?.email}</p>
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Sign out"
+                aria-label="Sign out"
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Logout"
-              aria-label="Logout"
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
+            {!slim && (
+              <button
+                type="button"
+                onClick={handleCreateChat}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#002C5F] py-2 text-[12px] font-semibold text-white transition hover:bg-[#003F85]"
+              >
+                <Plus className="h-3.5 w-3.5" /> New chat
+              </button>
+            )}
           </div>
         </div>
       </div>
     );
   };
 
-  const meta = ROUTE_META[location.pathname] || ROUTE_META['/app'];
+  const pageTitle = ROUTE_TITLES[location.pathname] || 'Hyundai';
+  const showRightHistory = location.pathname !== '/app/history';
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#F3F6FA]">
-      {/* Desktop Sidebar */}
-      <aside className={`hidden shrink-0 transition-all duration-200 lg:block ${collapsed ? 'w-[76px]' : 'w-[268px]'}`}>
+    <div className="flex h-screen w-full overflow-hidden bg-[#F7F8FA]">
+      {/* Left Sidebar (Desktop) */}
+      <aside
+        className={`hidden shrink-0 transition-all duration-200 lg:block ${
+          collapsed ? 'w-[72px]' : 'w-[238px]'
+        }`}
+      >
         {SidebarContent(false)}
       </aside>
 
@@ -336,51 +309,131 @@ export const Layout: React.FC<Props> = ({
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 animate-fade-in bg-slate-950/60 backdrop-blur-[2px]"
+            className="fixed inset-0 animate-fade-in bg-slate-900/30 backdrop-blur-[2px]"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative z-10 w-[272px] max-w-[85vw] shadow-2xl">
+          <aside className="relative z-10 w-[264px] max-w-[85vw] shadow-xl">
             {SidebarContent(true)}
           </aside>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md lg:px-7">
-          <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 flex-1 flex-col bg-white">
+        {/* Minimal Header (primarily for mobile menu + subtle title) */}
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#F0F2F6] bg-white px-4 lg:hidden">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
+              className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="min-w-0">
-              <h1 className="truncate text-[15px] font-extrabold tracking-tight text-hyundai-navy sm:text-[17px]">
-                {meta.title}
-              </h1>
-              <p className="hidden truncate text-[11px] font-medium text-slate-500 sm:block">
-                {meta.subtitle}
-              </p>
-            </div>
+            <span className="text-[14px] font-bold text-[#002C5F]">{pageTitle}</span>
           </div>
-
-          <div className="hidden items-center gap-2 md:flex">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#007FA8]/25 bg-[#EAF4F9] px-3 py-1 text-[11px] font-bold text-[#002C5F]">
-              <Car className="h-3.5 w-3.5 text-[#007FA8]" />
-              Hyundai Assistant
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Official Brochures Ready
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={handleCreateChat}
+            className="inline-flex items-center gap-1 rounded-full bg-[#002C5F] px-3 py-1.5 text-[11px] font-semibold text-white"
+          >
+            <Plus className="h-3 w-3" /> New
+          </button>
         </header>
 
         <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
       </div>
+
+      {/* Right Chat History Panel (SETO-inspired, Desktop xl+) */}
+      {showRightHistory && (
+        <aside className="hidden w-[292px] shrink-0 flex-col border-l border-[#ECEFF3] bg-[#FBFCFE] p-4 xl:flex">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-[15px] font-bold tracking-tight text-slate-900">Chat history</h2>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+              <MessageSquare className="h-3.5 w-3.5" />
+            </span>
+          </div>
+
+          <div className="relative mb-3">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={historyQuery}
+              onChange={(e) => setHistoryQuery(e.target.value)}
+              placeholder="Search..."
+              className="w-full rounded-xl border border-[#E6EAF0] bg-white py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-[#007FA8]/50"
+            />
+          </div>
+
+          <div className="flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+            {filteredConversations.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#E2E8F0] px-4 py-8 text-center">
+                <p className="text-xs font-medium text-slate-500">
+                  {historyQuery ? 'No matching chats' : 'No chats yet'}
+                </p>
+                <p className="mt-1 text-[11px] text-slate-400">
+                  Start asking about any Hyundai car.
+                </p>
+              </div>
+            ) : (
+              filteredConversations.slice(0, 20).map((conv) => {
+                const selected =
+                  location.pathname === '/app/chat' && conv.id === activeConversationId;
+                return (
+                  <div
+                    key={conv.id}
+                    className={`group rounded-2xl border p-3 transition ${
+                      selected
+                        ? 'border-[#002C5F]/20 bg-white shadow-[0_2px_10px_rgba(0,44,95,0.06)]'
+                        : 'border-transparent bg-transparent hover:border-[#E6EAF0] hover:bg-white'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectConversation(conv.id);
+                          navigate('/app/chat');
+                        }}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <p className="truncate text-[12.5px] font-semibold text-slate-900">
+                          {conv.title}
+                        </p>
+                        {conv.last_message_preview && (
+                          <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">
+                            {conv.last_message_preview}
+                          </p>
+                        )}
+                        <p className="mt-1.5 text-[10px] font-medium text-slate-400">
+                          {formatRelativeTime(conv.updated_at)}
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteConversation(conv.id)}
+                        className="rounded-lg p-1 text-slate-400 opacity-0 transition hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
+                        aria-label={`Delete ${conv.title}`}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCreateChat}
+            className="mt-3 w-full rounded-full bg-[#061325] py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition hover:bg-[#002C5F]"
+          >
+            Create new chat
+          </button>
+        </aside>
+      )}
     </div>
   );
 };

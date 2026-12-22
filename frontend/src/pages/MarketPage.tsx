@@ -173,8 +173,8 @@ export const MarketPage: React.FC<Props> = ({ onPublishedToRag }) => {
   }
 
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 sm:px-7">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="h-full overflow-y-auto bg-white px-5 py-7 sm:px-9">
+      <div className="mx-auto max-w-5xl space-y-6">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>

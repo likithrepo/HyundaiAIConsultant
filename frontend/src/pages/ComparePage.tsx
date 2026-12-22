@@ -137,10 +137,10 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
   const modelOptions = models.length ? models : DEFAULT_HYUNDAI_MODELS;
 
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 sm:px-7">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <div className="h-full overflow-y-auto bg-white px-5 py-7 sm:px-9">
+      <div className="mx-auto max-w-4xl space-y-6">
         {/* Builder Card */}
-        <div className="animate-fade-up rounded-3xl border border-slate-200/90 bg-white p-6 shadow-card sm:p-7">
+        <div className="animate-fade-up rounded-3xl border border-[#ECEFF3] bg-[#FBFCFE] p-6 sm:p-7">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-hyundai-navy">
@@ -269,7 +269,7 @@ export const ComparePage: React.FC<Props> = ({ systemStatus }) => {
               type="button"
               onClick={() => runCompare()}
               disabled={loading}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#002C5F] to-[#007FA8] px-6 py-2.5 text-sm font-bold text-white shadow-glow transition hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#061325] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#002C5F] active:scale-[0.99] disabled:opacity-50"
             >
               {loading ? (
                 <>

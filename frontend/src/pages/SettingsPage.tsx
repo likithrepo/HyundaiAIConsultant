@@ -118,10 +118,10 @@ export const SettingsPage: React.FC = () => {
     activeEmail === 'consultant@hyundai-demo.local';
 
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 sm:px-7">
+    <div className="h-full overflow-y-auto bg-white px-5 py-7 sm:px-9">
       <div className="mx-auto max-w-3xl space-y-6">
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight text-hyundai-navy">Settings</h2>
+          <h2 className="text-xl font-extrabold tracking-tight text-slate-900">Settings</h2>
           <p className="mt-0.5 text-sm text-slate-500">
             Manage your profile, account security, email verification status, and chat preferences.
           </p>

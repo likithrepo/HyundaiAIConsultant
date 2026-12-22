@@ -143,10 +143,10 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
       const res = await api.loadDefaultBrochures(fileNames);
       if (res.added_count > 0) {
         setSuccessMsg(
-          `Loaded ${res.added_count} official default brochure(s)${res.skipped_count > 0 ? ` (${res.skipped_count} already indexed)` : ''}.`,
+          `Added ${res.added_count} default brochure(s)${res.skipped_count > 0 ? ` (${res.skipped_count} already added)` : ''}.`,
         );
       } else {
-        setSuccessMsg('All selected default brochures are already indexed in your library.');
+        setSuccessMsg('All selected default brochures are already in your library.');
       }
       await Promise.all([loadDocs(), loadDefaultCatalog()]);
       onLibraryChange();
@@ -190,7 +190,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
       await loadDocs();
       onLibraryChange();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to re-index document.');
+      setError(err instanceof Error ? err.message : 'Failed to refresh document.');
     } finally {
       setBusyId(null);
     }
@@ -260,7 +260,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
   const renderStatus = (status: ProcessingStatus) => {
     const map: Record<ProcessingStatus, { label: string; cls: string; icon: React.ReactNode }> = {
       indexed: {
-        label: 'Ready',
+        label: 'Added',
         cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
         icon: <CheckCircle2 className="h-3.5 w-3.5" />,
       },
@@ -291,21 +291,19 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
     );
   };
 
-  const totalChunks = docs.reduce((sum, d) => sum + d.chunk_count, 0);
   const indexedCount = docs.filter((d) => d.processing_status === 'indexed').length;
 
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 sm:px-7">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="h-full overflow-y-auto bg-white px-5 py-7 sm:px-9">
+      <div className="mx-auto max-w-5xl space-y-6">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-xl font-extrabold tracking-tight text-hyundai-navy">
-              Brochure Library
+            <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
+              Brochures
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
-              14 default Hyundai brochures are ready to load anytime, or upload your own Hyundai
-              PDF brochures from your system.
+              Manage your Hyundai brochures or upload new PDFs.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -329,9 +327,9 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
         {/* KPI Cards */}
         <div className="grid gap-3 sm:grid-cols-3">
           {[
-            { label: 'Total Brochures', value: docs.length, tone: 'text-hyundai-navy', sub: 'PDF documents stored' },
-            { label: 'Ready to Search', value: indexedCount, tone: 'text-emerald-600', sub: 'Available in Hyundai Assistant' },
-            { label: 'Indexed Sections', value: totalChunks, tone: 'text-hyundai-active', sub: 'Searchable brochure sections' },
+            { label: 'Total Brochures', value: docs.length, tone: 'text-[#002C5F]', sub: 'PDF files' },
+            { label: 'Ready', value: indexedCount, tone: 'text-emerald-600', sub: 'Available in chat' },
+            { label: 'Pages', value: docs.reduce((s, d) => s + d.page_count, 0), tone: 'text-[#007FA8]', sub: 'Total brochure pages' },
           ].map((kpi) => (
             <div
               key={kpi.label}
@@ -431,7 +429,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
             <FileText className="mx-auto mb-3 h-11 w-11 text-slate-300" />
             <p className="text-sm font-bold text-slate-700">No Hyundai PDF brochures found</p>
             <p className="mt-1 text-xs text-slate-500">
-              Upload a PDF brochure to automatically extract and index it for retrieval.
+              Upload a PDF brochure to start exploring it in chat.
             </p>
           </div>
         ) : viewMode === 'grid' ? (
@@ -457,7 +455,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                       {doc.model_year ? ` · ${doc.model_year}` : ''}
                     </span>
                     <span className="tabular-nums rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                      {doc.page_count} pages · {doc.chunk_count} sections
+                      {doc.page_count} pages
                     </span>
                   </div>
                   <p className="mt-2 text-[11px] text-slate-400">
@@ -485,7 +483,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                       type="button"
                       onClick={() => handleReprocess(doc.id)}
                       disabled={busyId === doc.id}
-                      title="Re-index"
+                      title="Refresh"
                       className="rounded-lg p-1.5 text-slate-500 hover:bg-amber-50 hover:text-amber-700"
                     >
                       <RefreshCw className={`h-4 w-4 ${busyId === doc.id ? 'animate-spin' : ''}`} />
@@ -513,7 +511,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                     <th className="px-5 py-3.5">Document</th>
                     <th className="px-4 py-3.5">Vehicle Model</th>
                     <th className="px-4 py-3.5">Uploaded</th>
-                    <th className="px-4 py-3.5">Coverage</th>
+                    <th className="px-4 py-3.5">Pages</th>
                     <th className="px-4 py-3.5">Status</th>
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
@@ -567,8 +565,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                         {formatDate(doc.uploaded_at)}
                       </td>
                       <td className="tabular-nums whitespace-nowrap px-4 py-4 text-xs text-slate-600">
-                        <span className="font-bold text-slate-800">{doc.page_count}</span> pages ·{' '}
-                        <span className="font-bold text-slate-800">{doc.chunk_count}</span> sections
+                        <span className="font-bold text-slate-800">{doc.page_count}</span> pages
                       </td>
                       <td className="px-4 py-4">
                         <div className="space-y-1.5">
@@ -613,7 +610,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                             type="button"
                             onClick={() => handleReprocess(doc.id)}
                             disabled={busyId === doc.id}
-                            title="Re-index brochure"
+                            title="Refresh brochure"
                             className="rounded-lg p-2 text-slate-500 transition hover:bg-amber-50 hover:text-amber-700 disabled:opacity-50"
                           >
                             <RefreshCw
@@ -825,7 +822,7 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                   <>
                     <p className="text-sm font-bold text-hyundai-navy">{selectedFile.name}</p>
                     <p className="tabular-nums mt-1 text-xs text-slate-500">
-                      {formatBytes(selectedFile.size)} · Ready to index
+                      {formatBytes(selectedFile.size)} · Ready to upload
                     </p>
                   </>
                 ) : (
@@ -894,10 +891,10 @@ export const DocumentsPage: React.FC<Props> = ({ onLibraryChange }) => {
                 >
                   {uploading ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Indexing...
+                      <Loader2 className="h-4 w-4 animate-spin" /> Uploading...
                     </>
                   ) : (
-                    <>Upload &amp; Index</>
+                    <>Upload brochure</>
                   )}
                 </button>
               </div>
