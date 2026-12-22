@@ -58,41 +58,41 @@ export const VerifyEmailPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-canvas-gradient flex min-h-screen items-center justify-center px-5 py-10">
-      <div className="animate-fade-up w-full max-w-md rounded-panel border border-line bg-surface p-8 shadow-soft">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA] px-5 py-10">
+      <div className="animate-fade-up w-full max-w-md rounded-3xl border border-[#ECEFF3] bg-white p-8 shadow-[0_16px_48px_rgba(15,23,42,0.06)]">
         <div className="mb-6 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandMark size="sm" />
-            <span className="text-xs font-bold tracking-[0.14em] text-ink">
+            <span className="text-xs font-extrabold tracking-[0.14em] text-hyundai-navy">
               HYUNDAI INTELLIGENCE
             </span>
           </Link>
           <Link
             to="/register"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-hyundai-navy"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Change email
           </Link>
         </div>
 
-        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-card bg-blush/60 text-accent">
+        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-hyundai-sky text-hyundai-active">
           <MailCheck className="h-6 w-6" />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
+        <h1 className="text-2xl font-extrabold tracking-tight text-hyundai-navy">
           Verify your email
         </h1>
-        <p className="mt-1.5 text-body text-muted">
+        <p className="mt-1.5 text-sm text-slate-500">
           Enter the 6-digit OTP sent to your Gmail inbox. Codes expire after 5 minutes.
         </p>
 
         {notice && (
-          <div className="mt-4 flex items-start gap-2 rounded-card border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{notice}</span>
           </div>
         )}
         {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-card border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -100,19 +100,19 @@ export const VerifyEmailPage: React.FC = () => {
 
         <form onSubmit={handleVerify} className="mt-5 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink">Email Address</label>
+            <label className="mb-1.5 block text-xs font-bold text-slate-700">Email Address</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@gmail.com"
-              className="w-full rounded-input border border-line bg-shell/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent focus:bg-surface"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-hyundai-active focus:bg-white"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink">
+            <label className="mb-1.5 block text-xs font-bold text-slate-700">
               6-Digit Verification Code (OTP)
             </label>
             <input
@@ -123,14 +123,14 @@ export const VerifyEmailPage: React.FC = () => {
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
               placeholder="000000"
-              className="w-full rounded-input border border-line bg-shell/50 px-4 py-3 text-center font-mono text-2xl font-bold tracking-[0.45em] text-ink outline-none focus:border-accent focus:bg-surface focus:ring-2 focus:ring-accent/20"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-center font-mono text-2xl font-extrabold tracking-[0.45em] text-hyundai-navy outline-none focus:border-hyundai-active focus:bg-white focus:ring-2 focus:ring-hyundai-active/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || verified || otp.length !== 6}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-semibold text-surface transition hover:bg-ink/90 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#002C5F] to-[#007FA8] px-4 py-3 text-sm font-bold text-white shadow-glow transition hover:brightness-110 disabled:opacity-50"
           >
             {submitting ? (
               <>
@@ -146,13 +146,13 @@ export const VerifyEmailPage: React.FC = () => {
           </button>
         </form>
 
-        <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-xs">
-          <span className="text-muted">Didn&apos;t receive the code?</span>
+        <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
+          <span className="text-slate-500">Didn&apos;t receive the code?</span>
           <button
             type="button"
             disabled={cooldown > 0 || resending || !email.trim()}
             onClick={handleResend}
-            className="inline-flex items-center gap-1 font-semibold text-accent hover:text-ink disabled:opacity-50"
+            className="inline-flex items-center gap-1 font-bold text-hyundai-active hover:text-hyundai-navy disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${resending ? 'animate-spin' : ''}`} />
             {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}
