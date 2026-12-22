@@ -12,6 +12,8 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  PanelRightClose,
+  PanelRightOpen,
   Plus,
   Search,
   Settings,
@@ -59,6 +61,11 @@ function formatRelativeTime(iso: string): string {
   }
 }
 
+function stripPreviewMarkdown(text?: string | null): string {
+  if (!text) return '';
+  return text.replace(/[*_#`~]+/g, '').replace(/\s+/g, ' ').trim();
+}
+
 export const Layout: React.FC<Props> = ({
   conversations,
   activeConversationId,
@@ -73,6 +80,7 @@ export const Layout: React.FC<Props> = ({
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [historyQuery, setHistoryQuery] = useState('');
 
   const navItems: {
@@ -319,8 +327,8 @@ export const Layout: React.FC<Props> = ({
       )}
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col bg-white">
-        {/* Minimal Header (primarily for mobile menu + subtle title) */}
+      <div className="relative flex min-w-0 flex-1 flex-col bg-white">
+        {/* Minimal Header (mobile menu + title + history toggle) */}
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#F0F2F6] bg-white px-4 lg:hidden">
           <div className="flex items-center gap-2.5">
             <button
@@ -333,106 +341,154 @@ export const Layout: React.FC<Props> = ({
             </button>
             <span className="text-[14px] font-bold text-[#002C5F]">{pageTitle}</span>
           </div>
+          <div className="flex items-center gap-1.5">
+            {showRightHistory && (
+              <button
+                type="button"
+                onClick={() => setHistoryOpen((v) => !v)}
+                className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100"
+                aria-label={historyOpen ? 'Hide chat history' : 'Show chat history'}
+                title="Chat history"
+              >
+                {historyOpen ? (
+                  <PanelRightClose className="h-5 w-5" />
+                ) : (
+                  <PanelRightOpen className="h-5 w-5" />
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleCreateChat}
+              className="inline-flex items-center gap-1 rounded-full bg-[#061325] px-3 py-1.5 text-[11px] font-semibold text-white"
+            >
+              <Plus className="h-3 w-3" /> New
+            </button>
+          </div>
+        </header>
+
+        {/* Subtle Desktop Toggle Button on Right Edge (only when panel is closed) */}
+        {showRightHistory && !historyOpen && (
           <button
             type="button"
-            onClick={handleCreateChat}
-            className="inline-flex items-center gap-1 rounded-full bg-[#002C5F] px-3 py-1.5 text-[11px] font-semibold text-white"
+            onClick={() => setHistoryOpen(true)}
+            title="Show chat history"
+            aria-label="Show chat history"
+            className="absolute right-4 top-4 z-20 hidden items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white/95 px-3 py-1.5 text-xs font-medium text-slate-600 shadow-[0_2px_10px_rgba(15,23,42,0.06)] backdrop-blur transition hover:border-[#007FA8]/40 hover:text-[#002C5F] lg:inline-flex"
           >
-            <Plus className="h-3 w-3" /> New
+            <PanelRightOpen className="h-3.5 w-3.5 text-[#007FA8]" />
+            <span>History</span>
           </button>
-        </header>
+        )}
 
         <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
       </div>
 
-      {/* Right Chat History Panel (SETO-inspired, Desktop xl+) */}
-      {showRightHistory && (
-        <aside className="hidden w-[292px] shrink-0 flex-col border-l border-[#ECEFF3] bg-[#FBFCFE] p-4 xl:flex">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[15px] font-bold tracking-tight text-slate-900">Chat history</h2>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-              <MessageSquare className="h-3.5 w-3.5" />
-            </span>
-          </div>
+      {/* Right Chat History Drawer (opens only when toggled) */}
+      {showRightHistory && historyOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40 animate-fade-in bg-slate-900/20 backdrop-blur-[1px] lg:hidden"
+            onClick={() => setHistoryOpen(false)}
+          />
+          <aside className="animate-slide-right fixed inset-y-0 right-0 z-50 flex w-[292px] max-w-[88vw] shrink-0 flex-col border-l border-[#ECEFF3] bg-[#FBFCFE] p-4 shadow-xl lg:static lg:z-auto lg:shadow-none">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-[15px] font-bold tracking-tight text-slate-900">Chat history</h2>
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(false)}
+                aria-label="Close chat history"
+                title="Hide chat history"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"
+              >
+                <PanelRightClose className="h-3.5 w-3.5" />
+              </button>
+            </div>
 
-          <div className="relative mb-3">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={historyQuery}
-              onChange={(e) => setHistoryQuery(e.target.value)}
-              placeholder="Search..."
-              className="w-full rounded-xl border border-[#E6EAF0] bg-white py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-[#007FA8]/50"
-            />
-          </div>
+            <div className="relative mb-3">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={historyQuery}
+                onChange={(e) => setHistoryQuery(e.target.value)}
+                placeholder="Search..."
+                className="w-full rounded-xl border border-[#E6EAF0] bg-white py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-[#007FA8]/50"
+              />
+            </div>
 
-          <div className="flex-1 space-y-1.5 overflow-y-auto pr-0.5">
-            {filteredConversations.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#E2E8F0] px-4 py-8 text-center">
-                <p className="text-xs font-medium text-slate-500">
-                  {historyQuery ? 'No matching chats' : 'No chats yet'}
-                </p>
-                <p className="mt-1 text-[11px] text-slate-400">
-                  Start asking about any Hyundai car.
-                </p>
-              </div>
-            ) : (
-              filteredConversations.slice(0, 20).map((conv) => {
-                const selected =
-                  location.pathname === '/app/chat' && conv.id === activeConversationId;
-                return (
-                  <div
-                    key={conv.id}
-                    className={`group rounded-2xl border p-3 transition ${
-                      selected
-                        ? 'border-[#002C5F]/20 bg-white shadow-[0_2px_10px_rgba(0,44,95,0.06)]'
-                        : 'border-transparent bg-transparent hover:border-[#E6EAF0] hover:bg-white'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectConversation(conv.id);
-                          navigate('/app/chat');
-                        }}
-                        className="min-w-0 flex-1 text-left"
-                      >
-                        <p className="truncate text-[12.5px] font-semibold text-slate-900">
-                          {conv.title}
-                        </p>
-                        {conv.last_message_preview && (
-                          <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">
-                            {conv.last_message_preview}
+            <div className="flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+              {filteredConversations.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[#E2E8F0] px-4 py-8 text-center">
+                  <p className="text-xs font-medium text-slate-500">
+                    {historyQuery ? 'No matching chats' : 'No chats yet'}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Start asking about any Hyundai car.
+                  </p>
+                </div>
+              ) : (
+                filteredConversations.slice(0, 20).map((conv) => {
+                  const selected =
+                    location.pathname === '/app/chat' && conv.id === activeConversationId;
+                  const cleanPreview = stripPreviewMarkdown(conv.last_message_preview);
+                  return (
+                    <div
+                      key={conv.id}
+                      className={`group rounded-2xl border p-3 transition ${
+                        selected
+                          ? 'border-[#002C5F]/20 bg-white shadow-[0_2px_10px_rgba(0,44,95,0.06)]'
+                          : 'border-transparent bg-transparent hover:border-[#E6EAF0] hover:bg-white'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectConversation(conv.id);
+                            navigate('/app/chat');
+                            if (window.innerWidth < 1024) setHistoryOpen(false);
+                          }}
+                          className="min-w-0 flex-1 text-left"
+                        >
+                          <p className="truncate text-[12.5px] font-semibold text-slate-900">
+                            {conv.title}
                           </p>
-                        )}
-                        <p className="mt-1.5 text-[10px] font-medium text-slate-400">
-                          {formatRelativeTime(conv.updated_at)}
-                        </p>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteConversation(conv.id)}
-                        className="rounded-lg p-1 text-slate-400 opacity-0 transition hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
-                        aria-label={`Delete ${conv.title}`}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
+                          {cleanPreview && (
+                            <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">
+                              {cleanPreview}
+                            </p>
+                          )}
+                          <p className="mt-1.5 text-[10px] font-medium text-slate-400">
+                            {formatRelativeTime(conv.updated_at)}
+                          </p>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteConversation(conv.id)}
+                          className="rounded-lg p-1 text-slate-400 opacity-0 transition hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
+                          aria-label={`Delete ${conv.title}`}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
+                  );
+                })
+              )}
+            </div>
 
-          <button
-            type="button"
-            onClick={handleCreateChat}
-            className="mt-3 w-full rounded-full bg-[#061325] py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition hover:bg-[#002C5F]"
-          >
-            Create new chat
-          </button>
-        </aside>
+            <button
+              type="button"
+              onClick={() => {
+                handleCreateChat();
+                if (window.innerWidth < 1024) setHistoryOpen(false);
+              }}
+              className="mt-3 w-full rounded-full bg-[#061325] py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition hover:bg-[#002C5F]"
+            >
+              Create new chat
+            </button>
+          </aside>
+        </>
       )}
     </div>
   );

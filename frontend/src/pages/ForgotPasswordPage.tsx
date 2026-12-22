@@ -37,8 +37,8 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-grid-pattern flex min-h-screen items-center justify-center bg-[#040D1A] px-5 py-10">
-      <div className="animate-fade-up w-full max-w-md rounded-3xl border border-white/20 bg-white p-8 shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA] px-5 py-10">
+      <div className="animate-fade-up w-full max-w-md rounded-3xl border border-[#ECEFF3] bg-white p-8 shadow-[0_16px_48px_rgba(15,23,42,0.06)]">
         <div className="mb-6 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandMark size="sm" />
@@ -125,8 +125,8 @@ export const ResetPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-grid-pattern flex min-h-screen items-center justify-center bg-[#040D1A] px-5 py-10">
-      <div className="animate-fade-up w-full max-w-md rounded-3xl border border-white/20 bg-white p-8 shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA] px-5 py-10">
+      <div className="animate-fade-up w-full max-w-md rounded-3xl border border-[#ECEFF3] bg-white p-8 shadow-[0_16px_48px_rgba(15,23,42,0.06)]">
         <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-hyundai-sky text-hyundai-active">
           <KeyRound className="h-6 w-6" />
         </div>

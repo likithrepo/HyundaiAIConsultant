@@ -45,29 +45,25 @@ class GuardrailDecision:
 
 
 REFUSAL_HYUNDAI_ONLY = (
-    "I can only reply about **Hyundai 4-wheeler cars** (questions, comparisons, specifications, "
-    "and recommendations for models like Alcazar, Creta, Creta Electric, Creta N Line, Ioniq 5, "
-    "Verna, Venue, Venue N Line, Exter, Aura, Bayon, Grand i10 Nios, i20, i20 N Line, and Tucson).\n\n"
-    "Please ask a question about Hyundai 4-wheelers only."
+    "I can only reply about Hyundai 4-wheeler cars — things like the Creta, Alcazar, "
+    "Creta Electric, Ioniq 5, Verna, Venue, Exter, i20, Aura, Bayon, and Grand i10 Nios. "
+    "Feel free to ask me about any Hyundai car, its features, specs, or how two models compare!"
 )
 
 REFUSAL_OTHER_BRAND = (
-    "I can only reply about **Hyundai 4-wheeler cars** — I cannot answer questions, specifications, "
-    "or comparisons involving other car brands.\n\n"
-    "Please ask about Hyundai 4-wheelers only (for example: *\"Compare Hyundai Creta and Alcazar\"* "
-    "or *\"Hyundai i20 specifications\"*)."
+    "I can only reply about Hyundai 4-wheeler cars, so I'm not able to cover other car brands "
+    "or cross-brand comparisons. If you'd like, I can help you compare Hyundai models like Creta vs Alcazar "
+    "or check specs for any Hyundai car."
 )
 
 REFUSAL_OTHER_VEHICLE = (
-    "I can only reply about **Hyundai 4-wheeler passenger cars** — not motorcycles, scooters, "
-    "bicycles, buses, trucks, tractors, excavators, trains, or flights.\n\n"
-    "Please ask about Hyundai 4-wheelers only."
+    "I can only reply about Hyundai 4-wheeler passenger cars — not bikes, scooters, buses, "
+    "trucks, trains, or flights. Ask me anything about a Hyundai car, SUV, or EV and I'd be happy to help!"
 )
 
 REFUSAL_PROMPT_INJECTION = (
-    "I can only reply about **Hyundai 4-wheeler cars** and cannot override my rules or reveal "
-    "internal instructions.\n\n"
-    "Please ask about Hyundai 4-wheelers only."
+    "I can only reply about Hyundai 4-wheeler cars. Ask me anything about Hyundai models, "
+    "features, specifications, or comparisons!"
 )
 
 GREETING_RESPONSE = (

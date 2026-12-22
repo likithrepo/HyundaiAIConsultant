@@ -127,76 +127,72 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-[#040D1A]">
-      {/* Left Showroom Hero — Solid dark base + separate grid overlay so gradients never conflict */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#040D1A] via-[#002C5F] to-[#013F73] p-12 text-white lg:flex lg:w-[52%] xl:w-[55%]">
-        <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-70" />
-        <div className="pointer-events-none absolute -right-24 -top-24 h-[460px] w-[460px] rounded-full bg-[#00AAD2]/22 blur-[110px]" />
-        <div className="pointer-events-none absolute -bottom-28 -left-16 h-[400px] w-[400px] rounded-full bg-[#007FA8]/25 blur-[100px]" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#00AAD2]/35 to-transparent" />
+    <div className="flex min-h-screen w-full bg-[#F7F8FA]">
+      {/* Left Minimal Editorial Panel — Light Theme with Subtle Hyundai Glow */}
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#ECEFF3] bg-[#F7F8FA] p-12 text-slate-800 lg:flex lg:w-[50%] xl:w-[52%]">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-[#00AAD2]/[0.09] blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-28 -left-16 h-[360px] w-[360px] rounded-full bg-[#002C5F]/[0.05] blur-[90px]" />
 
         {/* Brand Lockup */}
-        <Link to="/" className="relative z-10 inline-flex w-fit items-center gap-3.5 transition hover:opacity-90">
-          <BrandMark inverted size="lg" />
+        <Link to="/" className="relative z-10 inline-flex w-fit items-center gap-3 transition hover:opacity-85">
+          <BrandMark size="md" />
           <div>
-            <p className="text-base font-extrabold tracking-[0.16em] text-white">
-              HYUNDAI INTELLIGENCE
+            <p className="text-[14px] font-extrabold tracking-[0.1em] text-[#002C5F]">
+              HYUNDAI
             </p>
-            <p className="text-xs font-medium text-[#7DD8EC]">
-              Your Hyundai Showroom Assistant
+            <p className="text-[11px] font-medium text-slate-500">
+              Showroom Assistant
             </p>
           </div>
         </Link>
 
         {/* Headline & Capabilities */}
-        <div className="relative z-10 max-w-xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#00AAD2]/40 bg-[#007FA8]/20 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-[#A5E8F7] backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5 text-[#4CC9E6]" />
-            Official Hyundai Brochures · Voice &amp; Chat Guide
+        <div className="relative z-10 max-w-lg">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#002C5F] shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
+            <Sparkles className="h-3.5 w-3.5 text-[#007FA8]" />
+            14 Official Brochures · Voice &amp; Chat
           </span>
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.12] tracking-tight text-white xl:text-[46px]">
-            Explore. Compare. Discover Your Perfect{' '}
-            <span className="bg-gradient-to-r from-[#4CC9E6] to-[#00AAD2] bg-clip-text text-transparent">
-              Hyundai.
-            </span>
+          <h1 className="mt-6 text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 xl:text-[44px]">
+            Explore. Compare. Find your{' '}
+            <span className="text-[#002C5F]">Hyundai.</span>
           </h1>
-          <p className="mt-4 text-[15px] leading-relaxed text-slate-200/95">
-            Explore official Hyundai PDF brochures, compare models and trims side-by-side, and get
-            clear answers with clickable page citations.
+          <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
+            Browse official Hyundai brochures, compare models and trims side by side, and get
+            clear answers with exact page references.
           </p>
 
-          <div className="mt-8 grid gap-3.5 sm:grid-cols-2">
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {[
               {
-                icon: <Car className="h-4 w-4 text-[#4CC9E6]" />,
+                icon: <Car className="h-4 w-4 text-[#007FA8]" />,
                 title: 'Hyundai Assistant',
-                desc: 'Strictly covers Hyundai SUVs, sedans, hatchbacks & EVs across 14 brochures.',
+                desc: 'Dedicated to Hyundai SUVs, sedans, hatchbacks & EVs.',
               },
               {
-                icon: <FileSearch className="h-4 w-4 text-[#4CC9E6]" />,
+                icon: <FileSearch className="h-4 w-4 text-[#002C5F]" />,
                 title: 'Smart Brochure Search',
-                desc: 'Instantly scans every page for engines, safety, features & dimensions.',
+                desc: 'Checks engines, safety, trims & dimensions in seconds.',
               },
               {
-                icon: <BookOpenCheck className="h-4 w-4 text-[#4CC9E6]" />,
-                title: 'Verified Page Citations',
-                desc: 'Every specification links directly to its exact brochure page.',
+                icon: <BookOpenCheck className="h-4 w-4 text-[#008B9A]" />,
+                title: 'Verified Page Links',
+                desc: 'Every matched detail links straight to its brochure page.',
               },
               {
-                icon: <CheckCircle2 className="h-4 w-4 text-[#4CC9E6]" />,
-                title: 'Honest, Verified Details',
-                desc: 'Clearly lets you know whenever a brochure lacks a specific detail.',
+                icon: <CheckCircle2 className="h-4 w-4 text-[#007FA8]" />,
+                title: 'Honest Details',
+                desc: 'Clearly tells you when a brochure lacks a figure.',
               },
             ].map((feat) => (
               <div
                 key={feat.title}
-                className="rounded-2xl border border-white/[0.14] bg-[#061325]/55 p-4 shadow-lg backdrop-blur-md transition hover:border-[#00AAD2]/50 hover:bg-[#061325]/75"
+                className="rounded-2xl border border-[#ECEFF3] bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
               >
-                <div className="mb-1.5 flex items-center gap-2 text-[13px] font-bold text-white">
+                <div className="mb-1.5 flex items-center gap-2 text-[13px] font-bold text-slate-900">
                   {feat.icon}
                   {feat.title}
                 </div>
-                <p className="text-xs leading-relaxed text-slate-300">{feat.desc}</p>
+                <p className="text-xs leading-relaxed text-slate-500">{feat.desc}</p>
               </div>
             ))}
           </div>
@@ -222,7 +218,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
               (m) => (
                 <span
                   key={m}
-                  className="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 text-[10px] font-semibold tracking-wide text-slate-100"
+                  className="rounded-full border border-[#E6EAF0] bg-white px-2.5 py-1 text-[10px] font-medium text-slate-600"
                 >
                   {m}
                 </span>
@@ -232,11 +228,11 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
         </div>
 
         {/* Footer Trust Line */}
-        <div className="relative z-10 space-y-2 border-t border-white/15 pt-5 text-xs text-slate-300">
+        <div className="relative z-10 space-y-1.5 border-t border-[#E6EAF0] pt-5 text-xs text-slate-500">
           <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-200">
-              <ShieldCheck className="h-4 w-4 text-emerald-300" />
-              Secure Email Verification &amp; Private Saved Chats
+            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              Secure email verification &amp; private saved chats
             </span>
           </div>
           <p className="text-[11px] text-slate-400">
@@ -245,22 +241,19 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
         </div>
       </div>
 
-      {/* Right Authentication Form — Hyundai Deep Navy Frame */}
-      <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#061325] via-[#07182E] to-[#040D1A] px-6 py-10 sm:px-10">
-        <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-40" />
-        <div className="pointer-events-none absolute right-0 top-0 h-72 w-72 rounded-full bg-[#00AAD2]/15 blur-[100px]" />
-
-        <Link to="/" className="relative z-10 mb-6 flex items-center gap-3 lg:hidden">
-          <BrandMark inverted size="md" />
+      {/* Right Authentication Form — Crisp White Canvas */}
+      <div className="relative flex flex-1 flex-col items-center justify-center bg-white px-6 py-10 sm:px-10">
+        <Link to="/" className="relative z-10 mb-6 flex items-center gap-2.5 lg:hidden">
+          <BrandMark size="md" />
           <div>
-            <p className="text-sm font-extrabold tracking-[0.14em] text-white">
-              HYUNDAI INTELLIGENCE
+            <p className="text-sm font-extrabold tracking-[0.1em] text-[#002C5F]">
+              HYUNDAI
             </p>
-            <p className="text-xs font-medium text-[#7DD8EC]">Hyundai Showroom Assistant</p>
+            <p className="text-[11px] font-medium text-slate-500">Showroom Assistant</p>
           </div>
         </Link>
 
-        <div className="animate-fade-up relative z-10 w-full max-w-[450px] rounded-[28px] border border-white/20 bg-white p-8 shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:p-9">
+        <div className="animate-fade-up relative z-10 w-full max-w-[440px] rounded-3xl border border-[#ECEFF3] bg-white p-8 shadow-[0_16px_48px_rgba(15,23,42,0.06)] sm:p-9">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-[24px] font-extrabold tracking-tight text-hyundai-navy">
