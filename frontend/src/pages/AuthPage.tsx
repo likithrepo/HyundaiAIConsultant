@@ -127,143 +127,146 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-[#EEF4F9]">
-      {/* Left Punchy Light Editorial Panel with Rich Saturated Hyundai Accents */}
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#BAD5EE] bg-gradient-to-br from-[#D6EBFC] via-[#ECF6FE] to-[#D4EAFD] p-12 text-slate-800 lg:flex lg:w-[50%] xl:w-[52%]">
-        <div className="bg-dot-light pointer-events-none absolute inset-0 opacity-75" />
-        <div className="pointer-events-none absolute -right-20 -top-20 h-[460px] w-[460px] rounded-full bg-[#00C2F3]/[0.32] blur-[100px]" />
-        <div className="pointer-events-none absolute -bottom-24 -left-16 h-[400px] w-[400px] rounded-full bg-[#0044AA]/[0.22] blur-[95px]" />
+    <div className="grid min-h-screen w-full grid-cols-1 bg-[#D2ECFC] lg:grid-cols-12">
+      {/* Left Aligned Showcase Column (6/12) — Rich Saturated Hyundai Sky */}
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#8FC2E8] bg-gradient-to-br from-[#B5DFFA] via-[#D6EEFE] to-[#A8D7F8] p-10 text-slate-800 lg:col-span-6 lg:flex xl:p-14">
+        <div className="bg-dot-light pointer-events-none absolute inset-0 opacity-80" />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-[460px] w-[460px] rounded-full bg-[#00C2F5]/[0.38] blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-24 -left-16 h-[400px] w-[400px] rounded-full bg-[#0046B8]/[0.26] blur-[95px]" />
 
-        {/* Brand Lockup */}
+        {/* Top Brand Lockup */}
         <Link to="/" className="relative z-10 inline-flex w-fit items-center gap-3 transition hover:opacity-85">
           <BrandMark size="md" />
-          <div>
-            <p className="text-[14px] font-extrabold tracking-[0.1em] text-[#002C5F]">
+          <div className="leading-tight">
+            <p className="text-[14px] font-extrabold tracking-[0.11em] text-[#003580]">
               HYUNDAI
             </p>
-            <p className="text-[11px] font-semibold text-[#007FA8]">
+            <p className="text-[11px] font-bold text-[#0074BD]">
               Showroom Assistant
             </p>
           </div>
         </Link>
 
-        {/* Headline & Capabilities */}
-        <div className="relative z-10 max-w-lg">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#007FA8]/25 bg-white px-3.5 py-1.5 text-[11px] font-bold text-[#002C5F] shadow-[0_4px_12px_-4px_rgba(0,44,95,0.12)]">
-            <Sparkles className="h-3.5 w-3.5 text-[#00AAD2]" />
+        {/* Vertically Centered Content Block */}
+        <div className="relative z-10 my-auto w-full max-w-xl py-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#0095D6]/40 bg-white px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#003580] shadow-[0_6px_16px_-6px_rgba(0,68,168,0.22)]">
+            <Sparkles className="h-3.5 w-3.5 text-[#0095D6]" />
             14 Official Brochures · Voice &amp; Chat
           </span>
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.09] tracking-tight text-[#061325] xl:text-[46px]">
+          <h1 className="mt-6 text-4xl font-extrabold leading-[1.07] tracking-tight text-[#031533] xl:text-[48px]">
             Explore. Compare. Find your{' '}
             <span className="text-hyundai-gradient">Hyundai.</span>
           </h1>
-          <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
+          <p className="mt-4 text-[15px] leading-relaxed text-[#1E3A5F]">
             Browse official Hyundai brochures, compare models and trims side by side, and get
-            clear answers with exact page references.
+            clear answers tailored to your driving needs.
           </p>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          {/* Strict Equal-Height 2x2 Feature Grid */}
+          <div className="mt-8 grid grid-cols-2 items-stretch gap-4">
             {[
               {
                 icon: <Car className="h-4 w-4 text-white" />,
-                iconBg: 'from-[#002C5F] to-[#00558F]',
+                iconBg: 'from-[#002F73] to-[#006CB5]',
                 title: 'Hyundai Assistant',
                 desc: 'Dedicated to Hyundai SUVs, sedans, hatchbacks & EVs.',
               },
               {
                 icon: <FileSearch className="h-4 w-4 text-white" />,
-                iconBg: 'from-[#007FA8] to-[#00AAD2]',
-                title: 'Smart Brochure Search',
+                iconBg: 'from-[#007AC2] to-[#00C2F5]',
+                title: 'Smart Search',
                 desc: 'Checks engines, safety, trims & dimensions in seconds.',
               },
               {
                 icon: <BookOpenCheck className="h-4 w-4 text-white" />,
-                iconBg: 'from-[#006978] to-[#008B9A]',
-                title: 'Verified Page Links',
-                desc: 'Every matched detail links straight to its brochure page.',
+                iconBg: 'from-[#007E8F] to-[#00B5C8]',
+                title: 'Side-by-Side',
+                desc: 'Clean comparison tables for any two Hyundai models.',
               },
               {
                 icon: <CheckCircle2 className="h-4 w-4 text-white" />,
-                iconBg: 'from-[#061325] to-[#002C5F]',
-                title: 'Honest Details',
-                desc: 'Clearly tells you when a brochure lacks a figure.',
+                iconBg: 'from-[#001D4A] to-[#00509E]',
+                title: 'Natural Chat',
+                desc: 'Ask by text or voice with smart follow-up prompts.',
               },
             ].map((feat) => (
               <div
                 key={feat.title}
-                className="card-punch rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_4px_14px_-4px_rgba(0,44,95,0.08)]"
+                className="card-punch flex h-full flex-col rounded-2xl border border-[#8FC2E8] bg-white p-4 shadow-[0_8px_20px_-10px_rgba(0,56,140,0.20)]"
               >
-                <div className="mb-2 flex items-center gap-2.5 text-[13px] font-bold text-[#061325]">
+                <div className="mb-2.5 flex items-center gap-2.5 text-[13.5px] font-extrabold text-[#031533]">
                   <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${feat.iconBg} shadow-xs`}
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${feat.iconBg} shadow-sm`}
                   >
                     {feat.icon}
                   </span>
-                  {feat.title}
+                  <span>{feat.title}</span>
                 </div>
-                <p className="text-xs leading-relaxed text-slate-600">{feat.desc}</p>
+                <p className="text-xs leading-relaxed text-[#334E68]">{feat.desc}</p>
               </div>
             ))}
           </div>
 
-          {/* 14-Model Lineup Pills */}
-          <div className="mt-7 flex flex-wrap items-center gap-1.5">
-            {[
-              'Alcazar',
-              'Aura',
-              'Bayon',
-              'Creta',
-              'Creta Electric',
-              'Creta N Line',
-              'Exter',
-              'Grand i10 Nios',
-              'Ioniq 5',
-              'Venue',
-              'Venue N Line',
-              'Verna',
-              'i20',
-              'i20 N Line',
-            ].map(
-              (m) => (
+          {/* Structured Cobalt Lineup Strip */}
+          <div className="mt-6 rounded-2xl bg-gradient-to-r from-[#00245C] via-[#003F91] to-[#007AC2] p-4 shadow-[0_14px_30px_-10px_rgba(0,56,140,0.45)]">
+            <p className="mb-2.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#66E5FF]">
+              14 Preloaded Hyundai Models
+            </p>
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 xl:grid-cols-5">
+              {[
+                'Alcazar',
+                'Aura',
+                'Bayon',
+                'Creta',
+                'Creta Electric',
+                'Creta N Line',
+                'Exter',
+                'Grand i10 Nios',
+                'Ioniq 5',
+                'Venue',
+                'Venue N Line',
+                'Verna',
+                'i20',
+                'i20 N Line',
+              ].map((m) => (
                 <span
                   key={m}
-                  className="rounded-full border border-[#002C5F]/15 bg-white px-2.5 py-1 text-[10px] font-bold text-[#002C5F] shadow-xs"
+                  className="truncate rounded-full border border-white/25 bg-white/15 px-2 py-1 text-center text-[10px] font-bold text-white"
                 >
                   {m}
                 </span>
-              ),
-            )}
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Footer Trust Line */}
-        <div className="relative z-10 space-y-1.5 border-t border-slate-200/80 pt-5 text-xs text-slate-500">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              Secure email verification &amp; private saved chats
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-500">
+        {/* Bottom Trust Line */}
+        <div className="relative z-10 flex flex-col gap-1 border-t border-[#8FC2E8] pt-4 text-xs text-[#1E3A5F]">
+          <span className="inline-flex items-center gap-1.5 font-bold text-[#046C4E]">
+            <ShieldCheck className="h-4 w-4 text-[#059669]" />
+            Secure email verification &amp; private saved chats
+          </span>
+          <p className="text-[11px] text-[#334E68]">
             Independent Hyundai guide project — not officially affiliated with Hyundai Motor Company.
           </p>
         </div>
       </div>
 
-      {/* Right Authentication Form */}
-      <div className="relative flex flex-1 flex-col items-center justify-center bg-gradient-to-b from-[#F2F8FE] via-[#EBF4FD] to-[#DCECF9] px-6 py-10 sm:px-10">
+      {/* Right Centered Form Column (6/12) */}
+      <div className="relative flex flex-col items-center justify-center bg-gradient-to-br from-[#D0ECFC] via-[#EBF6FE] to-[#BCE2FA] px-5 py-10 sm:px-10 lg:col-span-6">
+        <div className="bg-dot-light pointer-events-none absolute inset-0 opacity-50" />
         <Link to="/" className="relative z-10 mb-6 flex items-center gap-2.5 lg:hidden">
           <BrandMark size="md" />
-          <div>
-            <p className="text-sm font-extrabold tracking-[0.1em] text-[#002C5F]">
+          <div className="leading-tight">
+            <p className="text-sm font-extrabold tracking-[0.1em] text-[#003580]">
               HYUNDAI
             </p>
-            <p className="text-[11px] font-semibold text-[#007FA8]">Showroom Assistant</p>
+            <p className="text-[11px] font-bold text-[#0074BD]">Showroom Assistant</p>
           </div>
         </Link>
 
-        <div className="animate-fade-up relative z-10 w-full max-w-[440px] overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-16px_rgba(0,44,95,0.16)]">
-          <div className="h-2 w-full bg-gradient-to-r from-[#002F6C] via-[#008EC4] to-[#00C2F3]" />
+        <div className="animate-fade-up relative z-10 w-full max-w-[456px] overflow-hidden rounded-3xl border-2 border-[#7CC3EA]/80 bg-white shadow-[0_28px_64px_-16px_rgba(0,56,140,0.30)]">
+          <div className="h-2 w-full bg-gradient-to-r from-[#002F73] via-[#0095D6] to-[#00C2F5]" />
           <div className="p-8 sm:p-9">
           <div className="flex items-start justify-between gap-3">
             <div>
