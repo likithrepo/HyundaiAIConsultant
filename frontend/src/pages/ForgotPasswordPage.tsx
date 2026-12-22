@@ -37,36 +37,36 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA] px-5 py-10">
-      <div className="animate-fade-up w-full max-w-md rounded-3xl border border-[#ECEFF3] bg-white p-8 shadow-[0_16px_48px_rgba(15,23,42,0.06)]">
+    <div className="bg-canvas-gradient flex min-h-screen items-center justify-center px-5 py-10">
+      <div className="animate-fade-up w-full max-w-md rounded-panel border border-line bg-surface p-8 shadow-soft">
         <div className="mb-6 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandMark size="sm" />
-            <span className="text-xs font-extrabold tracking-[0.14em] text-hyundai-navy">
+            <span className="text-xs font-bold tracking-[0.14em] text-ink">
               HYUNDAI INTELLIGENCE
             </span>
           </Link>
           <Link
             to="/login"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-hyundai-navy"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Sign In
           </Link>
         </div>
 
-        <h1 className="text-2xl font-extrabold text-hyundai-navy">Forgot password</h1>
-        <p className="mt-1.5 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-ink">Forgot password</h1>
+        <p className="mt-1.5 text-body text-muted">
           Enter your registered email and we&apos;ll send a single-use reset link via Gmail.
         </p>
 
         {message && (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+          <div className="mt-4 flex items-start gap-2 rounded-card border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{message}</span>
           </div>
         )}
         {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+          <div className="mt-4 flex items-start gap-2 rounded-card border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -74,20 +74,20 @@ export const ForgotPasswordPage: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-hyundai-active focus:bg-white"
+              className="w-full rounded-input border border-line bg-shell/50 py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-muted outline-none focus:border-accent focus:bg-surface"
             />
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-hyundai-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-hyundai-active disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-semibold text-surface transition hover:bg-ink/90 disabled:opacity-50"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Send Reset Link'}
           </button>
@@ -125,18 +125,18 @@ export const ResetPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA] px-5 py-10">
-      <div className="animate-fade-up w-full max-w-md rounded-3xl border border-[#ECEFF3] bg-white p-8 shadow-[0_16px_48px_rgba(15,23,42,0.06)]">
-        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-hyundai-sky text-hyundai-active">
+    <div className="bg-canvas-gradient flex min-h-screen items-center justify-center px-5 py-10">
+      <div className="animate-fade-up w-full max-w-md rounded-panel border border-line bg-surface p-8 shadow-soft">
+        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-card bg-blush/60 text-accent">
           <KeyRound className="h-6 w-6" />
         </div>
-        <h1 className="text-2xl font-extrabold text-hyundai-navy">Set a new password</h1>
-        <p className="mt-1.5 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-ink">Set a new password</h1>
+        <p className="mt-1.5 text-body text-muted">
           Use at least 8 characters with uppercase, lowercase, and a number.
         </p>
 
         {!token && (
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800">
+          <div className="mt-4 rounded-card border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800">
             Missing reset token. Open the link from your email or request a new one on{' '}
             <Link to="/forgot-password" className="underline">
               Forgot Password
@@ -145,7 +145,7 @@ export const ResetPasswordPage: React.FC = () => {
           </div>
         )}
         {message && (
-          <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+          <div className="mt-4 rounded-card border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
             {message}{' '}
             <Link to="/login" className="font-bold underline">
               Sign in now
@@ -154,7 +154,7 @@ export const ResetPasswordPage: React.FC = () => {
           </div>
         )}
         {error && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+          <div className="mt-4 rounded-card border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
             {error}
           </div>
         )}
@@ -166,7 +166,7 @@ export const ResetPasswordPage: React.FC = () => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="New password"
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-hyundai-active focus:bg-white"
+            className="w-full rounded-input border border-line bg-shell/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent focus:bg-surface"
           />
           <input
             type="password"
@@ -174,12 +174,12 @@ export const ResetPasswordPage: React.FC = () => {
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             placeholder="Confirm new password"
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-hyundai-active focus:bg-white"
+            className="w-full rounded-input border border-line bg-shell/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent focus:bg-surface"
           />
           <button
             type="submit"
             disabled={submitting || !token || Boolean(message)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-hyundai-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-hyundai-active disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-semibold text-surface transition hover:bg-ink/90 disabled:opacity-50"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Update Password'}
           </button>

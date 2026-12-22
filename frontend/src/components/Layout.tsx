@@ -133,7 +133,7 @@ export const Layout: React.FC<Props> = ({
   const SidebarContent = (isMobile = false) => {
     const slim = collapsed && !isMobile;
     return (
-      <div className="flex h-full flex-col border-r border-[#E9EDF3] bg-[#F7F8FA] text-slate-800">
+      <div className="flex h-full flex-col border-r border-line bg-shell text-ink">
         {/* Clean Brand Header */}
         <div
           className={`flex items-center py-5 ${slim ? 'justify-center px-2' : 'justify-between px-4'}`}
@@ -145,7 +145,7 @@ export const Layout: React.FC<Props> = ({
           >
             <BrandMark size="sm" />
             {!slim && (
-              <span className="truncate text-[14px] font-extrabold tracking-[0.06em] text-[#002C5F]">
+              <span className="truncate text-[14px] font-bold tracking-[0.06em] text-ink">
                 HYUNDAI
               </span>
             )}
@@ -183,12 +183,12 @@ export const Layout: React.FC<Props> = ({
                 title={slim ? item.label : undefined}
                 onClick={() => setDrawerOpen(false)}
                 className={({ isActive }) =>
-                  `group flex w-full items-center rounded-xl py-2.5 text-[13px] transition ${
+                  `group flex w-full items-center rounded-full py-2.5 text-[13px] transition ${
                     slim ? 'justify-center px-2' : 'justify-between px-3'
                   } ${
                     isActive
-                      ? 'bg-white font-semibold text-[#002C5F] shadow-[0_1px_3px_rgba(15,23,42,0.06),0_4px_12px_rgba(15,23,42,0.03)]'
-                      : 'font-medium text-slate-600 hover:bg-white/70 hover:text-slate-900'
+                      ? 'bg-surface font-semibold text-ink shadow-soft'
+                      : 'font-medium text-muted hover:bg-surface/70 hover:text-ink'
                   }`
                 }
               >
@@ -197,7 +197,7 @@ export const Layout: React.FC<Props> = ({
                     <span className="flex items-center gap-2.5">
                       <span
                         className={
-                          isActive ? 'text-[#002C5F]' : 'text-slate-400 group-hover:text-slate-600'
+                          isActive ? 'text-ink' : 'text-muted group-hover:text-ink'
                         }
                       >
                         {item.icon}
@@ -208,8 +208,8 @@ export const Layout: React.FC<Props> = ({
                       <span
                         className={`tabular-nums flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${
                           isActive
-                            ? 'bg-[#002C5F] text-white'
-                            : 'bg-slate-200/80 text-slate-700'
+                            ? 'bg-ink text-surface'
+                            : 'bg-line text-muted'
                         }`}
                       >
                         {item.badge}
@@ -223,8 +223,8 @@ export const Layout: React.FC<Props> = ({
 
           {/* Minimal Shortcuts */}
           {!slim && (
-            <div className="mt-6 border-t border-[#E6EAF0] pt-4">
-              <p className="mb-2 px-3 text-[11px] font-semibold text-slate-400">Tools</p>
+            <div className="mt-6 border-t border-line pt-4">
+              <p className="mb-2 px-3 text-meta font-semibold text-muted">Tools</p>
               <div className="space-y-0.5">
                 <button
                   type="button"
@@ -232,9 +232,9 @@ export const Layout: React.FC<Props> = ({
                     navigate('/app/compare');
                     setDrawerOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-slate-600 transition hover:bg-white/70 hover:text-[#002C5F]"
+                  className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium text-muted transition hover:bg-surface/70 hover:text-ink"
                 >
-                  <GitCompareArrows className="h-[15px] w-[15px] text-slate-400" />
+                  <GitCompareArrows className="h-[15px] w-[15px] text-muted" />
                   <span>Compare Builder</span>
                 </button>
                 <button
@@ -243,9 +243,9 @@ export const Layout: React.FC<Props> = ({
                     navigate('/app/documents');
                     setDrawerOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-slate-600 transition hover:bg-white/70 hover:text-[#002C5F]"
+                  className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium text-muted transition hover:bg-surface/70 hover:text-ink"
                 >
-                  <FileText className="h-[15px] w-[15px] text-slate-400" />
+                  <FileText className="h-[15px] w-[15px] text-muted" />
                   <span>Upload Brochure</span>
                 </button>
               </div>
@@ -256,21 +256,21 @@ export const Layout: React.FC<Props> = ({
         {/* Clean Profile Footer */}
         <div className="p-3">
           <div
-            className={`rounded-2xl border border-[#E6EAF0] bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${
+            className={`rounded-card border border-line bg-surface p-2.5 shadow-soft ${
               slim ? 'flex flex-col items-center gap-2' : 'space-y-2'
             }`}
           >
             <div className={`flex items-center ${slim ? 'justify-center' : 'justify-between gap-2'}`}>
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF4F9] text-xs font-bold text-[#002C5F]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blush/70 text-xs font-bold text-ink">
                   {(user?.full_name || 'U').charAt(0).toUpperCase()}
                 </div>
                 {!slim && (
                   <div className="min-w-0">
-                    <p className="truncate text-[12px] font-bold text-slate-900">
+                    <p className="truncate text-[12px] font-bold text-ink">
                       {user?.full_name}
                     </p>
-                    <p className="truncate text-[10px] text-slate-500">{user?.email}</p>
+                    <p className="truncate text-[10px] text-muted">{user?.email}</p>
                   </div>
                 )}
               </div>
@@ -279,7 +279,7 @@ export const Layout: React.FC<Props> = ({
                 onClick={handleLogout}
                 title="Sign out"
                 aria-label="Sign out"
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-full p-1.5 text-muted transition hover:bg-shell hover:text-ink"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
@@ -288,7 +288,7 @@ export const Layout: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleCreateChat}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#002C5F] py-2 text-[12px] font-semibold text-white transition hover:bg-[#003F85]"
+                className="flex w-full items-center justify-center gap-1.5 rounded-full bg-ink py-2 text-[12px] font-semibold text-surface transition hover:bg-ink/90"
               >
                 <Plus className="h-3.5 w-3.5" /> New chat
               </button>
@@ -303,7 +303,7 @@ export const Layout: React.FC<Props> = ({
   const showRightHistory = location.pathname !== '/app/history';
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#F7F8FA]">
+    <div className="flex h-screen w-full overflow-hidden bg-shell">
       {/* Left Sidebar (Desktop) */}
       <aside
         className={`hidden shrink-0 transition-all duration-200 lg:block ${
@@ -327,26 +327,26 @@ export const Layout: React.FC<Props> = ({
       )}
 
       {/* Main Content Area */}
-      <div className="relative flex min-w-0 flex-1 flex-col bg-white">
+      <div className="relative flex min-w-0 flex-1 flex-col bg-surface">
         {/* Minimal Header (mobile menu + title + history toggle) */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#F0F2F6] bg-white px-4 lg:hidden">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100"
+              className="rounded-full p-1.5 text-muted transition hover:bg-shell"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-[14px] font-bold text-[#002C5F]">{pageTitle}</span>
+            <span className="text-[14px] font-bold text-ink">{pageTitle}</span>
           </div>
           <div className="flex items-center gap-1.5">
             {showRightHistory && (
               <button
                 type="button"
                 onClick={() => setHistoryOpen((v) => !v)}
-                className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100"
+                className="rounded-full p-1.5 text-muted transition hover:bg-shell"
                 aria-label={historyOpen ? 'Hide chat history' : 'Show chat history'}
                 title="Chat history"
               >
@@ -360,7 +360,7 @@ export const Layout: React.FC<Props> = ({
             <button
               type="button"
               onClick={handleCreateChat}
-              className="inline-flex items-center gap-1 rounded-full bg-[#061325] px-3 py-1.5 text-[11px] font-semibold text-white"
+              className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1.5 text-[11px] font-semibold text-surface"
             >
               <Plus className="h-3 w-3" /> New
             </button>
@@ -374,9 +374,9 @@ export const Layout: React.FC<Props> = ({
             onClick={() => setHistoryOpen(true)}
             title="Show chat history"
             aria-label="Show chat history"
-            className="absolute right-4 top-4 z-20 hidden items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white/95 px-3 py-1.5 text-xs font-medium text-slate-600 shadow-[0_2px_10px_rgba(15,23,42,0.06)] backdrop-blur transition hover:border-[#007FA8]/40 hover:text-[#002C5F] lg:inline-flex"
+            className="absolute right-4 top-4 z-20 hidden items-center gap-1.5 rounded-full border border-line bg-surface/95 px-3 py-1.5 text-xs font-medium text-muted shadow-soft backdrop-blur transition hover:border-accent/40 hover:text-ink lg:inline-flex"
           >
-            <PanelRightOpen className="h-3.5 w-3.5 text-[#007FA8]" />
+            <PanelRightOpen className="h-3.5 w-3.5 text-accent" />
             <span>History</span>
           </button>
         )}
@@ -388,41 +388,41 @@ export const Layout: React.FC<Props> = ({
       {showRightHistory && historyOpen && (
         <>
           <div
-            className="fixed inset-0 z-40 animate-fade-in bg-slate-900/20 backdrop-blur-[1px] lg:hidden"
+            className="fixed inset-0 z-40 animate-fade-in bg-ink/20 backdrop-blur-[1px] lg:hidden"
             onClick={() => setHistoryOpen(false)}
           />
-          <aside className="animate-slide-right fixed inset-y-0 right-0 z-50 flex w-[292px] max-w-[88vw] shrink-0 flex-col border-l border-[#ECEFF3] bg-[#FBFCFE] p-4 shadow-xl lg:static lg:z-auto lg:shadow-none">
+          <aside className="animate-slide-right fixed inset-y-0 right-0 z-50 flex w-[292px] max-w-[88vw] shrink-0 flex-col border-l border-line bg-surface p-4 shadow-soft lg:static lg:z-auto lg:shadow-none">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-[15px] font-bold tracking-tight text-slate-900">Chat history</h2>
+              <h2 className="text-[15px] font-bold tracking-tight text-ink">Chat history</h2>
               <button
                 type="button"
                 onClick={() => setHistoryOpen(false)}
                 aria-label="Close chat history"
                 title="Hide chat history"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-shell text-muted transition hover:bg-line hover:text-ink"
               >
                 <PanelRightClose className="h-3.5 w-3.5" />
               </button>
             </div>
 
             <div className="relative mb-3">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
               <input
                 type="text"
                 value={historyQuery}
                 onChange={(e) => setHistoryQuery(e.target.value)}
                 placeholder="Search..."
-                className="w-full rounded-xl border border-[#E6EAF0] bg-white py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-[#007FA8]/50"
+                className="w-full rounded-input border border-line bg-surface py-2 pl-9 pr-3 text-xs text-ink placeholder:text-muted outline-none transition focus:border-accent/60"
               />
             </div>
 
             <div className="flex-1 space-y-1.5 overflow-y-auto pr-0.5">
               {filteredConversations.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[#E2E8F0] px-4 py-8 text-center">
-                  <p className="text-xs font-medium text-slate-500">
+                <div className="rounded-card border border-dashed border-line px-4 py-8 text-center">
+                  <p className="text-xs font-medium text-muted">
                     {historyQuery ? 'No matching chats' : 'No chats yet'}
                   </p>
-                  <p className="mt-1 text-[11px] text-slate-400">
+                  <p className="mt-1 text-[11px] text-muted">
                     Start asking about any Hyundai car.
                   </p>
                 </div>
@@ -434,10 +434,10 @@ export const Layout: React.FC<Props> = ({
                   return (
                     <div
                       key={conv.id}
-                      className={`group rounded-2xl border p-3 transition ${
+                      className={`group rounded-card border p-3 transition ${
                         selected
-                          ? 'border-[#002C5F]/20 bg-white shadow-[0_2px_10px_rgba(0,44,95,0.06)]'
-                          : 'border-transparent bg-transparent hover:border-[#E6EAF0] hover:bg-white'
+                          ? 'border-accent/30 bg-surface shadow-soft'
+                          : 'border-transparent bg-transparent hover:border-line hover:bg-shell/70'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -450,22 +450,22 @@ export const Layout: React.FC<Props> = ({
                           }}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <p className="truncate text-[12.5px] font-semibold text-slate-900">
+                          <p className="truncate text-[12.5px] font-semibold text-ink">
                             {conv.title}
                           </p>
                           {cleanPreview && (
-                            <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">
+                            <p className="mt-0.5 line-clamp-1 text-[11px] text-muted">
                               {cleanPreview}
                             </p>
                           )}
-                          <p className="mt-1.5 text-[10px] font-medium text-slate-400">
+                          <p className="mt-1.5 text-[10px] font-medium text-muted">
                             {formatRelativeTime(conv.updated_at)}
                           </p>
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeleteConversation(conv.id)}
-                          className="rounded-lg p-1 text-slate-400 opacity-0 transition hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
+                          className="rounded-full p-1 text-muted opacity-0 transition hover:bg-blush/50 hover:text-ink group-hover:opacity-100 focus:opacity-100"
                           aria-label={`Delete ${conv.title}`}
                         >
                           <Trash2 className="h-3 w-3" />
@@ -483,7 +483,7 @@ export const Layout: React.FC<Props> = ({
                 handleCreateChat();
                 if (window.innerWidth < 1024) setHistoryOpen(false);
               }}
-              className="mt-3 w-full rounded-full bg-[#061325] py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition hover:bg-[#002C5F]"
+              className="mt-3 w-full rounded-full bg-ink py-2.5 text-[12.5px] font-semibold text-surface shadow-soft transition hover:bg-ink/90"
             >
               Create new chat
             </button>

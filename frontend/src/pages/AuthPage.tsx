@@ -127,20 +127,20 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-[#F7F8FA]">
-      {/* Left Minimal Editorial Panel — Light Theme with Subtle Hyundai Glow */}
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#ECEFF3] bg-[#F7F8FA] p-12 text-slate-800 lg:flex lg:w-[50%] xl:w-[52%]">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-[#00AAD2]/[0.09] blur-[100px]" />
-        <div className="pointer-events-none absolute -bottom-28 -left-16 h-[360px] w-[360px] rounded-full bg-[#002C5F]/[0.05] blur-[90px]" />
+    <div className="flex min-h-screen w-full bg-shell">
+      {/* Left Minimal Editorial Panel */}
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-shell p-12 text-ink lg:flex lg:w-[50%] xl:w-[52%]">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-blush/60 blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-28 -left-16 h-[360px] w-[360px] rounded-full bg-accent/10 blur-[90px]" />
 
         {/* Brand Lockup */}
         <Link to="/" className="relative z-10 inline-flex w-fit items-center gap-3 transition hover:opacity-85">
           <BrandMark size="md" />
           <div>
-            <p className="text-[14px] font-extrabold tracking-[0.1em] text-[#002C5F]">
+            <p className="text-[14px] font-bold tracking-[0.1em] text-ink">
               HYUNDAI
             </p>
-            <p className="text-[11px] font-medium text-slate-500">
+            <p className="text-[11px] font-medium text-muted">
               Showroom Assistant
             </p>
           </div>
@@ -148,15 +148,15 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
 
         {/* Headline & Capabilities */}
         <div className="relative z-10 max-w-lg">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#002C5F] shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
-            <Sparkles className="h-3.5 w-3.5 text-[#007FA8]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[11px] font-semibold text-ink shadow-soft">
+            <Sparkles className="h-3.5 w-3.5 text-accent" />
             14 Official Brochures · Voice &amp; Chat
           </span>
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 xl:text-[44px]">
+          <h1 className="mt-6 text-4xl font-bold leading-[1.12] tracking-tight text-ink xl:text-[44px]">
             Explore. Compare. Find your{' '}
-            <span className="text-[#002C5F]">Hyundai.</span>
+            <span className="text-accent">Hyundai.</span>
           </h1>
-          <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
+          <p className="mt-4 text-[15px] leading-relaxed text-muted">
             Browse official Hyundai brochures, compare models and trims side by side, and get
             clear answers with exact page references.
           </p>
@@ -164,35 +164,35 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {[
               {
-                icon: <Car className="h-4 w-4 text-[#007FA8]" />,
+                icon: <Car className="h-4 w-4 text-accent" />,
                 title: 'Hyundai Assistant',
                 desc: 'Dedicated to Hyundai SUVs, sedans, hatchbacks & EVs.',
               },
               {
-                icon: <FileSearch className="h-4 w-4 text-[#002C5F]" />,
+                icon: <FileSearch className="h-4 w-4 text-ink" />,
                 title: 'Smart Brochure Search',
                 desc: 'Checks engines, safety, trims & dimensions in seconds.',
               },
               {
-                icon: <BookOpenCheck className="h-4 w-4 text-[#008B9A]" />,
+                icon: <BookOpenCheck className="h-4 w-4 text-accent" />,
                 title: 'Verified Page Links',
                 desc: 'Every matched detail links straight to its brochure page.',
               },
               {
-                icon: <CheckCircle2 className="h-4 w-4 text-[#007FA8]" />,
+                icon: <CheckCircle2 className="h-4 w-4 text-ink" />,
                 title: 'Honest Details',
                 desc: 'Clearly tells you when a brochure lacks a figure.',
               },
             ].map((feat) => (
               <div
                 key={feat.title}
-                className="rounded-2xl border border-[#ECEFF3] bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+                className="rounded-card border border-line bg-surface p-4 shadow-soft"
               >
-                <div className="mb-1.5 flex items-center gap-2 text-[13px] font-bold text-slate-900">
+                <div className="mb-1.5 flex items-center gap-2 text-[13px] font-bold text-ink">
                   {feat.icon}
                   {feat.title}
                 </div>
-                <p className="text-xs leading-relaxed text-slate-500">{feat.desc}</p>
+                <p className="text-xs leading-relaxed text-muted">{feat.desc}</p>
               </div>
             ))}
           </div>
@@ -218,7 +218,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
               (m) => (
                 <span
                   key={m}
-                  className="rounded-full border border-[#E6EAF0] bg-white px-2.5 py-1 text-[10px] font-medium text-slate-600"
+                  className="rounded-full border border-line bg-surface px-2.5 py-1 text-[10px] font-medium text-muted"
                 >
                   {m}
                 </span>
@@ -228,38 +228,38 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
         </div>
 
         {/* Footer Trust Line */}
-        <div className="relative z-10 space-y-1.5 border-t border-[#E6EAF0] pt-5 text-xs text-slate-500">
+        <div className="relative z-10 space-y-1.5 border-t border-line pt-5 text-xs text-muted">
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
               Secure email verification &amp; private saved chats
             </span>
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-muted">
             Independent Hyundai guide project — not officially affiliated with Hyundai Motor Company.
           </p>
         </div>
       </div>
 
-      {/* Right Authentication Form — Crisp White Canvas */}
-      <div className="relative flex flex-1 flex-col items-center justify-center bg-white px-6 py-10 sm:px-10">
+      {/* Right Authentication Form */}
+      <div className="bg-canvas-gradient relative flex flex-1 flex-col items-center justify-center px-6 py-10 sm:px-10">
         <Link to="/" className="relative z-10 mb-6 flex items-center gap-2.5 lg:hidden">
           <BrandMark size="md" />
           <div>
-            <p className="text-sm font-extrabold tracking-[0.1em] text-[#002C5F]">
+            <p className="text-sm font-bold tracking-[0.1em] text-ink">
               HYUNDAI
             </p>
-            <p className="text-[11px] font-medium text-slate-500">Showroom Assistant</p>
+            <p className="text-[11px] font-medium text-muted">Showroom Assistant</p>
           </div>
         </Link>
 
-        <div className="animate-fade-up relative z-10 w-full max-w-[440px] rounded-3xl border border-[#ECEFF3] bg-white p-8 shadow-[0_16px_48px_rgba(15,23,42,0.06)] sm:p-9">
+        <div className="animate-fade-up relative z-10 w-full max-w-[420px] rounded-panel border border-line bg-surface p-8 shadow-soft sm:p-9">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-[24px] font-extrabold tracking-tight text-hyundai-navy">
+              <h2 className="text-[24px] font-bold tracking-tight text-ink">
                 {mode === 'login' ? 'Welcome back' : 'Create your account'}
               </h2>
-              <p className="mt-1.5 text-sm text-slate-500">
+              <p className="mt-1.5 text-body text-muted">
                 {mode === 'login'
                   ? 'Sign in to access your brochures, comparisons, and consultant chat.'
                   : 'Register and verify your email with a 6-digit OTP sent via Gmail.'}
@@ -267,14 +267,14 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             </div>
             <Link
               to="/"
-              className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600 transition hover:border-hyundai-active hover:text-hyundai-navy"
+              className="shrink-0 rounded-full border border-line px-3 py-1 text-[11px] font-semibold text-muted transition hover:border-accent hover:text-ink"
             >
               Home
             </Link>
           </div>
 
           {/* Segmented Mode Switcher */}
-          <div className="mt-6 grid grid-cols-2 rounded-2xl bg-slate-100 p-1">
+          <div className="mt-6 grid grid-cols-2 rounded-full bg-shell p-1">
             {(['login', 'register'] as const).map((tab) => (
               <button
                 key={tab}
@@ -285,10 +285,10 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
                   setUnverifiedEmail(null);
                   navigate(tab === 'login' ? '/login' : '/register', { replace: true });
                 }}
-                className={`rounded-xl py-2.5 text-xs font-bold tracking-wide transition ${
+                className={`rounded-full py-2 text-xs font-semibold tracking-wide transition ${
                   mode === tab
-                    ? 'bg-white text-hyundai-navy shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-surface text-ink shadow-soft'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 {tab === 'login' ? 'Sign In' : 'Create Account'}
@@ -297,7 +297,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
           </div>
 
           {error && (
-            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+            <div className="mt-4 rounded-card border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
               <div className="flex items-start gap-2">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <div>
@@ -310,7 +310,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
                           state: { email: unverifiedEmail, notice: 'Enter your 6-digit OTP or request a new code.' },
                         })
                       }
-                      className="mt-2 inline-flex items-center gap-1 font-bold text-hyundai-navy underline hover:text-hyundai-active"
+                      className="mt-2 inline-flex items-center gap-1 font-semibold text-ink underline hover:text-accent"
                     >
                       Verify {unverifiedEmail} now <ArrowRight className="h-3 w-3" />
                     </button>
@@ -323,27 +323,27 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             {mode === 'register' && (
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-slate-700">Full Name</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Full Name</label>
                 <div className="relative">
-                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                   <input
                     type="text"
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Rohan Sharma"
-                    className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2.5 pl-10 pr-4 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-hyundai-active focus:bg-white focus:outline-none focus:ring-2 focus:ring-hyundai-active/20"
+                    className="w-full rounded-input border border-line bg-shell/50 py-2.5 pl-10 pr-4 text-sm text-ink transition placeholder:text-muted focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-ink">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input
                   type="email"
                   required
@@ -351,26 +351,26 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@gmail.com"
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2.5 pl-10 pr-4 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-hyundai-active focus:bg-white focus:outline-none focus:ring-2 focus:ring-hyundai-active/20"
+                  className="w-full rounded-input border border-line bg-shell/50 py-2.5 pl-10 pr-4 text-sm text-ink transition placeholder:text-muted focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
                 />
               </div>
             </div>
 
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-700">Password</label>
+                <label className="text-xs font-semibold text-ink">Password</label>
                 {mode === 'login' &&
                   email.trim().toLowerCase() !== (config?.demo_email || 'consultant@hyundai-demo.local').toLowerCase() && (
                   <Link
                     to="/forgot-password"
-                    className="text-[11px] font-semibold text-hyundai-active hover:underline"
+                    className="text-[11px] font-semibold text-accent hover:underline"
                   >
                     Forgot password?
                   </Link>
                 )}
               </div>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input
                   type={showPw ? 'text' : 'password'}
                   required
@@ -379,12 +379,12 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter password'}
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2.5 pl-10 pr-10 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-hyundai-active focus:bg-white focus:outline-none focus:ring-2 focus:ring-hyundai-active/20"
+                  className="w-full rounded-input border border-line bg-shell/50 py-2.5 pl-10 pr-10 text-sm text-ink transition placeholder:text-muted focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted hover:text-ink"
                   aria-label="Toggle password visibility"
                 >
                   {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -398,16 +398,16 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
                         <div
                           key={i}
                           className={`h-1 flex-1 rounded-full transition ${
-                            i <= strength.score ? strength.color : 'bg-slate-200'
+                            i <= strength.score ? strength.color : 'bg-line'
                           }`}
                         />
                       ))}
                     </div>
-                    <span className="text-[10px] font-bold text-slate-600">{strength.label}</span>
+                    <span className="text-[10px] font-semibold text-muted">{strength.label}</span>
                   </div>
                   <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px]">
                     {strength.rules.map((r) => (
-                      <span key={r.text} className={r.ok ? 'font-semibold text-emerald-600' : 'text-slate-400'}>
+                      <span key={r.text} className={r.ok ? 'font-semibold text-emerald-600' : 'text-muted'}>
                         {r.ok ? '✓' : '·'} {r.text}
                       </span>
                     ))}
@@ -418,11 +418,11 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
 
             {mode === 'register' && (
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                   <input
                     type={showConfirmPw ? 'text' : 'password'}
                     required
@@ -430,16 +430,16 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password"
-                    className={`w-full rounded-xl border bg-slate-50/70 py-2.5 pl-10 pr-10 text-sm text-slate-900 transition placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 ${
+                    className={`w-full rounded-input border bg-shell/50 py-2.5 pl-10 pr-10 text-sm text-ink transition placeholder:text-muted focus:bg-surface focus:outline-none focus:ring-2 ${
                       confirmPassword && confirmPassword !== password
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
-                        : 'border-slate-300 focus:border-hyundai-active focus:ring-hyundai-active/20'
+                        : 'border-line focus:border-accent focus:ring-accent/20'
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPw((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted hover:text-ink"
                     aria-label="Toggle confirm password visibility"
                   >
                     {showConfirmPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -456,7 +456,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#002C5F] to-[#004687] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-[#002C5F]/20 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-semibold text-surface transition hover:bg-ink/90 active:scale-[0.99] disabled:opacity-60"
             >
               {submitting ? (
                 <span>{mode === 'login' ? 'Signing in...' : 'Creating account & sending OTP...'}</span>
@@ -470,7 +470,7 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
           </form>
 
           {mode === 'register' && config && config.smtp_configured === false && (
-            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-800">
+            <div className="mt-4 rounded-card border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-800">
               <strong>Note:</strong> Gmail SMTP is not yet configured in <code>.env</code>. Registration
               will still create your unverified account, and live OTP delivery activates once{' '}
               <code>SMTP_EMAIL</code> and <code>SMTP_APP_PASSWORD</code> are added.
@@ -478,18 +478,18 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
           )}
 
           {config?.demo_login_enabled && config.demo_email && (
-            <div className="mt-6 rounded-2xl border border-[#007FA8]/20 bg-[#EAF5F9]/80 p-4">
+            <div className="mt-6 rounded-card border border-accent/20 bg-accent/10 p-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-hyundai-navy">Quick Reviewer Access</p>
-                  <p className="mt-0.5 truncate text-[11px] font-medium text-slate-600">
+                  <p className="text-xs font-bold text-ink">Quick Reviewer Access</p>
+                  <p className="mt-0.5 truncate text-[11px] font-medium text-muted">
                     {config.demo_email}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={fillDemoAccount}
-                  className="shrink-0 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-hyundai-active shadow-xs ring-1 ring-[#007FA8]/20 transition hover:bg-hyundai-active hover:text-white"
+                  className="shrink-0 rounded-full bg-surface px-3.5 py-2 text-xs font-semibold text-accent shadow-soft ring-1 ring-accent/20 transition hover:bg-accent hover:text-surface"
                 >
                   Fill Demo
                 </button>
@@ -497,9 +497,9 @@ export const AuthPage: React.FC<Props> = ({ initialMode = 'login' }) => {
             </div>
           )}
 
-          <p className="mt-5 text-center text-[11px] text-slate-400">
+          <p className="mt-5 text-center text-[11px] text-muted">
             Already received a code?{' '}
-            <Link to="/verify-email" className="font-semibold text-hyundai-active hover:underline">
+            <Link to="/verify-email" className="font-semibold text-accent hover:underline">
               Verify email
             </Link>
           </p>
