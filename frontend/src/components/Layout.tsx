@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  BarChart3,
   Car,
   ChevronLeft,
   ChevronRight,
@@ -40,7 +39,6 @@ const ROUTE_TITLES: Record<string, string> = {
   '/app/vehicles': 'Vehicles',
   '/app/compare': 'Compare',
   '/app/documents': 'Brochures',
-  '/app/market': 'Market Data',
   '/app/history': 'Chat History',
   '/app/settings': 'Settings',
 };
@@ -104,7 +102,6 @@ export const Layout: React.FC<Props> = ({
       icon: <FileText className="h-[16px] w-[16px]" />,
       badge: systemStatus ? String(systemStatus.indexed_documents) : undefined,
     },
-    { to: '/app/market', label: 'Market Data', icon: <BarChart3 className="h-[16px] w-[16px]" /> },
     { to: '/app/history', label: 'History', icon: <History className="h-[16px] w-[16px]" /> },
     { to: '/app/settings', label: 'Settings', icon: <Settings className="h-[16px] w-[16px]" /> },
   ];

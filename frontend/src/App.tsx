@@ -11,7 +11,6 @@ import { DocumentsPage } from './pages/DocumentsPage';
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/ForgotPasswordPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { LandingPage } from './pages/LandingPage';
-import { MarketPage } from './pages/MarketPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { VehiclesPage } from './pages/VehiclesPage';
@@ -132,7 +131,6 @@ const AuthenticatedWorkspace: React.FC = () => {
         <Route path="vehicles" element={<VehiclesPage />} />
         <Route path="compare" element={<ComparePage systemStatus={systemStatus} />} />
         <Route path="documents" element={<DocumentsPage onLibraryChange={refreshMeta} />} />
-        <Route path="market" element={<MarketPage onPublishedToRag={refreshMeta} />} />
         <Route
           path="history"
           element={
